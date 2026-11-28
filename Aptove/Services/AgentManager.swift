@@ -66,6 +66,7 @@ class AgentManager: ObservableObject {
     init(repository: AgentRepository = AgentRepository()) {
         self.repository = repository
         Logger.connection.debug("AgentManager initializing...")
+        repository.migrateColorHues()
         setupAgentObserver()
         Logger.connection.debug("AgentManager initialization complete, \(self.agents.count) agents loaded")
     }

@@ -268,6 +268,31 @@ class AgentRepository {
         }
     }
 
+    // MARK: - Color Migration
+
+    /// Re-rolls colorHue for any agent whose stored value falls in an excluded range
+    /// (orange, any shade of green/teal, or legacy 0–360 values that map to those ranges).
+    /// Safe to call on startup; no-ops if all agents already have valid hues.
+    func migrateColorHues() {
+        let entities = fetchAgentEntities()
+        var needsSave = false
+        for entity in entities {
+            let hue = entity.colorHue > 1.0 ? entity.colorHue / 360.0 : entity.colorHue
+            if Self.isExcludedHue(hue) {
+                entity.colorHue = AgentEntity.randomColorHue()
+                needsSave = true
+            }
+        }
+        if needsSave {
+            saveContext(coreDataStack.viewContext)
+            Logger.data.debug("AgentRepository: migrated colorHue for \(entities.filter { Self.isExcludedHue($0.colorHue > 1 ? $0.colorHue / 360 : $0.colorHue) }.count) agent(s)")
+        }
+    }
+
+    private static func isExcludedHue(_ hue: Float) -> Bool {
+        (hue >= 0.03 && hue < 0.14) || (hue >= 0.20 && hue < 0.60)
+    }
+
     // MARK: - Private Helpers
 
     private func setupObserver() {

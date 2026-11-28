@@ -29,9 +29,9 @@ public class AgentEntity: NSManagedObject {
     }
 
     static func randomColorHue() -> Float {
-        // Excluded: orange 0.03–0.14, all greens/yellow-greens/cyan-greens 0.20–0.53
-        // Safe segments: pure red, yellow, cyan→blue→indigo→violet→magenta→pink
-        let segments: [(lo: Float, hi: Float)] = [(0.0, 0.03), (0.14, 0.20), (0.53, 1.0)]
+        // Excluded: orange 0.03–0.14, all greens/yellow-greens/teals 0.20–0.60
+        // Safe segments: pure red, yellow, blue→indigo→violet→magenta→pink
+        let segments: [(lo: Float, hi: Float)] = [(0.0, 0.03), (0.14, 0.20), (0.60, 1.0)]
         let totalRange = segments.reduce(0) { $0 + ($1.hi - $1.lo) }
         var r = Float.random(in: 0..<totalRange)
         for seg in segments {
