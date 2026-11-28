@@ -368,6 +368,10 @@ struct ChatView: View {
         agentManager.agents.first { $0.id == agentId }?.name ?? String(localized: "chat_default_title")
     }
 
+    private var agentColorHue: Float {
+        agentManager.agents.first { $0.id == agentId }?.colorHue ?? 0.625
+    }
+
     private var agentStatusColor: Color {
         guard let agent = agentManager.agents.first(where: { $0.id == agentId }) else { return .gray }
         if agent.isAuthenticated == false { return .orange }
@@ -470,7 +474,7 @@ struct ChatView: View {
                     .scaledToFill()
                     .clipShape(Circle())
             } else {
-                AgentIdenticon(name: agentName)
+                AgentIdenticon(name: agentName, colorHue: agentColorHue)
                     .frame(width: size, height: size)
             }
         }

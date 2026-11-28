@@ -6,6 +6,7 @@ private struct ConversationSearchResult: Identifiable {
     let id: String          // message id
     let agentId: String
     let agentName: String
+    let colorHue: Float
     let avatarImage: UIImage?
     let message: Message
 }
@@ -31,7 +32,7 @@ struct AgentListView: View {
             guard let conv = agentManager.conversations[agent.id] else { return [] }
             return conv.messages
                 .filter { $0.type == .text && !$0.text.isEmpty && $0.text.lowercased().contains(lower) }
-                .map { ConversationSearchResult(id: $0.id, agentId: agent.id, agentName: agent.name, avatarImage: avatarImages[agent.id], message: $0) }
+                .map { ConversationSearchResult(id: $0.id, agentId: agent.id, agentName: agent.name, colorHue: agent.colorHue, avatarImage: avatarImages[agent.id], message: $0) }
         }
         .sorted { $0.message.timestamp > $1.message.timestamp }
     }
@@ -199,7 +200,7 @@ private struct SearchResultRow: View {
                         .scaledToFill()
                         .clipShape(Circle())
                 } else {
-                    AgentIdenticon(name: result.agentName)
+                    AgentIdenticon(name: result.agentName, colorHue: result.colorHue)
                 }
             }
             .frame(width: 40, height: 40)
@@ -258,7 +259,7 @@ struct AgentRow: View {
                         .clipShape(Circle())
                         .padding(3)
                 } else {
-                    AgentIdenticon(name: agent.name)
+                    AgentIdenticon(name: agent.name, colorHue: agent.colorHue)
                         .padding(3)
                 }
             }

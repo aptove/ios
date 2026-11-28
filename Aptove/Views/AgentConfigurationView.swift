@@ -224,7 +224,7 @@ struct AgentConfigurationView: View {
                     showAvatarPicker = true
                 }
             } label: {
-                avatarBadge(color: color, name: agent.name)
+                avatarBadge(color: color, name: agent.name, colorHue: agent.colorHue)
             }
             .buttonStyle(.plain)
             Spacer()
@@ -235,9 +235,9 @@ struct AgentConfigurationView: View {
     }
 
     @ViewBuilder
-    private func avatarBadge(color: Color, name: String) -> some View {
+    private func avatarBadge(color: Color, name: String, colorHue: Float) -> some View {
         ZStack(alignment: .bottomTrailing) {
-            avatarCircle(color: color, name: name, size: 72)
+            avatarCircle(color: color, name: name, colorHue: colorHue, size: 72)
             Image(systemName: "pencil.circle.fill")
                 .font(.title2)
                 .foregroundColor(.accentColor)
@@ -246,7 +246,7 @@ struct AgentConfigurationView: View {
     }
 
     @ViewBuilder
-    private func avatarCircle(color: Color, name: String, size: CGFloat) -> some View {
+    private func avatarCircle(color: Color, name: String, colorHue: Float, size: CGFloat) -> some View {
         ZStack {
             Circle().fill(color)
             if let img = avatarImage {
@@ -255,7 +255,7 @@ struct AgentConfigurationView: View {
                     .scaledToFill()
                     .clipShape(Circle())
             } else {
-                AgentIdenticon(name: name)
+                AgentIdenticon(name: name, colorHue: colorHue)
                     .frame(width: size, height: size)
             }
         }

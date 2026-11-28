@@ -38,6 +38,7 @@ struct StarredMessagesView: View {
                                 item: item,
                                 avatarImage: avatarImages[item.agentId],
                                 statusColor: statusColor(for: item.agentId),
+                                colorHue: colorHue(for: item.agentId),
                                 searchQuery: searchText
                             )
                             .contentShape(Rectangle())
@@ -112,12 +113,17 @@ struct StarredMessagesView: View {
         case .reconnecting: return .orange
         }
     }
+
+    private func colorHue(for agentId: String) -> Float {
+        agentManager.agents.first(where: { $0.id == agentId })?.colorHue ?? 0.625
+    }
 }
 
 private struct StarredMessageRow: View {
     let item: StarredMessage
     var avatarImage: UIImage?
     var statusColor: Color = .gray
+    var colorHue: Float = 0.625
     var searchQuery: String = ""
 
     private static let timeFormatter: DateFormatter = {
@@ -166,7 +172,7 @@ private struct StarredMessageRow: View {
                         .clipShape(Circle())
                         .padding(3)
                 } else {
-                    AgentIdenticon(name: item.agentName)
+                    AgentIdenticon(name: item.agentName, colorHue: colorHue)
                         .padding(3)
                 }
             }

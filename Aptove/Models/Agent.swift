@@ -47,6 +47,9 @@ struct Agent: Identifiable, Codable, Equatable {
     /// User-selected ACP protocol version mode for this agent.
     var acpVersionMode: ACPVersionMode
 
+    /// Persistent background hue for AgentIdenticon (0.0–1.0, SwiftUI hue space).
+    var colorHue: Float
+
     // Auth status — populated after each successful connection if the agent
     // advertises auth/status support. nil means unknown (agent doesn't support it).
     var isAuthenticated: Bool? = nil
@@ -66,6 +69,7 @@ struct Agent: Identifiable, Codable, Equatable {
         activeSessionId: String? = nil,
         sessionStartedAt: Date? = nil,
         supportsLoadSession: Bool = false,
+        colorHue: Float = 0.625,
         bridgeAgentId: String? = nil,
         preferredTransport: String? = nil,
         acpVersionMode: ACPVersionMode = .auto
@@ -78,6 +82,7 @@ struct Agent: Identifiable, Codable, Equatable {
         self.activeSessionId = activeSessionId
         self.sessionStartedAt = sessionStartedAt
         self.supportsLoadSession = supportsLoadSession
+        self.colorHue = colorHue
         self.bridgeAgentId = bridgeAgentId
         self.preferredTransport = preferredTransport
         self.acpVersionMode = acpVersionMode

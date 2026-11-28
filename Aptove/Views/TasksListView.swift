@@ -109,6 +109,7 @@ struct TasksListView: View {
                     item: item,
                     avatarImage: avatarImages[item.agentId],
                     statusColor: statusColor(for: item.agentId),
+                    colorHue: colorHue(for: item.agentId),
                     searchQuery: searchText
                 ) { enabled in
                     toggleTask(item, enabled: enabled)
@@ -204,6 +205,10 @@ struct TasksListView: View {
         }
     }
 
+    private func colorHue(for agentId: String) -> Float {
+        agentManager.agents.first(where: { $0.id == agentId })?.colorHue ?? 0.625
+    }
+
     // MARK: - Mutations
 
     private func toggleTask(_ item: AgentTask, enabled: Bool) {
@@ -254,6 +259,7 @@ private struct TaskRowView: View {
     let item: AgentTask
     var avatarImage: UIImage?
     var statusColor: Color = .gray
+    var colorHue: Float = 0.625
     var searchQuery: String = ""
     var onToggle: ((Bool) -> Void)? = nil
 
@@ -366,7 +372,7 @@ private struct TaskRowView: View {
                     .clipShape(Circle())
                     .padding(3)
             } else {
-                AgentIdenticon(name: item.agentName)
+                AgentIdenticon(name: item.agentName, colorHue: colorHue)
                     .padding(3)
             }
         }

@@ -5,9 +5,13 @@ import SwiftUI
 /// The status-color ring is provided by the parent ZStack (via .padding(3) on this view).
 struct AgentIdenticon: View {
     let name: String
+    /// Background hue in SwiftUI hue space (0–1). Defaults to blue.
+    var colorHue: Float = 0.625
 
-    private static let background = Color(hue: 0.625, saturation: 0.90, brightness: 0.75)
-    private static let dots       = Color.white
+    private var background: Color {
+        Color(hue: Double(colorHue), saturation: 0.85, brightness: 0.70)
+    }
+    private static let dots = Color.white
 
     private var cells: [[Bool]] {
         // djb2 — stable across app launches (Swift's hashValue is randomised per process)
@@ -42,7 +46,7 @@ struct AgentIdenticon: View {
 
             context.fill(
                 Path(CGRect(origin: .zero, size: size)),
-                with: .color(Self.background)
+                with: .color(background)
             )
             for (row, rowCells) in cells.enumerated() {
                 for (col, filled) in rowCells.enumerated() where filled {

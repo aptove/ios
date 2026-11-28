@@ -22,11 +22,23 @@ public class AgentEntity: NSManagedObject {
         }
     }
 
-    /// Computed color hue based on agentId hash
+    /// Assigns a random colorHue (0–1) at creation time, excluding status-ring colors
+    /// (green ~0.25–0.42, orange ~0.03–0.14) and achromatic colors (handled by high saturation).
     func updateColorHue() {
-        guard let id = agentId else { return }
-        let hash = abs(id.hashValue)
-        colorHue = Float(hash % 360)
+        colorHue = AgentEntity.randomColorHue()
+    }
+
+    static func randomColorHue() -> Float {
+        // Safe hue segments: red, yellow-green, cyan→blue→purple→magenta→pink
+        let segments: [(lo: Float, hi: Float)] = [(0.0, 0.03), (0.14, 0.25), (0.42, 1.0)]
+        let totalRange = segments.reduce(0) { $0 + ($1.hi - $1.lo) }
+        var r = Float.random(in: 0..<totalRange)
+        for seg in segments {
+            let len = seg.hi - seg.lo
+            if r < len { return seg.lo + r }
+            r -= len
+        }
+        return 0.625 // fallback: blue
     }
 
     /// Convenience initializer
