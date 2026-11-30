@@ -18,7 +18,7 @@ class ChatViewModel: ObservableObject {
     var voiceLanguage: String = "en-US"
     private var agentManager: AgentManager?
     private var isToolApprovalHandlerSetup = false
-    private var cachedClient: ACPClientWrapper?
+    var cachedClient: ACPClientWrapper?
 
     /// Expose the current ACP client for file browser access.
     var acpClient: ACPClientWrapper? { cachedClient }
@@ -157,7 +157,7 @@ class ChatViewModel: ObservableObject {
     }
 
     /// Synchronous version of tool approval handler setup (call from MainActor)
-    private func setupToolApprovalHandlerSync(client: ACPClientWrapper) {
+    func setupToolApprovalHandlerSync(client: ACPClientWrapper) {
         guard !isToolApprovalHandlerSetup else { return }
         isToolApprovalHandlerSetup = true
 
@@ -187,8 +187,14 @@ class ChatViewModel: ObservableObject {
         Logger.chat.debug("ChatViewModel: Setting up tool approval handler for agent \(self.agentId)")
         client.onToolApprovalRequest = { [weak self] toolCallId, title, command, permissions in
             Task { @MainActor in
-                guard let self = self else { return }
-                
+                guard let self = self else {
+                    Logger.chat.warning("ChatViewModel: onToolApprovalRequest fired but self is nil — approval lost (toolCallId=\(toolCallId))")
+                    return
+                }
+                Logger.chat.debug("ChatViewModel: onToolApprovalRequest fired — toolCallId=\(toolCallId), hasActiveApproval=\(self.hasActiveApproval)")
+                // Clear the stored pending request — we are handling it now.
+                self.cachedClient?.pendingToolApprovalRequest = nil
+
                 let commandText = command.map { "\n\n`\($0)`" } ?? ""
                 
                 // Convert permissions to PermissionOptionInfo
@@ -257,8 +263,17 @@ class ChatViewModel: ObservableObject {
                 approvalQueue.removeAll()
             }
         }
+
+        // Replay any tool approval that arrived while ChatView was not open.
+        // This handles the case where the user was on another tab when the AI
+        // sent session/request_permission, so the approval dialog was never shown.
+        if let pending = client.pendingToolApprovalRequest {
+            Logger.chat.debug("ChatViewModel: Replaying pendingToolApprovalRequest: \(pending.requestId)")
+            client.pendingToolApprovalRequest = nil
+            client.onToolApprovalRequest?(pending.requestId, pending.title, pending.command, pending.permissions)
+        }
     }
-    
+
     private func setupToolApprovalHandler() async {
         // Only set up once
         guard !isToolApprovalHandlerSetup else { return }
@@ -798,7 +813,7 @@ class ChatViewModel: ObservableObject {
         }
     }
     
-    private var hasActiveApproval: Bool {
+    var hasActiveApproval: Bool {
         messages.contains { $0.type == .toolApprovalRequest && $0.toolApproval?.approved == nil }
     }
 

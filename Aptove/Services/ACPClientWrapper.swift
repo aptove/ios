@@ -228,6 +228,13 @@ class ACPClientWrapper: ObservableObject {
         
         for attempt in 1...maxRetries {
             Logger.connection.debug("ACPClientWrapper.connect(): Attempt \(attempt)/\(self.maxRetries)")
+            // Clear any pending approval from the PREVIOUS connection before starting this
+            // attempt. Any session/request_permission that arrives during THIS connection will
+            // set pendingToolApprovalRequest and must survive until setupToolApprovalHandlerSync
+            // can replay it. Moving the clear here (instead of after connect success) prevents
+            // the race where a permission request arriving just after handshake was wiped.
+            Logger.connection.debug("ACPClientWrapper.connect(): Clearing pendingToolApprovalRequest (was \(self.pendingToolApprovalRequest != nil ? "set" : "nil"))")
+            self.pendingToolApprovalRequest = nil
             var attemptTransport: WebSocketTransport? = nil
             do {
                 if attempt > 1 {
@@ -353,7 +360,7 @@ class ACPClientWrapper: ObservableObject {
                 // Set up permission request handler
                 Logger.connection.debug("ACPClientWrapper.connect(): Setting up permission request handler...")
                 client.onPermissionRequest = { [weak self] requestId, toolCall, permissions in
-                    Logger.connection.debug("Permission request received in handler: \(requestId)")
+                    Logger.connection.debug("Permission request received in handler: \(requestId), onToolApprovalRequest=\(self?.onToolApprovalRequest != nil ? "SET" : "NIL")")
                     Task { @MainActor in
                         guard let self = self else { return }
 
@@ -366,6 +373,9 @@ class ACPClientWrapper: ObservableObject {
 
                         let title = toolCall.title ?? "Tool Approval Required"
                         Logger.connection.debug("Permission request: \(title), options: \(permissions.count)")
+                        // Store for replay in case no ChatView is currently open.
+                        // Cleared by ChatViewModel when it handles the request, or on the next reconnect.
+                        self.pendingToolApprovalRequest = (requestId: requestId, title: title, command: command, permissions: permissions)
                         self.onToolApprovalRequest?(requestId, title, command, permissions)
                     }
                 }
@@ -407,6 +417,10 @@ class ACPClientWrapper: ObservableObject {
                     connectionMessage = "Connected successfully!"
                     connectionState = .connected
                     Logger.connection.debug("ACPClientWrapper.connect(): Connection flow complete!")
+                    // pendingToolApprovalRequest is intentionally NOT cleared here — it was
+                    // already cleared at the top of this attempt. Any permission request that
+                    // arrived during THIS connection (e.g. on session resume) must survive so
+                    // setupToolApprovalHandlerSync can replay it when the chat view opens.
                     self.onReconnect?()
 
                     // Watch for unexpected transport close (network loss, bridge restart, etc.)
@@ -753,6 +767,11 @@ class ACPClientWrapper: ObservableObject {
     /// Agent response text accumulated during cold-start buffer replay (no ChatView open).
     /// Consumed by ChatViewModel when the chat view opens.
     var pendingBufferedResponse: String?
+
+    /// Tool approval request that arrived while no ChatView was open.
+    /// Consumed (and cleared) by ChatViewModel.setupToolApprovalHandlerSync when the view opens.
+    /// Cleared on reconnect because the old AptoveClient's continuation is gone.
+    var pendingToolApprovalRequest: (requestId: String, title: String, command: String?, permissions: [PermissionOption])?
 
     /// Called after a cold-start buffer replay completes (no active sendMessage).
     /// Passes the full accumulated response text and the number of distinct agent

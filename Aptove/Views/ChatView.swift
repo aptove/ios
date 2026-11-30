@@ -265,7 +265,11 @@ struct ChatView: View {
                 agentManager.activeChatAgentId = agentId
                 agentManager.clearUnreadCount(agentId: agentId)
                 viewModel.setAgentManager(agentManager)
-                viewModel.loadMessages()
+                // Skip reload if a live tool-approval card is showing — loadMessages()
+                // strips all unanswered approval cards, which would destroy a live prompt.
+                if !viewModel.hasActiveApproval {
+                    viewModel.loadMessages()
+                }
                 voiceViewModel.updateLocale(voiceLanguage)
                 viewModel.voiceLanguage = voiceLanguage
                 loadedAvatarImage = AvatarStore.load(for: agentId)
@@ -299,6 +303,11 @@ struct ChatView: View {
                 // triggering the bubble-seal/split logic and duplicating the response content.
                 // updateConversation() calls during streaming keep AgentManager in sync anyway.
                 guard !viewModel.isSending else { return }
+                // Don't reload while a live tool-approval card is showing. loadMessages()
+                // strips all unanswered approval cards, which would destroy the visible prompt.
+                // Note: isSending becomes false before streaming completes (sendMessage() fires
+                // a background Task and returns), so this guard is the reliable protection.
+                guard !viewModel.hasActiveApproval else { return }
                 viewModel.loadMessages()
             }
             .onDisappear {
