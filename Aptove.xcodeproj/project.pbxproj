@@ -852,7 +852,7 @@
 			repositoryURL = "https://github.com/aptove/swift-sdk";
 			requirement = {
 				kind = upToNextMinorVersion;
-				minimumVersion = 0.2.3;
+				minimumVersion = 0.2.5;
 			};
 		};
 		C800000000000302 /* XCRemoteSwiftPackageReference "swift-markdown-ui" */ = {

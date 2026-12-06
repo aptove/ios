@@ -60,8 +60,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/aptove/swift-sdk",
       "state" : {
-        "revision" : "ec33c9efadb7cffb02ab074cf7fb8e49b50f0146",
-        "version" : "0.2.4"
+        "revision" : "c7280b6e0faede44f213a6575537e3a576d1b3e7",
+        "version" : "0.2.5"
       }
     }
   ],
