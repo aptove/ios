@@ -1506,6 +1506,12 @@ private struct SelectableMessageText: UIViewRepresentable {
         }
         tv.text = text
     }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextView, context: Context) -> CGSize? {
+        let width = proposal.width ?? UIScreen.main.bounds.width
+        let size = uiView.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
+        return CGSize(width: width, height: size.height)
+    }
 }
 #endif
 

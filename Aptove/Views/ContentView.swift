@@ -87,7 +87,7 @@ struct ContentView: View {
                         QRScannerView(isPresented: $showingQRScanner)
                     }
                 }
-                .toolbar(isSearchActive ? .hidden : .visible, for: .tabBar)
+                .toolbar((isSearchActive || isChatOpen) ? .hidden : .visible, for: .tabBar)
                 .tabItem {
                     Label(Bundle.localized("Chat", language: appLanguage), systemImage: "bubble.left.and.bubble.right.fill")
                 }
