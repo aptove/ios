@@ -1590,15 +1590,34 @@ private struct SelectableMessageText: UIViewRepresentable {
             .underlineStyle: NSUnderlineStyle.single.rawValue,
         ]
 
+        // Pre-process blockquote lines: strip the "> " prefix and record which lines
+        // were blockquotes. AttributedString(.inlineOnlyPreservingWhitespace) is
+        // inline-only — "> " lines appear as literal "> " text without this step.
+        let rawLines = text.components(separatedBy: "\n")
+        var processedLines = rawLines
+        var blockquoteLineIndices: Set<Int> = []
+        for (i, line) in rawLines.enumerated() {
+            if line.hasPrefix("> ") {
+                processedLines[i] = String(line.dropFirst(2))
+                blockquoteLineIndices.insert(i)
+            } else if line == ">" {
+                processedLines[i] = ""
+                blockquoteLineIndices.insert(i)
+            }
+        }
+        let processedText = blockquoteLineIndices.isEmpty
+            ? text
+            : processedLines.joined(separator: "\n")
+
         // Parse inline markdown (bold, italic, code spans, [text](url) links).
         let ns: NSMutableAttributedString
         if let attrStr = try? AttributedString(
-            markdown: text,
+            markdown: processedText,
             options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)
         ) {
             ns = NSMutableAttributedString(attrStr)
         } else {
-            ns = NSMutableAttributedString(string: text)
+            ns = NSMutableAttributedString(string: processedText)
         }
 
         let fullRange = NSRange(location: 0, length: ns.length)
@@ -1625,8 +1644,13 @@ private struct SelectableMessageText: UIViewRepresentable {
         }
 
         // Detect bare URLs not already marked by markdown parsing.
+        // Run detector on ns.string (the parsed plain text) so match ranges
+        // align with positions in ns — raw markdown text is longer than the
+        // parsed attributed string due to stripped syntax characters.
         if let detector = Self.linkDetector {
-            for match in detector.matches(in: text, range: fullRange) {
+            let plainText = ns.string
+            let detectRange = NSRange(location: 0, length: (plainText as NSString).length)
+            for match in detector.matches(in: plainText, range: detectRange) {
                 guard let url = match.url else { continue }
                 var alreadyLinked = false
                 ns.enumerateAttribute(.link, in: match.range, options: []) { val, _, stop in
@@ -1642,6 +1666,40 @@ private struct SelectableMessageText: UIViewRepresentable {
         ns.enumerateAttribute(.link, in: fullRange, options: []) { val, range, _ in
             if val == nil {
                 ns.addAttribute(.foregroundColor, value: UIColor(textColor), range: range)
+            }
+        }
+
+        // Apply blockquote style: indent + muted color (overrides foreground set above).
+        //
+        // Charoffsets are computed from ns.string's actual lines (post-markdown-parse),
+        // NOT from processedLines. processedLines still contains raw markdown markers
+        // (e.g. **bold**) in non-blockquote lines, making those lines longer than the
+        // corresponding ns.string lines. Using processedLines lengths would shift all
+        // subsequent blockquote ranges forward by the number of stripped marker chars,
+        // causing the first blockquote to miss its range entirely.
+        if !blockquoteLineIndices.isEmpty {
+            let bqStyle: NSMutableParagraphStyle = {
+                let s = NSMutableParagraphStyle()
+                s.firstLineHeadIndent = 16
+                s.headIndent = 16
+                return s
+            }()
+            let nsLines = (ns.string as NSString).components(separatedBy: "\n")
+            var charOffset = 0
+            for (i, nsLine) in nsLines.enumerated() {
+                let lineLen = (nsLine as NSString).length
+                if blockquoteLineIndices.contains(i) {
+                    let range = NSRange(location: charOffset, length: lineLen)
+                    guard range.location + range.length <= ns.length else { break }
+                    ns.addAttribute(.paragraphStyle, value: bqStyle, range: range)
+                    // Mute color on non-link spans so links stay readable.
+                    ns.enumerateAttribute(.link, in: range, options: []) { val, r, _ in
+                        if val == nil {
+                            ns.addAttribute(.foregroundColor, value: UIColor.secondaryLabel, range: r)
+                        }
+                    }
+                }
+                charOffset += lineLen + 1   // +1 for the "\n" separator
             }
         }
 

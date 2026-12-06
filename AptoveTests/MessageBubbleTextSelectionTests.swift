@@ -252,6 +252,62 @@ final class MessageBubbleMarkdownRenderingTests: XCTestCase {
             "If this fails, AttributedString(markdown:) is no longer applied in updateUIView.")
     }
 
+    // MARK: - Blockquote ("> " prefix)
+
+    /// Verifies that lines starting with "> " are stripped of the prefix and
+    /// rendered with a paragraph indent. Without this fix, AttributedString
+    /// (.inlineOnlyPreservingWhitespace) treats "> " as literal text.
+    @MainActor
+    func testBlockquoteStripsMarkerAndAppliesIndent() {
+        guard let attrStr = attributedText(for: "> Quoted text here") else {
+            XCTFail("No attributed text found in UITextView")
+            return
+        }
+        XCTAssertTrue(attrStr.string.contains("Quoted text here"),
+            "Blockquote text must be present after stripping the '> ' marker")
+        XCTAssertFalse(attrStr.string.hasPrefix(">"),
+            "'> ' marker must be stripped from the rendered text")
+        let range = (attrStr.string as NSString).range(of: "Quoted text here")
+        XCTAssertNotEqual(range.location, NSNotFound)
+        var hasIndent = false
+        attrStr.enumerateAttribute(.paragraphStyle, in: range, options: []) { val, _, stop in
+            if let ps = val as? NSParagraphStyle, ps.headIndent > 0 {
+                hasIndent = true; stop.pointee = true
+            }
+        }
+        XCTAssertTrue(hasIndent,
+            "Blockquote line must have headIndent > 0 applied via NSParagraphStyle")
+    }
+
+    /// Regression guard: when bold markdown precedes a blockquote, the markdown
+    /// parser strips the ** markers, making the preceding line shorter in the
+    /// attributed string than in the raw text. Charoffsets must be computed from
+    /// ns.string (the parsed text), not from raw processedLines, or the blockquote
+    /// range shifts forward and misses the first blockquote paragraph entirely.
+    @MainActor
+    func testBlockquoteAfterBoldTextIsStyledCorrectly() {
+        // "Yes, but use **key phrase** here." has bold markers — the parsed line
+        // is 4 chars shorter than the raw markdown line. The blockquote follows.
+        let text = "Yes, but use **key phrase** here.\n\n> Blockquote paragraph goes here."
+        guard let attrStr = attributedText(for: text) else {
+            XCTFail("No attributed text found in UITextView")
+            return
+        }
+        XCTAssertTrue(attrStr.string.contains("Blockquote paragraph goes here."),
+            "Blockquote text must be present")
+        let range = (attrStr.string as NSString).range(of: "Blockquote paragraph goes here.")
+        XCTAssertNotEqual(range.location, NSNotFound)
+        var hasIndent = false
+        attrStr.enumerateAttribute(.paragraphStyle, in: range, options: []) { val, _, stop in
+            if let ps = val as? NSParagraphStyle, ps.headIndent > 0 {
+                hasIndent = true; stop.pointee = true
+            }
+        }
+        XCTAssertTrue(hasIndent,
+            "Blockquote after bold text must still receive headIndent — charoffset " +
+            "must be computed from ns.string, not from raw processedLines")
+    }
+
     // MARK: - Bare URL (NSDataDetector path)
 
     @MainActor
