@@ -69,6 +69,13 @@ struct ManualPairingView: View {
                         }
                     }
                     
+                    if pairingType == .local {
+                        Section {
+                            Toggle("Use HTTPS", isOn: $useHTTPS)
+                                .listRowBackground(Color.clear)
+                        }
+                    }
+
                     Section {
                         TextField("Aptove Router Address (e.g., 192.168.1.100:8080)", text: $bridgeAddress)
                             .textContentType(.URL)
@@ -76,10 +83,6 @@ struct ManualPairingView: View {
                             .autocapitalization(.none)
                             .autocorrectionDisabled()
                             .focused($focusedField, equals: .address)
-                        
-                        if pairingType == .local {
-                            Toggle("Use HTTPS", isOn: $useHTTPS)
-                        }
                     } header: {
                         Text("Aptove Router Address")
                     } footer: {
