@@ -1166,9 +1166,13 @@ struct MessageBubble: View {
                 }
             }
             if !message.text.isEmpty {
+                #if targetEnvironment(macCatalyst)
+                SelectableMessageText(text: message.text, textColor: textColor)
+                #else
                 Markdown(message.text)
                     .markdownBlockStyle(\.codeBlock) { CodeBlockView(config: $0) }
                     .textSelection(.enabled)
+                #endif
             }
         }
         .padding(12)
@@ -1223,22 +1227,36 @@ struct MessageBubble: View {
 
     @ViewBuilder
     private var thoughtBubbleView: some View {
+        #if targetEnvironment(macCatalyst)
+        SelectableMessageText(text: message.text, textColor: .purple, textStyle: .subheadline, isItalic: true)
+            .padding(10)
+            .background(Color.purple.opacity(0.12))
+            .background(Color(.systemBackground))
+            .cornerRadius(12)
+        #else
         Text(message.text)
             .font(.subheadline)
             .italic()
+            .textSelection(.enabled)
             .padding(10)
             .background(Color.purple.opacity(0.12))
             .background(Color(.systemBackground))
             .foregroundColor(.purple)
             .cornerRadius(12)
+        #endif
     }
 
     @ViewBuilder
     private var toolStatusBubbleView: some View {
         HStack(spacing: 8) {
             Image(systemName: "gear")
+            #if targetEnvironment(macCatalyst)
+            SelectableMessageText(text: message.text, textColor: .blue, textStyle: .subheadline)
+            #else
             Text(message.text)
                 .font(.subheadline)
+                .textSelection(.enabled)
+            #endif
         }
         .padding(10)
         .background(Color.blue.opacity(0.12))
@@ -1456,6 +1474,40 @@ private struct ForwardAgentPickerView: View {
         }
     }
 }
+
+#if targetEnvironment(macCatalyst)
+/// Renders message text as a selectable UITextView on Mac Catalyst.
+/// UITextView handles its own selection events and takes priority over the
+/// enclosing ScrollView's pan gesture, enabling native click-drag text selection.
+private struct SelectableMessageText: UIViewRepresentable {
+    let text: String
+    let textColor: Color
+    var textStyle: UIFont.TextStyle = .body
+    var isItalic: Bool = false
+
+    func makeUIView(context: Context) -> UITextView {
+        let tv = UITextView()
+        tv.isEditable = false
+        tv.isSelectable = true
+        tv.isScrollEnabled = false
+        tv.backgroundColor = .clear
+        tv.textContainerInset = .zero
+        tv.textContainer.lineFragmentPadding = 0
+        return tv
+    }
+
+    func updateUIView(_ tv: UITextView, context: Context) {
+        tv.textColor = UIColor(textColor)
+        let base = UIFont.preferredFont(forTextStyle: textStyle)
+        if isItalic, let descriptor = base.fontDescriptor.withSymbolicTraits(.traitItalic) {
+            tv.font = UIFont(descriptor: descriptor, size: 0)
+        } else {
+            tv.font = base
+        }
+        tv.text = text
+    }
+}
+#endif
 
 #Preview {
     NavigationStack {
