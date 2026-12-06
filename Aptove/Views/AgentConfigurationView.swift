@@ -153,7 +153,6 @@ struct AgentConfigurationView: View {
                 }
             }
         }
-        .simultaneousGesture(TapGesture().onEnded { isNameFocused = false })
         .onDisappear { viewModel.saveNameIfChanged() }
         .navigationTitle(Bundle.localized("Configuration", language: appLanguage))
         .navigationBarTitleDisplayMode(.inline)
