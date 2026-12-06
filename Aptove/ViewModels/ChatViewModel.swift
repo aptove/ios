@@ -449,13 +449,13 @@ class ChatViewModel: ObservableObject {
                 onChunk: { chunk in
                     // Update agent message incrementally on main thread
                     Task { @MainActor in
-                        // If non-thought messages were appended after our current slot (e.g. a tool
-                        // approval card or tool status), seal the current bubble and start a new one.
-                        // Thought messages appearing mid-stream do NOT split the bubble — they just
-                        // sit below the streaming text while the same agent bubble keeps growing.
-                        let trailingAreOnlyThoughts = self.messages.dropFirst(agentMessageIndex + 1)
-                            .allSatisfy { $0.type == .thought }
-                        if agentMessageIndex < self.messages.count - 1 && !accumulatedText.isEmpty && !trailingAreOnlyThoughts {
+                        // Only seal the current bubble and start a new one when an interactive
+                        // element (e.g. a tool approval card) appears between chunks.
+                        // Thought messages and passive tool status messages do NOT split the
+                        // bubble — the agent's text before and after a tool call stays together.
+                        let trailingArePassive = self.messages.dropFirst(agentMessageIndex + 1)
+                            .allSatisfy { $0.type == .thought || $0.type == .toolStatus }
+                        if agentMessageIndex < self.messages.count - 1 && !accumulatedText.isEmpty && !trailingArePassive {
                             self.messages[agentMessageIndex] = Message(
                                 id: self.messages[agentMessageIndex].id,
                                 text: accumulatedText,
