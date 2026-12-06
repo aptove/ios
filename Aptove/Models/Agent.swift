@@ -64,6 +64,10 @@ struct Agent: Identifiable, Codable, Equatable {
     // in CoreData; cleared on app restart and re-populated on the next connection.
     var agentCommand: String? = nil
 
+    // Current working directory received from bridge/identify. Transient — not persisted
+    // in CoreData; cleared on app restart and re-populated on the next connection.
+    var agentCwd: String? = nil
+
     init(
         id: String,
         name: String,

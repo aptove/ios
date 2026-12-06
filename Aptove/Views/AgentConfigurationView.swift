@@ -53,6 +53,15 @@ struct AgentConfigurationView: View {
                     .onChange(of: isCommandFocused) { _, focused in
                         if !focused { viewModel.saveCommandIfChanged() }
                     }
+                    HStack {
+                        Text("Folder Path")
+                        Spacer()
+                        Text(agent.agentCwd ?? "—")
+                            .foregroundColor(.secondary)
+                            .multilineTextAlignment(.trailing)
+                            .lineLimit(2)
+                            .truncationMode(.head)
+                    }
                 }
 
                 // Connection Status Section — shows transport and AI agent states separately

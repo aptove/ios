@@ -88,6 +88,7 @@
 "Agent Name" = "Ajan Adı";
 "AI Agent Command" = "AI Ajan Komutu";
 "Agent Command" = "Ajan Komutu";
+"Folder Path" = "Klasör Yolu";
 "Status" = "Durum";
 "Connected" = "Bağlı";
 "Disconnected" = "Bağlı Değil";

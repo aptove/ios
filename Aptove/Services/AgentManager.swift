@@ -88,6 +88,7 @@ class AgentManager: ObservableObject {
                     a.authMessage = prev.authMessage
                     a.agentCommandError = prev.agentCommandError
                     a.agentCommand = prev.agentCommand
+                    a.agentCwd = prev.agentCwd
                     return a
                 }
                 // Create conversations for any new agents, loading persisted messages and unread count
@@ -618,6 +619,16 @@ class AgentManager: ObservableObject {
                 Task { @MainActor in
                     if let idx = self.agents.firstIndex(where: { $0.id == agentId }) {
                         self.agents[idx].agentCommand = cmd
+                    }
+                }
+            }
+
+            // Track the working directory for display in the Configuration view.
+            client.onCwdReceived = { [weak self] cwd in
+                guard let self else { return }
+                Task { @MainActor in
+                    if let idx = self.agents.firstIndex(where: { $0.id == agentId }) {
+                        self.agents[idx].agentCwd = cwd
                     }
                 }
             }

@@ -195,6 +195,10 @@ class ACPClientWrapper: ObservableObject {
     /// the current command in the Configuration view.
     var onAgentCommandReceived: ((String) -> Void)?
 
+    /// Called when `bridge/identify` includes `cwd`. iOS uses this to display
+    /// the folder path in the Configuration view.
+    var onCwdReceived: ((String) -> Void)?
+
     /// Whether the agent supports loading sessions
     private(set) var supportsLoadSession: Bool = false
     
@@ -1264,6 +1268,8 @@ class ACPClientWrapper: ObservableObject {
                 receivedAgentCommand = cmd
                 onAgentCommandReceived?(cmd)
             }
+            // Notify caller of the bridge's working directory.
+            onCwdReceived?(receivedCwd)
             return
         }
 
