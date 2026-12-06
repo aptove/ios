@@ -1135,6 +1135,50 @@ struct MessageBubble: View {
     
     @ViewBuilder
     private var textBubbleView: some View {
+        // On Mac Catalyst, .contextMenu wraps the UIViewRepresentable container with
+        // NSContextMenuInteraction, which intercepts right-click (and can swallow left-click)
+        // before UITextView can handle its own native selection menu.  Removing the modifier
+        // on Catalyst lets UITextView handle right-click natively (Copy, Select All appear
+        // in the system menu), which fixes both link tapping and text selection for all
+        // message bubbles — including user (blue) bubbles where the UITextView fills the
+        // entire bubble area and no click would otherwise escape to UITextView.
+        #if targetEnvironment(macCatalyst)
+        textBubbleCore
+        #else
+        textBubbleCore
+            .contextMenu {
+                if !isForwardMode {
+                    Button {
+                        onReply()
+                    } label: {
+                        Label("reply_message", systemImage: "arrowshape.turn.up.left")
+                    }
+                    Button {
+                        onForward()
+                    } label: {
+                        Label("forward_message", systemImage: "arrowshape.turn.up.right")
+                    }
+                    Button {
+                        onToggleStar()
+                    } label: {
+                        Label(message.isStarred ? "unstar_message" : "star_message",
+                              systemImage: message.isStarred ? "star.slash.fill" : "star.fill")
+                    }
+                    .tint(.yellow)
+                    if !message.text.isEmpty {
+                        Button {
+                            UIPasteboard.general.string = message.text
+                        } label: {
+                            Label("Copy", systemImage: "doc.on.doc")
+                        }
+                    }
+                }
+            }
+        #endif
+    }
+
+    @ViewBuilder
+    private var textBubbleCore: some View {
         VStack(alignment: .leading, spacing: 6) {
             if let images = message.images, !images.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -1171,7 +1215,11 @@ struct MessageBubble: View {
             }
             if !message.text.isEmpty {
                 #if targetEnvironment(macCatalyst)
-                SelectableMessageText(text: message.text, textColor: textColor)
+                SelectableMessageText(
+                    text: message.text,
+                    textColor: textColor,
+                    isUserBubble: message.sender == .user
+                )
                 #else
                 Markdown(message.text)
                     .markdownBlockStyle(\.codeBlock) { CodeBlockView(config: $0) }
@@ -1183,34 +1231,6 @@ struct MessageBubble: View {
         .background(backgroundColor)
         .foregroundColor(textColor)
         .cornerRadius(16)
-        .contextMenu {
-            if !isForwardMode {
-                Button {
-                    onReply()
-                } label: {
-                    Label("reply_message", systemImage: "arrowshape.turn.up.left")
-                }
-                Button {
-                    onForward()
-                } label: {
-                    Label("forward_message", systemImage: "arrowshape.turn.up.right")
-                }
-                Button {
-                    onToggleStar()
-                } label: {
-                    Label(message.isStarred ? "unstar_message" : "star_message",
-                          systemImage: message.isStarred ? "star.slash.fill" : "star.fill")
-                }
-                .tint(.yellow)
-                if !message.text.isEmpty {
-                    Button {
-                        UIPasteboard.general.string = message.text
-                    } label: {
-                        Label("Copy", systemImage: "doc.on.doc")
-                    }
-                }
-            }
-        }
     }
 
     @ViewBuilder
@@ -1488,6 +1508,15 @@ private struct SelectableMessageText: UIViewRepresentable {
     let textColor: Color
     var textStyle: UIFont.TextStyle = .body
     var isItalic: Bool = false
+    /// True when this view is inside a user (blue) bubble — links get a yellow tint so
+    /// they remain readable against the blue background rather than vanishing as dark-blue
+    /// on dark-blue.
+    var isUserBubble: Bool = false
+
+    // Reuse the detector across updates (NSDataDetector construction is expensive).
+    private static let linkDetector = try? NSDataDetector(
+        types: NSTextCheckingResult.CheckingType.link.rawValue
+    )
 
     func makeUIView(context: Context) -> UITextView {
         let tv = UITextView()
@@ -1497,18 +1526,70 @@ private struct SelectableMessageText: UIViewRepresentable {
         tv.backgroundColor = .clear
         tv.textContainerInset = .zero
         tv.textContainer.lineFragmentPadding = 0
+        // Note: dataDetectorTypes only fires on plain tv.text, not attributedText.
+        // We handle URL detection manually in updateUIView via NSDataDetector so that
+        // both markdown-formatted links and bare URLs become tappable.
         return tv
     }
 
     func updateUIView(_ tv: UITextView, context: Context) {
-        tv.textColor = UIColor(textColor)
         let base = UIFont.preferredFont(forTextStyle: textStyle)
-        if isItalic, let descriptor = base.fontDescriptor.withSymbolicTraits(.traitItalic) {
-            tv.font = UIFont(descriptor: descriptor, size: 0)
+        let font: UIFont = {
+            if isItalic, let d = base.fontDescriptor.withSymbolicTraits(.traitItalic) {
+                return UIFont(descriptor: d, size: 0)
+            }
+            return base
+        }()
+
+        // Links on user (blue) bubbles: yellow so they're visible against the blue background.
+        // Links on agent (gray) bubbles: standard system link blue.
+        tv.linkTextAttributes = [
+            .foregroundColor: isUserBubble ? UIColor.systemYellow : UIColor.link,
+            .underlineStyle: NSUnderlineStyle.single.rawValue,
+        ]
+
+        // Build an NSMutableAttributedString with:
+        //  1. Markdown-formatted links ([text](url)) converted to tappable .link attributes.
+        //  2. Bare URL patterns detected by NSDataDetector and given .link attributes too.
+        // Fall back to plain text assignment if markdown parsing fails.
+        let ns: NSMutableAttributedString
+        if let attrStr = try? AttributedString(
+            markdown: text,
+            options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)
+        ) {
+            ns = NSMutableAttributedString(attrStr)
         } else {
-            tv.font = base
+            ns = NSMutableAttributedString(string: text)
         }
-        tv.text = text
+
+        let fullRange = NSRange(location: 0, length: ns.length)
+
+        // Overlay base font across the whole string (markdown parsing doesn't set it).
+        ns.addAttribute(.font, value: font, range: fullRange)
+
+        // Detect bare URLs in the original text and add .link attributes for any range
+        // not already covered by a markdown-parsed link.
+        if let detector = Self.linkDetector {
+            for match in detector.matches(in: text, range: fullRange) {
+                guard let url = match.url else { continue }
+                var alreadyLinked = false
+                ns.enumerateAttribute(.link, in: match.range, options: []) { val, _, stop in
+                    if val != nil { alreadyLinked = true; stop.pointee = true }
+                }
+                if !alreadyLinked {
+                    ns.addAttribute(.link, value: url, range: match.range)
+                }
+            }
+        }
+
+        // Apply foreground color to non-link ranges; link ranges use linkTextAttributes.
+        ns.enumerateAttribute(.link, in: fullRange, options: []) { val, range, _ in
+            if val == nil {
+                ns.addAttribute(.foregroundColor, value: UIColor(textColor), range: range)
+            }
+        }
+
+        tv.attributedText = ns
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextView, context: Context) -> CGSize? {
