@@ -175,6 +175,13 @@ class ACPClientWrapper: ObservableObject {
     /// Called when `bridge/agentError` is received during an active connection.
     var onAgentError: ((String) -> Void)?
 
+    /// The AI agent command received from `bridge/identify`. Transient — reset on reconnect.
+    private(set) var receivedAgentCommand: String? = nil
+
+    /// Called when `bridge/identify` includes `agentCommand`. iOS uses this to display
+    /// the current command in the Configuration view.
+    var onAgentCommandReceived: ((String) -> Void)?
+
     /// Whether the agent supports loading sessions
     private(set) var supportsLoadSession: Bool = false
     
@@ -577,6 +584,20 @@ class ACPClientWrapper: ObservableObject {
             try await transport.send(message)
         } catch {
             Logger.connection.error("ACPClientWrapper: Failed to send setAgentName: \(error)")
+        }
+    }
+
+    /// Send the new agent command to the bridge. The bridge updates `common.toml`,
+    /// kills all running agents, and lets iOS reconnect with a fresh agent.
+    func setAgentCommand(_ command: String) async {
+        guard let transport = self.transport else { return }
+        let params: JsonValue = .object(["command": .string(command)])
+        let notification = JsonRpcNotification(method: "bridge/setAgentCommand", params: params)
+        let message = JsonRpcMessage.notification(notification)
+        do {
+            try await transport.send(message)
+        } catch {
+            Logger.connection.error("ACPClientWrapper: Failed to send setAgentCommand: \(error)")
         }
     }
 
@@ -1224,6 +1245,11 @@ class ACPClientWrapper: ObservableObject {
             // Notify caller of the bridge's configured agent name (if present).
             if case .string(let name) = p["agentName"] {
                 onAgentNameReceived?(name)
+            }
+            // Notify caller of the bridge's configured agent command (if present).
+            if case .string(let cmd) = p["agentCommand"] {
+                receivedAgentCommand = cmd
+                onAgentCommandReceived?(cmd)
             }
             return
         }

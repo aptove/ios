@@ -87,6 +87,7 @@ class AgentManager: ObservableObject {
                     a.isAuthenticated = prev.isAuthenticated
                     a.authMessage = prev.authMessage
                     a.agentCommandError = prev.agentCommandError
+                    a.agentCommand = prev.agentCommand
                     return a
                 }
                 // Create conversations for any new agents, loading persisted messages and unread count
@@ -611,6 +612,16 @@ class AgentManager: ObservableObject {
                 }
             }
 
+            // Track the current agent command for display in the Configuration view.
+            client.onAgentCommandReceived = { [weak self] cmd in
+                guard let self else { return }
+                Task { @MainActor in
+                    if let idx = self.agents.firstIndex(where: { $0.id == agentId }) {
+                        self.agents[idx].agentCommand = cmd
+                    }
+                }
+            }
+
             client.onColdStartReplayComplete = { [weak self, weak client] text, messageCount in
                 guard let self else { return }
                 Task { @MainActor in
@@ -901,6 +912,18 @@ class AgentManager: ObservableObject {
         Task {
             if let wrapper = await clientCache.getClient(for: agentId) {
                 await wrapper.setAgentName(trimmed)
+            }
+        }
+    }
+
+    /// Send an updated AI agent command to the bridge. The bridge persists it to
+    /// common.toml, kills all running agents, and iOS reconnects with a fresh agent.
+    func setAgentCommand(agentId: String, command: String) {
+        let trimmed = command.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        Task {
+            if let wrapper = await clientCache.getClient(for: agentId) {
+                await wrapper.setAgentCommand(trimmed)
             }
         }
     }

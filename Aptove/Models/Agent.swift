@@ -60,6 +60,10 @@ struct Agent: Identifiable, Codable, Equatable {
     // nil = no known error. Non-nil = orange warning indicator in the UI.
     var agentCommandError: String? = nil
 
+    // Current AI agent command received from bridge/identify. Transient — not persisted
+    // in CoreData; cleared on app restart and re-populated on the next connection.
+    var agentCommand: String? = nil
+
     init(
         id: String,
         name: String,

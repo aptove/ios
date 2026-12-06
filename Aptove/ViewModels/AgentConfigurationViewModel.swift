@@ -21,12 +21,14 @@ class AgentConfigurationViewModel: ObservableObject {
     @Published var error: String?
     @Published var shouldDismiss: Bool = false
     @Published var editableName: String = ""
+    @Published var editableCommand: String = ""
     @Published var acpVersionMode: ACPVersionMode = .auto
 
     let agentId: String
     private var agentManager: AgentManager?
     private var cancellables = Set<AnyCancellable>()
     private var hasLoadedName = false
+    private var hasLoadedCommand = false
 
     init(agentId: String) {
         self.agentId = agentId
@@ -69,6 +71,12 @@ class AgentConfigurationViewModel: ObservableObject {
             hasLoadedName = true
         }
 
+        // Only set editableCommand on first load to avoid overwriting mid-edit
+        if !hasLoadedCommand, let cmd = agent?.agentCommand {
+            editableCommand = cmd
+            hasLoadedCommand = true
+        }
+
         if let mode = agent?.acpVersionMode {
             acpVersionMode = mode
         }
@@ -78,6 +86,12 @@ class AgentConfigurationViewModel: ObservableObject {
         let trimmed = editableName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, trimmed != agent?.name else { return }
         agentManager?.renameAgent(agentId: agentId, newName: trimmed)
+    }
+
+    func saveCommandIfChanged() {
+        let trimmed = editableCommand.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, trimmed != agent?.agentCommand else { return }
+        agentManager?.setAgentCommand(agentId: agentId, command: trimmed)
     }
 
     func saveVersionMode(_ mode: ACPVersionMode) {

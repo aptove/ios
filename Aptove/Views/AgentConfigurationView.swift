@@ -17,6 +17,7 @@ struct AgentConfigurationView: View {
     @State private var avatarPickerItem: PhotosPickerItem?
     @State private var showAvatarOptions = false
     @FocusState private var isNameFocused: Bool
+    @FocusState private var isCommandFocused: Bool
 
     init(agentId: String) {
         self.agentId = agentId
@@ -40,6 +41,17 @@ struct AgentConfigurationView: View {
                             .multilineTextAlignment(.trailing)
                             .focused($isNameFocused)
                             .onSubmit { viewModel.saveNameIfChanged() }
+                    }
+                    HStack {
+                        Text("AI Agent Command")
+                        Spacer()
+                        TextField("Agent Command", text: $viewModel.editableCommand)
+                            .multilineTextAlignment(.trailing)
+                            .focused($isCommandFocused)
+                            .onSubmit { viewModel.saveCommandIfChanged() }
+                    }
+                    .onChange(of: isCommandFocused) { _, focused in
+                        if !focused { viewModel.saveCommandIfChanged() }
                     }
                 }
 
@@ -153,7 +165,10 @@ struct AgentConfigurationView: View {
                 }
             }
         }
-        .onDisappear { viewModel.saveNameIfChanged() }
+        .onDisappear {
+            viewModel.saveNameIfChanged()
+            viewModel.saveCommandIfChanged()
+        }
         .navigationTitle(Bundle.localized("Configuration", language: appLanguage))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {

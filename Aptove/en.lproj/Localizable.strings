@@ -86,6 +86,8 @@
 "Agent Information" = "Agent Information";
 "Name" = "Name";
 "Agent Name" = "Agent Name";
+"AI Agent Command" = "AI Agent Command";
+"Agent Command" = "Agent Command";
 "Status" = "Status";
 "Connected" = "Connected";
 "Disconnected" = "Disconnected";
