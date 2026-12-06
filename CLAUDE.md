@@ -449,6 +449,24 @@ Adding brand-new test functions or new test files for new features does NOT requ
 
 ---
 
+## Run Tests Before Committing
+
+Always run the test suite before committing. Two destinations are required:
+
+```bash
+# iOS Simulator — general unit tests
+xcodebuild test -project Aptove.xcodeproj -scheme Aptove \
+  -destination 'platform=iOS Simulator,name=iPhone 17' 2>&1 | grep -E 'passed|failed|error:'
+
+# Mac Catalyst — selection and markdown regression guards
+xcodebuild test -project Aptove.xcodeproj -scheme Aptove \
+  -destination 'platform=macOS,variant=Mac Catalyst' 2>&1 | grep -E 'passed|failed|error:'
+```
+
+Tests under `#if targetEnvironment(macCatalyst)` — including `MessageBubbleTextSelectionTests` and `MessageBubbleMarkdownRenderingTests` — only compile and run against the Mac Catalyst destination. **Skipping that destination means those tests provide zero protection.** This is exactly why the markdown font-overwrite regression was committed with passing-looking tests: the iOS Simulator run never executed the guards.
+
+---
+
 ## CoreData Schema
 
 ### AgentEntity

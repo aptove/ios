@@ -42,8 +42,9 @@ final class MessageBubbleTextSelectionTests: XCTestCase {
             onForward: {}
         )
         let hosting = UIHostingController(rootView: bubble)
-        hosting.loadViewIfNeeded()
-        hosting.view.frame = CGRect(x: 0, y: 0, width: 400, height: 800)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 800))
+        window.rootViewController = hosting
+        window.makeKeyAndVisible()
         hosting.view.layoutIfNeeded()
         return hosting.view
     }
@@ -163,8 +164,9 @@ final class MessageBubbleMarkdownRenderingTests: XCTestCase {
             onForward: {}
         )
         let hosting = UIHostingController(rootView: bubble)
-        hosting.loadViewIfNeeded()
-        hosting.view.frame = CGRect(x: 0, y: 0, width: 400, height: 800)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 800))
+        window.rootViewController = hosting
+        window.makeKeyAndVisible()
         hosting.view.layoutIfNeeded()
         return hosting.view
             .allDescendants(ofType: UITextView.self)

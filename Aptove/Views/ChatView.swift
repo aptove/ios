@@ -1602,7 +1602,27 @@ private struct SelectableMessageText: UIViewRepresentable {
         }
 
         let fullRange = NSRange(location: 0, length: ns.length)
+
+        // Capture bold/italic traits set by AttributedString(markdown:) before
+        // overwriting with the base font. addAttribute(_:value:range:) over the
+        // full range replaces all font objects, wiping formatting traits.
+        var markdownTraits: [(NSRange, UIFontDescriptor.SymbolicTraits)] = []
+        ns.enumerateAttribute(.font, in: fullRange, options: []) { val, range, _ in
+            guard let mf = val as? UIFont else { return }
+            let t = mf.fontDescriptor.symbolicTraits
+            if !t.isEmpty { markdownTraits.append((range, t)) }
+        }
+
+        // Apply base font (size, style) to the entire string.
         ns.addAttribute(.font, value: font, range: fullRange)
+
+        // Restore bold/italic traits on their specific ranges.
+        for (range, traits) in markdownTraits {
+            let merged = font.fontDescriptor.symbolicTraits.union(traits)
+            if let desc = font.fontDescriptor.withSymbolicTraits(merged) {
+                ns.addAttribute(.font, value: UIFont(descriptor: desc, size: 0), range: range)
+            }
+        }
 
         // Detect bare URLs not already marked by markdown parsing.
         if let detector = Self.linkDetector {

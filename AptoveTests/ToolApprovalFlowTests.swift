@@ -51,7 +51,6 @@ final class ToolApprovalFlowTests: XCTestCase {
     /// Reacts to the actual @Published signal — no arbitrary sleep. Test fails on timeout.
     private func waitFor(
         on vm: ChatViewModel? = nil,
-        cancellables store: inout Set<AnyCancellable>,
         timeout: TimeInterval = 1.0,
         condition: @escaping ([Message]) -> Bool
     ) async {
@@ -60,7 +59,7 @@ final class ToolApprovalFlowTests: XCTestCase {
         target.$messages
             .first(where: condition)
             .sink { _ in exp.fulfill() }
-            .store(in: &store)
+            .store(in: &cancellables)
         await fulfillment(of: [exp], timeout: timeout)
     }
 
@@ -105,7 +104,7 @@ final class ToolApprovalFlowTests: XCTestCase {
 
     func testApprovalRequestAppearsInMessages() async {
         wrapper.onToolApprovalRequest?("call-1", "Bash Tool", "ls -la", [makeOption()])
-        await waitFor(cancellables: &cancellables) { $0.contains { $0.type == .toolApprovalRequest } }
+        await waitFor { $0.contains { $0.type == .toolApprovalRequest } }
 
         XCTAssertEqual(viewModel.messages.count, 1)
         XCTAssertEqual(viewModel.messages[0].type, .toolApprovalRequest)
@@ -113,7 +112,7 @@ final class ToolApprovalFlowTests: XCTestCase {
 
     func testApprovalMessageHasCorrectMetadata() async {
         wrapper.onToolApprovalRequest?("call-42", "Read File", "/etc/hosts", [makeOption()])
-        await waitFor(cancellables: &cancellables) { $0.contains { $0.type == .toolApprovalRequest } }
+        await waitFor { $0.contains { $0.type == .toolApprovalRequest } }
 
         let approval = viewModel.messages[0].toolApproval
         XCTAssertEqual(approval?.toolCallId, "call-42")
@@ -124,7 +123,7 @@ final class ToolApprovalFlowTests: XCTestCase {
 
     func testSecondApprovalQueuedWhenFirstActive() async throws {
         wrapper.onToolApprovalRequest?("call-1", "Tool A", nil, [])
-        await waitFor(cancellables: &cancellables) { $0.contains { $0.type == .toolApprovalRequest } }
+        await waitFor { $0.contains { $0.type == .toolApprovalRequest } }
 
         // Second callback fires while first is pending → goes to approvalQueue, NOT messages.
         // Use an inverted expectation: messages.count must NOT reach 2 within the timeout.
@@ -147,7 +146,7 @@ final class ToolApprovalFlowTests: XCTestCase {
 
     func testQueuedApprovalShownAfterFirstResolved() async {
         wrapper.onToolApprovalRequest?("call-1", "Tool A", nil, [])
-        await waitFor(cancellables: &cancellables) { $0.contains { $0.type == .toolApprovalRequest } }
+        await waitFor { $0.contains { $0.type == .toolApprovalRequest } }
 
         // Queue a second approval
         wrapper.onToolApprovalRequest?("call-2", "Tool B", nil, [])
@@ -157,7 +156,7 @@ final class ToolApprovalFlowTests: XCTestCase {
         // Approve first (no live continuation → catch branch expires card + showNextQueuedApproval)
         await viewModel.approveTool(messageId: firstId)
 
-        await waitFor(cancellables: &cancellables) { $0.count == 2 }
+        await waitFor { $0.count == 2 }
 
         XCTAssertEqual(viewModel.messages.count, 2)
         XCTAssertEqual(viewModel.messages[1].toolApproval?.toolCallId, "call-2")
@@ -249,12 +248,12 @@ final class ToolApprovalFlowTests: XCTestCase {
 
     func testReconnectExpiresPendingApprovalCards() async {
         wrapper.onToolApprovalRequest?("call-1", "Tool", nil, [makeOption()])
-        await waitFor(cancellables: &cancellables) { $0.contains { $0.type == .toolApprovalRequest } }
+        await waitFor { $0.contains { $0.type == .toolApprovalRequest } }
         XCTAssertNil(viewModel.messages[0].toolApproval?.approved, "Precondition: card is pending")
 
         wrapper.onReconnect?()
 
-        await waitFor(cancellables: &cancellables) { $0.contains { $0.toolApproval?.approved == false } }
+        await waitFor { $0.contains { $0.toolApproval?.approved == false } }
 
         let card = viewModel.messages[0]
         XCTAssertEqual(card.toolApproval?.approved, false, "Reconnect must mark pending card as expired")
@@ -264,11 +263,11 @@ final class ToolApprovalFlowTests: XCTestCase {
     func testReconnectClearsApprovalQueue() async {
         // Show first approval and queue second
         wrapper.onToolApprovalRequest?("call-1", "Tool A", nil, [])
-        await waitFor(cancellables: &cancellables) { $0.contains { $0.type == .toolApprovalRequest } }
+        await waitFor { $0.contains { $0.type == .toolApprovalRequest } }
         wrapper.onToolApprovalRequest?("call-2", "Tool B", nil, [])
 
         wrapper.onReconnect?()
-        await waitFor(cancellables: &cancellables) { $0.contains { $0.toolApproval?.approved == false } }
+        await waitFor { $0.contains { $0.toolApproval?.approved == false } }
 
         // Approve the expired card — showNextQueuedApproval fires but queue is empty
         let msgId = viewModel.messages[0].id
@@ -294,7 +293,7 @@ final class ToolApprovalFlowTests: XCTestCase {
 
     func testApproveToolMarksCardOutOfPendingState() async {
         wrapper.onToolApprovalRequest?("call-1", "Tool", nil, [makeOption()])
-        await waitFor(cancellables: &cancellables) { $0.contains { $0.type == .toolApprovalRequest } }
+        await waitFor { $0.contains { $0.type == .toolApprovalRequest } }
 
         let msgId = viewModel.messages[0].id
         // No live continuation → approveTool throws → catch branch expires the card
@@ -307,7 +306,7 @@ final class ToolApprovalFlowTests: XCTestCase {
 
     func testRejectToolMarksCardOutOfPendingState() async {
         wrapper.onToolApprovalRequest?("call-1", "Tool", nil, [makeOption()])
-        await waitFor(cancellables: &cancellables) { $0.contains { $0.type == .toolApprovalRequest } }
+        await waitFor { $0.contains { $0.type == .toolApprovalRequest } }
 
         let msgId = viewModel.messages[0].id
         // No live continuation → rejectTool throws → catch branch expires the card
@@ -328,7 +327,7 @@ final class ToolApprovalFlowTests: XCTestCase {
     /// Guard property returns true while an approval card is waiting for the user.
     func testHasActiveApprovalTrueWhenCardPending() async {
         wrapper.onToolApprovalRequest?("call-active", "Active Tool", nil, [makeOption()])
-        await waitFor(cancellables: &cancellables) { $0.contains { $0.type == .toolApprovalRequest } }
+        await waitFor { $0.contains { $0.type == .toolApprovalRequest } }
 
         XCTAssertTrue(viewModel.hasActiveApproval,
                       "hasActiveApproval must be true while an unanswered approval card is in messages")
@@ -337,7 +336,7 @@ final class ToolApprovalFlowTests: XCTestCase {
     /// Guard property returns false once the user acts on the card.
     func testHasActiveApprovalFalseAfterApprovalAction() async {
         wrapper.onToolApprovalRequest?("call-done", "Done Tool", nil, [makeOption()])
-        await waitFor(cancellables: &cancellables) { $0.contains { $0.type == .toolApprovalRequest } }
+        await waitFor { $0.contains { $0.type == .toolApprovalRequest } }
 
         let msgId = viewModel.messages[0].id
         await viewModel.approveTool(messageId: msgId)
@@ -366,7 +365,7 @@ final class ToolApprovalFlowTests: XCTestCase {
         // Fire approval — card appended to messages AND synced to agentManager.conversations
         // by the updateConversation() call inside the onToolApprovalRequest Task.
         wrapper.onToolApprovalRequest?("call-race", "Race Tool", nil, [makeOption()])
-        await waitFor(cancellables: &cancellables) { $0.contains { $0.type == .toolApprovalRequest } }
+        await waitFor { $0.contains { $0.type == .toolApprovalRequest } }
 
         XCTAssertTrue(viewModel.hasActiveApproval, "Precondition: live card detected")
         XCTAssertNotNil(
@@ -393,7 +392,7 @@ final class ToolApprovalFlowTests: XCTestCase {
         viewModel.setAgentManager(agentManager)
 
         wrapper.onToolApprovalRequest?("call-guard", "Guarded Tool", nil, [makeOption()])
-        await waitFor(cancellables: &cancellables) { $0.contains { $0.type == .toolApprovalRequest } }
+        await waitFor { $0.contains { $0.type == .toolApprovalRequest } }
 
         // Simulate ChatView.onChange WITH the guard (the fix).
         if !viewModel.hasActiveApproval {
@@ -416,7 +415,7 @@ final class ToolApprovalFlowTests: XCTestCase {
         viewModel.setAgentManager(agentManager)
 
         wrapper.onToolApprovalRequest?("call-answered", "Answered Tool", nil, [makeOption()])
-        await waitFor(cancellables: &cancellables) { $0.contains { $0.type == .toolApprovalRequest } }
+        await waitFor { $0.contains { $0.type == .toolApprovalRequest } }
 
         let msgId = viewModel.messages[0].id
         await viewModel.approveTool(messageId: msgId)

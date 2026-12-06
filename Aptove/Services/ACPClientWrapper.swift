@@ -133,9 +133,22 @@ class ACPClientWrapper: ObservableObject {
     @Published var connectionMessage: String = ""
     @Published var sessionWasResumed: Bool? = nil // nil = unknown, true = resumed, false = new
     
-    /// Stable identifier for this device's connection, sent as X-Client-Id header.
-    /// Used to suppress echoes of our own messages from bridge/remoteUserMessage.
-    let deviceClientId: String = UUID().uuidString
+    /// Stable per-device identifier persisted in UserDefaults.
+    /// Every ACPClientWrapper instance on the same device shares this ID.
+    /// The bridge uses it to detect reconnects from the same device and evict
+    /// the stale previous connection, preventing duplicate AI responses.
+    private static let persistentDeviceId: String = {
+        let key = "com.aptove.persistentDeviceId"
+        if let stored = UserDefaults.standard.string(forKey: key) { return stored }
+        let newId = UUID().uuidString
+        UserDefaults.standard.set(newId, forKey: key)
+        return newId
+    }()
+
+    /// Sent as X-Client-Id header on every connection. Stable per device so the
+    /// bridge can evict stale connections on reconnect and suppress echo of our
+    /// own messages from bridge/remoteUserMessage.
+    let deviceClientId: String = ACPClientWrapper.persistentDeviceId
 
     let config: ConnectionConfig
     let agentId: String

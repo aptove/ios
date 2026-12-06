@@ -112,6 +112,34 @@ final class ACPClientWrapperTests: XCTestCase {
         XCTAssertNil(wrapper.sessionId, "sessionId should be nil after disconnect")
     }
 
+    // MARK: - Persistent Device ID
+
+    /// Two ACPClientWrapper instances created on the same device must share
+    /// the same deviceClientId. The bridge uses this stable ID to detect reconnects
+    /// from the same device and evict the stale connection, preventing duplicate AI
+    /// responses when iOS reconnects while the bridge still has the old TCP connection.
+    @MainActor
+    func testDeviceClientIdIsStableAcrossInstances() {
+        let wrapper1 = ACPClientWrapper(config: makeConfig(), agentId: "agent-1")
+        let wrapper2 = ACPClientWrapper(config: makeConfig(), agentId: "agent-2")
+        XCTAssertEqual(
+            wrapper1.deviceClientId,
+            wrapper2.deviceClientId,
+            "deviceClientId must be the same persistent value across all ACPClientWrapper instances on the same device"
+        )
+    }
+
+    /// The persistent device ID must be a valid UUID string so the bridge can
+    /// safely use it as a map key without special-casing.
+    @MainActor
+    func testDeviceClientIdIsValidUUID() {
+        let wrapper = ACPClientWrapper(config: makeConfig(), agentId: "agent-1")
+        XCTAssertNotNil(
+            UUID(uuidString: wrapper.deviceClientId),
+            "deviceClientId must be a valid UUID string"
+        )
+    }
+
     // MARK: - Connection Config
 
     @MainActor
