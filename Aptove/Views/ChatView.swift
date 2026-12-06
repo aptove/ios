@@ -1168,6 +1168,7 @@ struct MessageBubble: View {
             if !message.text.isEmpty {
                 Markdown(message.text)
                     .markdownBlockStyle(\.codeBlock) { CodeBlockView(config: $0) }
+                    .textSelection(.enabled)
             }
         }
         .padding(12)
