@@ -494,10 +494,10 @@ class ChatViewModel: ObservableObject {
                     Task { @MainActor in
                         if let thinkingId = currentThoughtId,
                            let index = self.messages.firstIndex(where: { $0.id == thinkingId }) {
-                            // Update existing thought message
+                            // Accumulate thought chunks so the full inner thought is visible
                             self.messages[index] = Message(
                                 id: thinkingId,
-                                text: thought,
+                                text: self.messages[index].text + thought,
                                 sender: .agent,
                                 status: .sent,
                                 type: .thought,
