@@ -423,7 +423,14 @@ struct ChatView: View {
             )
         }
         .id(message.id)
+        // On Mac Catalyst, .contentShape(Rectangle()) makes the full row (including the
+        // transparent spacer beside user bubbles) hittable at the SwiftUI level.  This
+        // intercepts pointer events before UITextView can receive them, breaking text
+        // selection for user (right-side) messages.  Skip it on Mac Catalyst — forward-
+        // mode selection is a touch-only interaction and doesn't need spacer coverage there.
+        #if !targetEnvironment(macCatalyst)
         .contentShape(Rectangle())
+        #endif
         .onTapGesture {
             guard isForwardMode else { return }
             if selected {
@@ -1092,12 +1099,23 @@ struct MessageBubble: View {
     var body: some View {
         let isAgent = message.sender == .agent
 
+        // On Mac Catalyst, UIViewRepresentable hit-testing is broken for
+        // VStack(alignment: .trailing): the UITextView's hit rect is computed in
+        // an incorrect coordinate space, making user-bubble text unselectable.
+        // Fix: always use .leading on Mac Catalyst and right-align the timestamp
+        // row explicitly with a leading Spacer inside the HStack.
+        #if targetEnvironment(macCatalyst)
+        let vStackAlignment: HorizontalAlignment = .leading
+        #else
+        let vStackAlignment: HorizontalAlignment = isAgent ? .leading : .trailing
+        #endif
+
         HStack {
             if !isAgent {
                 Spacer(minLength: 60)
             }
 
-            VStack(alignment: isAgent ? .leading : .trailing, spacing: 4) {
+            VStack(alignment: vStackAlignment, spacing: 4) {
                 if message.type == .toolApprovalRequest {
                     toolApprovalView
                 } else if message.type == .thought {
@@ -1111,6 +1129,11 @@ struct MessageBubble: View {
                 }
 
                 HStack(spacing: 4) {
+                    #if targetEnvironment(macCatalyst)
+                    // Right-align the timestamp under user bubbles explicitly,
+                    // since we can no longer rely on VStack trailing alignment.
+                    if !isAgent { Spacer(minLength: 0) }
+                    #endif
                     Text(timeString)
                         .font(.caption2)
                         .foregroundColor(.secondary)
@@ -1214,13 +1237,21 @@ struct MessageBubble: View {
                 }
             }
             if !message.text.isEmpty {
-                // Use MarkdownUI on all platforms — it handles bold, italic, code blocks,
-                // lists, headings, and inline links.  .contextMenu is already excluded on
-                // Mac Catalyst (see textBubbleView), so .textSelection(.enabled) works here
-                // without interference from SwiftUI's NSContextMenuInteraction.
+                #if targetEnvironment(macCatalyst)
+                // UITextView wins over ScrollView's pan recogniser, restoring native
+                // click-drag selection.  Inline markdown is rendered via
+                // AttributedString(markdown:); full block-level rendering (headings,
+                // fenced code) uses MarkdownUI on iOS below.
+                SelectableMessageText(
+                    text: message.text,
+                    textColor: textColor,
+                    isUserBubble: message.sender == .user
+                )
+                #else
                 Markdown(message.text)
                     .markdownBlockStyle(\.codeBlock) { CodeBlockView(config: $0) }
                     .textSelection(.enabled)
+                #endif
             }
         }
         .padding(12)
@@ -1247,6 +1278,18 @@ struct MessageBubble: View {
 
     @ViewBuilder
     private var thoughtBubbleView: some View {
+        #if targetEnvironment(macCatalyst)
+        SelectableMessageText(
+            text: message.text,
+            textColor: .purple,
+            textStyle: .subheadline,
+            isItalic: true
+        )
+        .padding(10)
+        .background(Color.purple.opacity(0.12))
+        .background(Color(.systemBackground))
+        .cornerRadius(12)
+        #else
         Text(message.text)
             .font(.subheadline)
             .italic()
@@ -1256,15 +1299,24 @@ struct MessageBubble: View {
             .background(Color(.systemBackground))
             .foregroundColor(.purple)
             .cornerRadius(12)
+        #endif
     }
 
     @ViewBuilder
     private var toolStatusBubbleView: some View {
         HStack(spacing: 8) {
             Image(systemName: "gear")
+            #if targetEnvironment(macCatalyst)
+            SelectableMessageText(
+                text: message.text,
+                textColor: .blue,
+                textStyle: .subheadline
+            )
+            #else
             Text(message.text)
                 .font(.subheadline)
                 .textSelection(.enabled)
+            #endif
         }
         .padding(10)
         .background(Color.blue.opacity(0.12))
@@ -1482,6 +1534,107 @@ private struct ForwardAgentPickerView: View {
         }
     }
 }
+
+// MARK: - Mac Catalyst text view
+
+#if targetEnvironment(macCatalyst)
+/// Renders message text as a selectable UITextView on Mac Catalyst.
+///
+/// SwiftUI's `.textSelection(.enabled)` on `Text`/`Markdown` views loses the
+/// click-drag selection gesture to the enclosing `ScrollView` on Mac Catalyst —
+/// the scroll view's pan recogniser fires first.  UITextView registers its own
+/// gesture recognisers internally and wins, restoring native click-drag selection.
+///
+/// Inline markdown (bold, italic, inline code, links) is rendered via
+/// `AttributedString(markdown:)`.  Bare URLs are detected with `NSDataDetector`
+/// and given a `.link` attribute so they are tappable too.
+private struct SelectableMessageText: UIViewRepresentable {
+    let text: String
+    let textColor: Color
+    var textStyle: UIFont.TextStyle = .body
+    var isItalic: Bool = false
+    /// True when this view is inside a user (blue) bubble — links get a yellow
+    /// tint so they remain readable against the blue background.
+    var isUserBubble: Bool = false
+
+    private static let linkDetector = try? NSDataDetector(
+        types: NSTextCheckingResult.CheckingType.link.rawValue
+    )
+
+    func makeUIView(context: Context) -> UITextView {
+        let tv = UITextView()
+        tv.isEditable = false
+        tv.isSelectable = true
+        tv.isScrollEnabled = false
+        tv.backgroundColor = .clear
+        tv.textContainerInset = .zero
+        tv.textContainer.lineFragmentPadding = 0
+        // Selection highlight on user (blue) bubbles: white so the selection is
+        // visible against the blue background rather than blue-on-blue.
+        // Agent bubbles inherit the app's accent color — don't override it.
+        if isUserBubble { tv.tintColor = .white }
+        return tv
+    }
+
+    func updateUIView(_ tv: UITextView, context: Context) {
+        let base = UIFont.preferredFont(forTextStyle: textStyle)
+        let font: UIFont = {
+            if isItalic, let d = base.fontDescriptor.withSymbolicTraits(.traitItalic) {
+                return UIFont(descriptor: d, size: 0)
+            }
+            return base
+        }()
+
+        tv.linkTextAttributes = [
+            .foregroundColor: isUserBubble ? UIColor.systemYellow : UIColor.link,
+            .underlineStyle: NSUnderlineStyle.single.rawValue,
+        ]
+
+        // Parse inline markdown (bold, italic, code spans, [text](url) links).
+        let ns: NSMutableAttributedString
+        if let attrStr = try? AttributedString(
+            markdown: text,
+            options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)
+        ) {
+            ns = NSMutableAttributedString(attrStr)
+        } else {
+            ns = NSMutableAttributedString(string: text)
+        }
+
+        let fullRange = NSRange(location: 0, length: ns.length)
+        ns.addAttribute(.font, value: font, range: fullRange)
+
+        // Detect bare URLs not already marked by markdown parsing.
+        if let detector = Self.linkDetector {
+            for match in detector.matches(in: text, range: fullRange) {
+                guard let url = match.url else { continue }
+                var alreadyLinked = false
+                ns.enumerateAttribute(.link, in: match.range, options: []) { val, _, stop in
+                    if val != nil { alreadyLinked = true; stop.pointee = true }
+                }
+                if !alreadyLinked {
+                    ns.addAttribute(.link, value: url, range: match.range)
+                }
+            }
+        }
+
+        // Foreground color on non-link ranges; link ranges use linkTextAttributes.
+        ns.enumerateAttribute(.link, in: fullRange, options: []) { val, range, _ in
+            if val == nil {
+                ns.addAttribute(.foregroundColor, value: UIColor(textColor), range: range)
+            }
+        }
+
+        tv.attributedText = ns
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextView, context: Context) -> CGSize? {
+        let width = proposal.width ?? UIScreen.main.bounds.width
+        let size = uiView.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
+        return CGSize(width: width, height: size.height)
+    }
+}
+#endif
 
 #Preview {
     NavigationStack {

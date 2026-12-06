@@ -64,6 +64,7 @@
 		C800000000000B00 /* VoiceCorrectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000B01 /* VoiceCorrectionTests.swift */; };
 		C800000000000B02 /* AgentDedupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000B03 /* AgentDedupTests.swift */; };
 		C800000000000B04 /* ToolApprovalFlowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000B05 /* ToolApprovalFlowTests.swift */; };
+		C800000000000B06 /* MessageBubbleTextSelectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000B07 /* MessageBubbleTextSelectionTests.swift */; };
 		C800000000000226 /* TransportEndpoint+CoreDataClass.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000227 /* TransportEndpoint+CoreDataClass.swift */; };
 		C800000000000228 /* TransportEndpoint+CoreDataProperties.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000229 /* TransportEndpoint+CoreDataProperties.swift */; };
 		C800000000000230 /* TransportCredentials.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000231 /* TransportCredentials.swift */; };
@@ -135,6 +136,7 @@
 		C800000000000B01 /* VoiceCorrectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = VoiceCorrectionTests.swift; path = AptoveTests/VoiceCorrectionTests.swift; sourceTree = SOURCE_ROOT; };
 		C800000000000B03 /* AgentDedupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AgentDedupTests.swift; path = AptoveTests/AgentDedupTests.swift; sourceTree = SOURCE_ROOT; };
 		C800000000000B05 /* ToolApprovalFlowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ToolApprovalFlowTests.swift; path = AptoveTests/ToolApprovalFlowTests.swift; sourceTree = SOURCE_ROOT; };
+		C800000000000B07 /* MessageBubbleTextSelectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MessageBubbleTextSelectionTests.swift; path = AptoveTests/MessageBubbleTextSelectionTests.swift; sourceTree = SOURCE_ROOT; };
 		C800000000000201 /* CoreDataStack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreDataStack.swift; sourceTree = "<group>"; };
 		C800000000000203 /* Agent+CoreDataClass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Agent+CoreDataClass.swift"; sourceTree = "<group>"; };
 		C800000000000205 /* Agent+CoreDataProperties.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Agent+CoreDataProperties.swift"; sourceTree = "<group>"; };
@@ -356,6 +358,7 @@
 				C800000000000B01 /* VoiceCorrectionTests.swift */,
 				C800000000000B03 /* AgentDedupTests.swift */,
 				C800000000000B05 /* ToolApprovalFlowTests.swift */,
+				C800000000000B07 /* MessageBubbleTextSelectionTests.swift */,
 				C800000000000219 /* Data */,
 			);
 			name = AptoveTests;
@@ -553,6 +556,7 @@
 				C800000000000B00 /* VoiceCorrectionTests.swift in Sources */,
 				C800000000000B02 /* AgentDedupTests.swift in Sources */,
 				C800000000000B04 /* ToolApprovalFlowTests.swift in Sources */,
+				C800000000000B06 /* MessageBubbleTextSelectionTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
