@@ -634,7 +634,19 @@ class ChatViewModel: ObservableObject {
     }
     
     func sendVoiceCorrectionRequest(_ rawTranscript: String) async {
-        voiceCorrectedText = rawTranscript
+        guard let agentManager else {
+            voiceCorrectedText = rawTranscript
+            return
+        }
+
+        isVoiceCorrectionPending = true
+        Logger.chat.debug("VoiceCorrection: Raw speech-to-text: \"\(rawTranscript)\"")
+
+        let corrected = await agentManager.correctVoiceTranscript(rawTranscript, for: agentId, language: voiceLanguage)
+        Logger.chat.debug("VoiceCorrection: Result: \"\(corrected)\"")
+
+        voiceCorrectedText = corrected
+        isVoiceCorrectionPending = false
     }
 
     private func encodeJsonString(_ value: String) -> String {
@@ -647,7 +659,7 @@ class ChatViewModel: ObservableObject {
         return "\"\(escaped)\""
     }
 
-    private func parseCorrectedText(from response: String) -> String? {
+    func parseCorrectedText(from response: String) -> String? {
         // Try candidates in order: raw response, JSON stripped from markdown code fences,
         // and a best-effort substring between the first { and last }.
         let candidates: [String] = [
@@ -667,14 +679,14 @@ class ChatViewModel: ObservableObject {
         return nil
     }
 
-    private func extractJsonFromCodeFence(_ text: String) -> String? {
+    func extractJsonFromCodeFence(_ text: String) -> String? {
         guard let regex = Self.codeFenceRegex,
               let match = regex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
               let range = Range(match.range(at: 1), in: text) else { return nil }
         return String(text[range])
     }
 
-    private func extractJsonBraces(_ text: String) -> String? {
+    func extractJsonBraces(_ text: String) -> String? {
         guard let start = text.firstIndex(of: "{"),
               let end = text.lastIndex(of: "}") ,
               start <= end else { return nil }
