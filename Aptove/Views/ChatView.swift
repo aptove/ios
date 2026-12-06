@@ -954,9 +954,13 @@ class DictationTextView: UITextView {
         onDictationResult?(transcript)
     }
 
-    // Cmd+Return sends the message on Mac (plain Return still inserts a newline).
+    // On Mac Catalyst plain Return sends; on iOS Cmd+Return sends (Return inserts newline).
     override var keyCommands: [UIKeyCommand]? {
-        [UIKeyCommand(title: "Send", action: #selector(handleSendCommand), input: "\r", modifierFlags: .command)]
+        #if targetEnvironment(macCatalyst)
+        return [UIKeyCommand(title: "Send", action: #selector(handleSendCommand), input: "\r", modifierFlags: [])]
+        #else
+        return [UIKeyCommand(title: "Send", action: #selector(handleSendCommand), input: "\r", modifierFlags: .command)]
+        #endif
     }
 
     @objc private func handleSendCommand() {
