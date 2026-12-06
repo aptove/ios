@@ -818,7 +818,7 @@ struct ChatView: View {
                     .font(.title2)
                     .foregroundColor(showAttachmentPanel ? .accentColor : .blue)
             }
-            MessageTextField(text: $messageText, isFocused: $isInputFocused) { transcript in
+            MessageTextField(text: $messageText, isFocused: $isInputFocused, onSend: sendMessage) { transcript in
                 voiceViewModel.recordingState = .processing
                 Task { await viewModel.sendVoiceCorrectionRequest(transcript) }
             }
@@ -945,6 +945,7 @@ private func fileIconName(mimeType: String) -> String {
 
 class DictationTextView: UITextView {
     var onDictationResult: ((String) -> Void)?
+    var onSend: (() -> Void)?
 
     // Clear partial live-transcription text, route final transcript to AI.
     override func insertDictationResult(_ dictationResult: [UIDictationPhrase]) {
@@ -952,11 +953,21 @@ class DictationTextView: UITextView {
         let transcript = dictationResult.map(\.text).joined()
         onDictationResult?(transcript)
     }
+
+    // Cmd+Return sends the message on Mac (plain Return still inserts a newline).
+    override var keyCommands: [UIKeyCommand]? {
+        [UIKeyCommand(title: "Send", action: #selector(handleSendCommand), input: "\r", modifierFlags: .command)]
+    }
+
+    @objc private func handleSendCommand() {
+        onSend?()
+    }
 }
 
 struct MessageTextField: UIViewRepresentable {
     @Binding var text: String
     @Binding var isFocused: Bool
+    var onSend: (() -> Void)? = nil
     let onDictationResult: (String) -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
@@ -964,6 +975,7 @@ struct MessageTextField: UIViewRepresentable {
     func makeUIView(context: Context) -> DictationTextView {
         let view = DictationTextView()
         view.onDictationResult = onDictationResult
+        view.onSend = onSend
         view.delegate = context.coordinator
         view.font = .preferredFont(forTextStyle: .body)
         view.isScrollEnabled = false

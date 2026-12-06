@@ -14,7 +14,8 @@ struct QRScannerView: View {
     @State private var showingPermissionDenied = false
 
     private enum ScannerMode { case native, software }
-    @State private var scannerMode: ScannerMode = .native
+    // On Mac (Designed for iPad), there is no rear camera — use the software scanner.
+    @State private var scannerMode: ScannerMode = ProcessInfo.processInfo.isiOSAppOnMac ? .software : .native
 
     @ViewBuilder
     private var scannerLayer: some View {
