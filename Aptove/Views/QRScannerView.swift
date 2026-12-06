@@ -112,14 +112,10 @@ struct QRScannerView: View {
                 }
                 
                 ToolbarItem(placement: .primaryAction) {
-                    Menu {
-                        Button {
-                            showingPairingEntry = true
-                        } label: {
-                            Label("Enter Pairing Code", systemImage: "number")
-                        }
+                    Button {
+                        showingPairingEntry = true
                     } label: {
-                        Image(systemName: "ellipsis.circle")
+                        Image(systemName: "number")
                     }
                 }
             }
