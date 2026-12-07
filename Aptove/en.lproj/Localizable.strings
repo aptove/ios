@@ -226,3 +226,14 @@
 "connection_transport_connected" = "Connected via %@";
 "connection_transport_reconnecting" = "Reconnecting...";
 "connection_transport_disconnected" = "Disconnected";
+
+/* Thread management */
+"thread_new" = "New Thread";
+"thread_switcher_title" = "Threads";
+"thread_delete_confirm" = "Delete Thread";
+"thread_delete_message" = "This thread and all its messages will be permanently deleted.";
+"thread_untitled" = "Untitled Thread";
+"thread_rename" = "Rename";
+"thread_rename_title" = "Rename Thread";
+"thread_rename_placeholder" = "Thread name";
+"thread_rename_save" = "Save";

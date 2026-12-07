@@ -61,12 +61,21 @@
 		C800000000000212 /* Aptove.xcdatamodeld in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000213 /* Aptove.xcdatamodeld */; };
 		C800000000000220 /* AgentRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000221 /* AgentRepositoryTests.swift */; };
 		C800000000000222 /* UserDefaultsMigratorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000223 /* UserDefaultsMigratorTests.swift */; };
+		C800000000000C0E /* ThreadRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000C0F /* ThreadRepositoryTests.swift */; };
+		C800000000000C10 /* ThreadSidebarViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000C11 /* ThreadSidebarViewTests.swift */; };
 		C800000000000B00 /* VoiceCorrectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000B01 /* VoiceCorrectionTests.swift */; };
 		C800000000000B02 /* AgentDedupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000B03 /* AgentDedupTests.swift */; };
 		C800000000000B04 /* ToolApprovalFlowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000B05 /* ToolApprovalFlowTests.swift */; };
 		C800000000000B06 /* MessageBubbleTextSelectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000B07 /* MessageBubbleTextSelectionTests.swift */; };
 		C800000000000226 /* TransportEndpoint+CoreDataClass.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000227 /* TransportEndpoint+CoreDataClass.swift */; };
 		C800000000000228 /* TransportEndpoint+CoreDataProperties.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000229 /* TransportEndpoint+CoreDataProperties.swift */; };
+		C800000000000C01 /* Thread+CoreDataClass.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000C00 /* Thread+CoreDataClass.swift */; };
+		C800000000000C03 /* Thread+CoreDataProperties.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000C02 /* Thread+CoreDataProperties.swift */; };
+		C800000000000C05 /* ThreadRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000C04 /* ThreadRepository.swift */; };
+		C800000000000C07 /* ThreadMigrator.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000C06 /* ThreadMigrator.swift */; };
+		C800000000000C09 /* ConversationThread.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000C08 /* ConversationThread.swift */; };
+		C800000000000C0B /* ThreadSidebarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000C0A /* ThreadSidebarView.swift */; };
+		C800000000000C0D /* ThreadSwitcherView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000C0C /* ThreadSwitcherView.swift */; };
 		C800000000000230 /* TransportCredentials.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000231 /* TransportCredentials.swift */; };
 		C800000000000300 /* MarkdownUI in Frameworks */ = {isa = PBXBuildFile; productRef = C800000000000301 /* MarkdownUI */; };
 		C800000000000303 /* MessageRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000304 /* MessageRepository.swift */; };
@@ -149,8 +158,17 @@
 		C800000000000213 /* Aptove.xcdatamodeld */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodeld; path = Aptove.xcdatamodeld; sourceTree = "<group>"; };
 		C800000000000221 /* AgentRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AgentRepositoryTests.swift; path = AptoveTests/Data/AgentRepositoryTests.swift; sourceTree = SOURCE_ROOT; };
 		C800000000000223 /* UserDefaultsMigratorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = UserDefaultsMigratorTests.swift; path = AptoveTests/Data/UserDefaultsMigratorTests.swift; sourceTree = SOURCE_ROOT; };
+		C800000000000C0F /* ThreadRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ThreadRepositoryTests.swift; path = AptoveTests/Data/ThreadRepositoryTests.swift; sourceTree = SOURCE_ROOT; };
+		C800000000000C11 /* ThreadSidebarViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ThreadSidebarViewTests.swift; path = AptoveTests/ThreadSidebarViewTests.swift; sourceTree = SOURCE_ROOT; };
 		C800000000000227 /* TransportEndpoint+CoreDataClass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TransportEndpoint+CoreDataClass.swift"; sourceTree = "<group>"; };
 		C800000000000229 /* TransportEndpoint+CoreDataProperties.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TransportEndpoint+CoreDataProperties.swift"; sourceTree = "<group>"; };
+		C800000000000C00 /* Thread+CoreDataClass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Thread+CoreDataClass.swift"; sourceTree = "<group>"; };
+		C800000000000C02 /* Thread+CoreDataProperties.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Thread+CoreDataProperties.swift"; sourceTree = "<group>"; };
+		C800000000000C04 /* ThreadRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThreadRepository.swift; sourceTree = "<group>"; };
+		C800000000000C06 /* ThreadMigrator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThreadMigrator.swift; sourceTree = "<group>"; };
+		C800000000000C08 /* ConversationThread.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationThread.swift; sourceTree = "<group>"; };
+		C800000000000C0A /* ThreadSidebarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThreadSidebarView.swift; sourceTree = "<group>"; };
+		C800000000000C0C /* ThreadSwitcherView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThreadSwitcherView.swift; sourceTree = "<group>"; };
 		C800000000000231 /* TransportCredentials.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransportCredentials.swift; sourceTree = "<group>"; };
 		C800000000000304 /* MessageRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageRepository.swift; sourceTree = "<group>"; };
 		C800000000000402 /* SplashHighlighter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashHighlighter.swift; sourceTree = "<group>"; };
@@ -230,6 +248,8 @@
 				C800000000000701 /* NativeQRScannerRepresentable.swift */,
 				C800000000000051 /* ManualPairingView.swift */,
 				C80000000000001D /* AgentListView.swift */,
+				C800000000000C0A /* ThreadSidebarView.swift */,
+				C800000000000C0C /* ThreadSwitcherView.swift */,
 				C800000000000900 /* AgentIdenticon.swift */,
 				C80000000000001F /* ChatView.swift */,
 				C800000000000052 /* AgentConfigurationView.swift */,
@@ -266,6 +286,7 @@
 				C80000000000000B /* Agent.swift */,
 				C80000000000000D /* Message.swift */,
 				C80000000000000F /* Conversation.swift */,
+				C800000000000C08 /* ConversationThread.swift */,
 				C800000000000011 /* ConnectionConfig.swift */,
 				C800000000000231 /* TransportCredentials.swift */,
 				C800000000000800 /* ScheduledTask.swift */,
@@ -328,6 +349,8 @@
 				C800000000000229 /* TransportEndpoint+CoreDataProperties.swift */,
 				C800000000000209 /* Message+CoreDataClass.swift */,
 				C80000000000020B /* Message+CoreDataProperties.swift */,
+				C800000000000C00 /* Thread+CoreDataClass.swift */,
+				C800000000000C02 /* Thread+CoreDataProperties.swift */,
 				C80000000000020D /* ConnectionStatus.swift */,
 			);
 			path = Models;
@@ -338,6 +361,7 @@
 			children = (
 				C80000000000020F /* AgentRepository.swift */,
 				C800000000000304 /* MessageRepository.swift */,
+				C800000000000C04 /* ThreadRepository.swift */,
 			);
 			path = Repositories;
 			sourceTree = "<group>";
@@ -346,6 +370,7 @@
 			isa = PBXGroup;
 			children = (
 				C800000000000211 /* UserDefaultsMigrator.swift */,
+				C800000000000C06 /* ThreadMigrator.swift */,
 			);
 			path = Migrations;
 			sourceTree = "<group>";
@@ -359,6 +384,7 @@
 				C800000000000B03 /* AgentDedupTests.swift */,
 				C800000000000B05 /* ToolApprovalFlowTests.swift */,
 				C800000000000B07 /* MessageBubbleTextSelectionTests.swift */,
+				C800000000000C11 /* ThreadSidebarViewTests.swift */,
 				C800000000000219 /* Data */,
 			);
 			name = AptoveTests;
@@ -369,6 +395,7 @@
 			children = (
 				C800000000000221 /* AgentRepositoryTests.swift */,
 				C800000000000223 /* UserDefaultsMigratorTests.swift */,
+				C800000000000C0F /* ThreadRepositoryTests.swift */,
 			);
 			name = Data;
 			sourceTree = "<group>";
@@ -505,6 +532,11 @@
 				C800000000000700 /* NativeQRScannerRepresentable.swift in Sources */,
 				C8000000000000C6 /* ManualPairingView.swift in Sources */,
 				C8000000000000BC /* AgentListView.swift in Sources */,
+				C800000000000C05 /* ThreadRepository.swift in Sources */,
+				C800000000000C07 /* ThreadMigrator.swift in Sources */,
+				C800000000000C09 /* ConversationThread.swift in Sources */,
+				C800000000000C0B /* ThreadSidebarView.swift in Sources */,
+				C800000000000C0D /* ThreadSwitcherView.swift in Sources */,
 				C800000000000901 /* AgentIdenticon.swift in Sources */,
 				C8000000000000BE /* ChatView.swift in Sources */,
 				C8000000000000C0 /* QRScannerViewModel.swift in Sources */,
@@ -534,6 +566,8 @@
 				C800000000000230 /* TransportCredentials.swift in Sources */,
 				C800000000000208 /* Message+CoreDataClass.swift in Sources */,
 				C80000000000020A /* Message+CoreDataProperties.swift in Sources */,
+				C800000000000C01 /* Thread+CoreDataClass.swift in Sources */,
+				C800000000000C03 /* Thread+CoreDataProperties.swift in Sources */,
 				C80000000000020C /* ConnectionStatus.swift in Sources */,
 				C80000000000020E /* AgentRepository.swift in Sources */,
 				C800000000000303 /* MessageRepository.swift in Sources */,
@@ -553,6 +587,8 @@
 				C800000000000600 /* PairingURLParseTests.swift in Sources */,
 				C800000000000220 /* AgentRepositoryTests.swift in Sources */,
 				C800000000000222 /* UserDefaultsMigratorTests.swift in Sources */,
+				C800000000000C0E /* ThreadRepositoryTests.swift in Sources */,
+				C800000000000C10 /* ThreadSidebarViewTests.swift in Sources */,
 				C800000000000B00 /* VoiceCorrectionTests.swift in Sources */,
 				C800000000000B02 /* AgentDedupTests.swift in Sources */,
 				C800000000000B04 /* ToolApprovalFlowTests.swift in Sources */,

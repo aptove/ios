@@ -32,6 +32,7 @@ extension Bundle {
 
 struct ChatDestination: Hashable {
     let agentId: String
+    let threadId: String?
     let scrollToMessageId: String?
     var returnsToStarred: Bool = false
 }
@@ -41,6 +42,7 @@ struct ContentView: View {
     @EnvironmentObject private var pushManager: PushNotificationManager
     @AppStorage("appLanguage") private var appLanguage: String = ""
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var selectedTab: BottomTab = .chat
     @State private var isInChat = false
     @State private var showingQRScanner = false
@@ -48,6 +50,7 @@ struct ContentView: View {
     @State private var searchText = ""
     @State private var isSearchActive = false
     @State private var activeChatDestination: ChatDestination?
+    @State private var activeThreadId: String?
 
     init() {
         Logger.app.debug("ContentView initializing...")
@@ -114,22 +117,60 @@ struct ContentView: View {
 
             // Full-screen chat overlay — sits above the TabView, completely hides tab bar
             if let dest = activeChatDestination {
-                NavigationStack {
-                    ChatView(
-                        agentId: dest.agentId,
-                        scrollToMessageId: dest.scrollToMessageId,
-                        isInChat: $isInChat,
-                        onDismiss: {
-                            activeChatDestination = nil
-                            if dest.returnsToStarred {
-                                selectedTab = .starred
-                            }
-                        }
-                    )
-                    .toolbar(.hidden, for: .navigationBar)
-                    .navigationBarBackButtonHidden(true)
+                let resolvedThreadId = activeThreadId
+                    ?? dest.threadId
+                    ?? agentManager.activeThreadIds[dest.agentId]
+                    ?? ""
+                let onDismiss = {
+                    activeChatDestination = nil
+                    activeThreadId = nil
+                    if dest.returnsToStarred {
+                        selectedTab = .starred
+                    }
                 }
-                .transition(.move(edge: .trailing))
+                if horizontalSizeClass == .regular {
+                    // iPad / Mac Catalyst — split view with thread sidebar
+                    NavigationSplitView {
+                        ThreadSidebarView(
+                            agentId: dest.agentId,
+                            onDismiss: onDismiss,
+                            activeThreadId: Binding(
+                                get: { activeThreadId ?? agentManager.activeThreadIds[dest.agentId] ?? resolvedThreadId },
+                                set: { activeThreadId = $0 }
+                            )
+                        )
+                        .environmentObject(agentManager)
+                    } detail: {
+                        let threadForView = activeThreadId ?? agentManager.activeThreadIds[dest.agentId] ?? resolvedThreadId
+                        ChatView(
+                            agentId: dest.agentId,
+                            threadId: threadForView,
+                            scrollToMessageId: dest.scrollToMessageId,
+                            isInChat: $isInChat,
+                            onDismiss: onDismiss
+                        )
+                        .id(threadForView)
+                        .toolbar(.hidden, for: .navigationBar)
+                        .navigationBarBackButtonHidden(true)
+                    }
+                    .navigationSplitViewStyle(.balanced)
+                    .transition(.move(edge: .trailing))
+                } else {
+                    // iPhone — full-screen overlay
+                    NavigationStack {
+                        ChatView(
+                            agentId: dest.agentId,
+                            threadId: resolvedThreadId,
+                            scrollToMessageId: dest.scrollToMessageId,
+                            isInChat: $isInChat,
+                            onDismiss: onDismiss
+                        )
+                        .id(resolvedThreadId)
+                        .toolbar(.hidden, for: .navigationBar)
+                        .navigationBarBackButtonHidden(true)
+                    }
+                    .transition(.move(edge: .trailing))
+                }
             }
         }
         .animation(.easeInOut(duration: 0.3), value: isChatOpen)
@@ -143,7 +184,15 @@ struct ContentView: View {
         .onChange(of: activeChatDestination) { _, dest in
             if dest == nil {
                 agentManager.activeChatAgentId = nil
+                activeThreadId = nil
+            } else {
+                activeThreadId = dest?.threadId
             }
+        }
+        .onChange(of: agentManager.activeThreadIds) { _, newIds in
+            guard let dest = activeChatDestination,
+                  let current = newIds[dest.agentId] else { return }
+            activeThreadId = current
         }
         .onChange(of: scenePhase) { _, newPhase in
             switch newPhase {
@@ -198,13 +247,13 @@ struct ContentView: View {
             }
 
             selectedTab = .chat
-            activeChatDestination = ChatDestination(agentId: agent.id, scrollToMessageId: nil)
+            activeChatDestination = ChatDestination(agentId: agent.id, threadId: nil, scrollToMessageId: nil)
         }
         .onChange(of: agentManager.forwardNavigationRequest) { _, agentId in
             guard let agentId else { return }
             Task { @MainActor in agentManager.forwardNavigationRequest = nil }
             selectedTab = .chat
-            activeChatDestination = ChatDestination(agentId: agentId, scrollToMessageId: nil)
+            activeChatDestination = ChatDestination(agentId: agentId, threadId: nil, scrollToMessageId: nil)
         }
     }
 }

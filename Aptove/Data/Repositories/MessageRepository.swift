@@ -18,6 +18,7 @@ struct StarredMessage: Identifiable {
     let message: Message
     let agentId: String
     let agentName: String
+    let threadId: String
 }
 
 class MessageRepository {
@@ -44,9 +45,27 @@ class MessageRepository {
         }
     }
 
+    // MARK: - Thread-scoped Fetch
+
+    /// Returns all persisted messages for a specific thread, ordered by timestamp ascending.
+    func fetchMessages(agentId: String, threadId: String) -> [Message] {
+        let request = MessageEntity.fetchRequest()
+        request.predicate = NSPredicate(format: "agentId == %@ AND threadId == %@", agentId, threadId)
+        request.sortDescriptors = [NSSortDescriptor(keyPath: \MessageEntity.timestamp, ascending: true)]
+
+        do {
+            let entities = try stack.viewContext.fetch(request)
+            return entities.compactMap { toModel($0) }
+        } catch {
+            Logger.data.error("MessageRepository: Failed to fetch messages for thread \(threadId): \(error)")
+            return []
+        }
+    }
+
     // MARK: - Save
 
     /// Upserts all messages for an agent. Existing entities are updated; new ones are inserted.
+    /// Legacy variant — used by cold-start replay path that doesn't have a threadId yet.
     func saveMessages(_ messages: [Message], agentId: String, agent: AgentEntity) {
         let context = stack.viewContext
 
@@ -78,6 +97,40 @@ class MessageRepository {
         }
     }
 
+    /// Upserts all messages scoped to a specific thread.
+    func saveMessages(_ messages: [Message], agentId: String, threadId: String, agent: AgentEntity, threadEntity: ThreadEntity?) {
+        let context = stack.viewContext
+
+        // Pre-fetch existing entities keyed by messageId for O(1) lookup
+        let request = MessageEntity.fetchRequest()
+        request.predicate = NSPredicate(format: "agentId == %@ AND threadId == %@", agentId, threadId)
+        let existing: [String: MessageEntity]
+        do {
+            let entities = try context.fetch(request)
+            existing = Dictionary(uniqueKeysWithValues: entities.compactMap { e in
+                guard let mid = e.messageId else { return nil }
+                return (mid, e)
+            })
+        } catch {
+            Logger.data.error("MessageRepository: Failed to pre-fetch for thread upsert: \(error)")
+            return
+        }
+
+        for message in messages {
+            let entity = existing[message.id] ?? MessageEntity(context: context)
+            populate(entity: entity, from: message, agentId: agentId, agent: agent)
+            entity.threadId = threadId
+            entity.thread = threadEntity
+        }
+
+        guard context.hasChanges else { return }
+        do {
+            try context.save()
+        } catch {
+            Logger.data.error("MessageRepository: Failed to save thread messages: \(error)")
+        }
+    }
+
     // MARK: - Star
 
     /// Fetches all starred messages across all agents, sorted by timestamp descending.
@@ -92,7 +145,8 @@ class MessageRepository {
                 guard let agentId = entity.agentId,
                       let message = toModel(entity) else { return nil }
                 let agentName = entity.agent?.name ?? agentId
-                return StarredMessage(message: message, agentId: agentId, agentName: agentName)
+                let threadId = entity.threadId ?? ""
+                return StarredMessage(message: message, agentId: agentId, agentName: agentName, threadId: threadId)
             }
         } catch {
             Logger.data.error("MessageRepository: Failed to fetch starred messages: \(error)")
@@ -115,7 +169,25 @@ class MessageRepository {
 
     // MARK: - Delete
 
-    /// Deletes all persisted messages for an agent (called on Clear Session / credential update).
+    /// Deletes all persisted messages for a specific thread.
+    func deleteMessages(agentId: String, threadId: String) {
+        let context = stack.viewContext
+        let request = MessageEntity.fetchRequest()
+        request.predicate = NSPredicate(format: "agentId == %@ AND threadId == %@", agentId, threadId)
+
+        do {
+            let entities = try context.fetch(request)
+            entities.forEach { context.delete($0) }
+            if context.hasChanges {
+                try context.save()
+            }
+            Logger.data.debug("MessageRepository: Deleted messages for thread \(threadId)")
+        } catch {
+            Logger.data.error("MessageRepository: Failed to delete messages for thread \(threadId): \(error)")
+        }
+    }
+
+    /// Deletes all persisted messages for an agent (called on credential update or agent delete).
     func deleteMessages(agentId: String) {
         let context = stack.viewContext
         let request = MessageEntity.fetchRequest()

@@ -13,10 +13,12 @@ struct ChatView: View {
     @AppStorage("isVerboseMode") private var isVerboseMode: Bool = true
 
     let agentId: String
+    let threadId: String
     let scrollToMessageId: String?
     @Binding var isInChat: Bool
     let onDismiss: (() -> Void)?
 
+    @State private var showThreadSwitcher = false
     @State private var messageText = ""
     @State private var isInputFocused: Bool = false
     @State private var selectedImages: [UIImage] = []
@@ -45,12 +47,13 @@ struct ChatView: View {
 
     @Environment(\.dismiss) private var dismiss
 
-    init(agentId: String, scrollToMessageId: String? = nil, isInChat: Binding<Bool>, onDismiss: (() -> Void)? = nil) {
+    init(agentId: String, threadId: String, scrollToMessageId: String? = nil, isInChat: Binding<Bool>, onDismiss: (() -> Void)? = nil) {
         self.agentId = agentId
+        self.threadId = threadId
         self.scrollToMessageId = scrollToMessageId
         self._isInChat = isInChat
         self.onDismiss = onDismiss
-        self._viewModel = StateObject(wrappedValue: ChatViewModel(agentId: agentId))
+        self._viewModel = StateObject(wrappedValue: ChatViewModel(agentId: agentId, threadId: threadId))
     }
 
     private var isAgentConnected: Bool {
@@ -69,7 +72,7 @@ struct ChatView: View {
     // Extracted so chatWithObservers can observe a simple Int rather than a
     // complex optional-chained expression that causes type-checker timeouts.
     private var conversationMessageCount: Int {
-        agentManager.conversations[agentId]?.messages.count ?? 0
+        agentManager.conversations[threadId]?.messages.count ?? 0
     }
 
     // Extracted so chatLayoutView's VStack content is all opaque some View types,
@@ -157,10 +160,12 @@ struct ChatView: View {
 
     private var chatLayoutView: some View {
         VStack(spacing: 0) {
-            // Custom navigation header — replaces system nav bar so we have
-            // full control over the avatar + name layout.
-            chatHeaderView
-            Divider()
+            // Custom navigation header — hidden on iPad/Mac split view where the
+            // sidebar already provides back button + avatar.
+            if horizontalSizeClass == .compact {
+                chatHeaderView
+                Divider()
+            }
             bridgeMismatchBanner
             authWarningBanner
             messageScrollView
@@ -208,7 +213,8 @@ struct ChatView: View {
                 Button("Clear", role: .destructive) {
                     Task {
                         await agentManager.clearSession(for: agentId)
-                        viewModel.loadMessages()
+                        // Dismiss so ContentView reopens ChatView with the new thread
+                        if let onDismiss { onDismiss() } else { dismiss() }
                     }
                 }
             } message: {
@@ -471,6 +477,9 @@ struct ChatView: View {
                 }
             }
             .buttonStyle(.plain)
+
+            // Thread switcher — only shown on compact (iPhone) width; iPad uses sidebar
+            threadSwitcherButton
         }
         .padding(.horizontal, 4)
         .frame(height: 52)
@@ -478,6 +487,30 @@ struct ChatView: View {
         .contentShape(Rectangle())
         .background(Color(.systemBackground))
         .simultaneousGesture(TapGesture().onEnded { isInputFocused = false })
+    }
+
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
+    @ViewBuilder
+    private var threadSwitcherButton: some View {
+        if horizontalSizeClass == .compact {
+            Button {
+                showThreadSwitcher = true
+            } label: {
+                Image(systemName: "square.stack")
+                    .font(.system(size: 17))
+                    .foregroundColor(.accentColor)
+                    .frame(width: 44, height: 44)
+            }
+            .popover(isPresented: $showThreadSwitcher) {
+                ThreadSwitcherView(
+                    agentId: agentId,
+                    currentThreadId: threadId,
+                    onDismiss: { showThreadSwitcher = false }
+                )
+                .environmentObject(agentManager)
+            }
+        }
     }
 
     @ViewBuilder
@@ -1716,7 +1749,7 @@ private struct SelectableMessageText: UIViewRepresentable {
 
 #Preview {
     NavigationStack {
-        ChatView(agentId: "preview-agent", isInChat: .constant(true))
+        ChatView(agentId: "preview-agent", threadId: "preview-thread", isInChat: .constant(true))
             .environmentObject(AgentManager())
     }
 }

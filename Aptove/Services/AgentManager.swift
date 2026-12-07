@@ -24,7 +24,13 @@ actor ClientCache {
 @MainActor
 class AgentManager: ObservableObject {
     @Published var agents: [Agent] = []
+    /// All in-memory conversations, keyed by **threadId** (= ACP sessionId).
+    /// Use `activeConversation(for:)` to get the active conversation for an agent.
     @Published var conversations: [String: Conversation] = [:]
+    /// Per-agent list of threads, keyed by agentId. Sorted by createdAt descending (newest first).
+    @Published var threadsByAgent: [String: [ConversationThread]] = [:]
+    /// Maps agentId → currently active threadId (= ACP sessionId).
+    @Published var activeThreadIds: [String: String] = [:]
     /// ID of the agent whose ChatView is currently visible. Used to suppress unread
     /// count increments for the conversation the user is actively reading.
     @Published var activeChatAgentId: String? = nil
@@ -46,6 +52,7 @@ class AgentManager: ObservableObject {
     private let clientCache = ClientCache()
     let repository: AgentRepository
     let messageRepository = MessageRepository()
+    let threadRepository = ThreadRepository()
     private var cancellables = Set<AnyCancellable>()
     private var retryTask: Task<Void, Never>?
 
@@ -67,8 +74,23 @@ class AgentManager: ObservableObject {
         self.repository = repository
         Logger.connection.debug("AgentManager initializing...")
         repository.migrateColorHues()
+        // Run one-time migration to assign existing messages to default threads
+        ThreadMigrator().migrateIfNeeded()
         setupAgentObserver()
         Logger.connection.debug("AgentManager initialization complete, \(self.agents.count) agents loaded")
+    }
+
+    // MARK: - Thread Helpers
+
+    /// Returns the active conversation for an agent (backward-compat accessor for ios-ent).
+    public func activeConversation(for agentId: String) -> Conversation? {
+        guard let threadId = activeThreadIds[agentId] else { return nil }
+        return conversations[threadId]
+    }
+
+    /// Returns the active threadId for an agent.
+    public func activeThreadId(for agentId: String) -> String? {
+        return activeThreadIds[agentId]
     }
 
     private func setupAgentObserver() {
@@ -91,11 +113,20 @@ class AgentManager: ObservableObject {
                     a.agentCwd = prev.agentCwd
                     return a
                 }
-                // Create conversations for any new agents, loading persisted messages and unread count
-                for agent in updatedAgents where self.conversations[agent.id] == nil {
-                    let persisted = self.messageRepository.fetchMessages(agentId: agent.id)
-                    let storedUnread = UserDefaults.standard.integer(forKey: "unreadCount_\(agent.id)")
-                    self.conversations[agent.id] = Conversation(agentId: agent.id, messages: persisted, unreadCount: storedUnread)
+                // Load threads and conversations for any new agents
+                for agent in updatedAgents where self.threadsByAgent[agent.id] == nil {
+                    let threads = self.threadRepository.fetchThreads(agentId: agent.id)
+                    self.threadsByAgent[agent.id] = threads
+                    for thread in threads {
+                        if self.conversations[thread.id] == nil {
+                            let persisted = self.messageRepository.fetchMessages(agentId: agent.id, threadId: thread.id)
+                            let storedUnread = UserDefaults.standard.integer(forKey: "unreadCount_\(thread.id)")
+                            self.conversations[thread.id] = Conversation(agentId: agent.id, threadId: thread.id, messages: persisted, unreadCount: storedUnread)
+                        }
+                    }
+                    if self.activeThreadIds[agent.id] == nil, let first = threads.first {
+                        self.activeThreadIds[agent.id] = first.id
+                    }
                 }
                 if wasEmpty && !updatedAgents.isEmpty {
                     Logger.connection.debug("AgentManager: Loaded \(updatedAgents.count) agents from CoreData")
@@ -238,8 +269,8 @@ class AgentManager: ObservableObject {
             repository.updateAgent(entity)
         }
 
-        // Create conversation
-        conversations[agentId] = Conversation(agentId: agentId)
+        // Thread and conversation are created on first connect when session/new returns a sessionId
+        threadsByAgent[agentId] = []
 
         Logger.connection.debug("AgentManager: Added agent \(name) (\(agentId))")
     }
@@ -375,7 +406,14 @@ class AgentManager: ObservableObject {
         repository.clearSessionInfo(agentId: agentId)
         repository.updateConnectionStatus(agentId: agentId, status: .disconnected)
 
-        conversations[agentId] = Conversation(agentId: agentId)
+        // Clear all threads and messages for this agent
+        let threadIds = threadsByAgent[agentId]?.map { $0.id } ?? []
+        for threadId in threadIds {
+            conversations.removeValue(forKey: threadId)
+        }
+        threadsByAgent[agentId] = []
+        activeThreadIds.removeValue(forKey: agentId)
+        threadRepository.deleteAllThreads(agentId: agentId)
         messageRepository.deleteMessages(agentId: agentId)
 
         Logger.connection.debug("AgentManager: Credentials updated for \(agentId)")
@@ -389,7 +427,13 @@ class AgentManager: ObservableObject {
         }
 
         repository.deleteAgent(agentId: agentId)
-        conversations.removeValue(forKey: agentId)
+        // Remove all thread conversations for this agent
+        let threadIds = threadsByAgent[agentId]?.map { $0.id } ?? []
+        for threadId in threadIds {
+            conversations.removeValue(forKey: threadId)
+        }
+        threadsByAgent.removeValue(forKey: agentId)
+        activeThreadIds.removeValue(forKey: agentId)
         try? await KeychainManager.deleteAsync(for: agentId)
 
         Logger.connection.debug("AgentManager: Removed agent \(agentId)")
@@ -413,7 +457,7 @@ class AgentManager: ObservableObject {
         }
         Logger.connection.debug("AgentManager.getClient: Keychain retrieved (\(Int((CFAbsoluteTimeGetCurrent() - keychainStart) * 1000))ms)")
 
-        let existingSessionId = agents.first(where: { $0.id == agentId })?.activeSessionId
+        let existingSessionId = activeThreadIds[agentId]
         if let sessionId = existingSessionId {
             Logger.connection.debug("AgentManager.getClient: Found existing session ID: \(sessionId)")
         }
@@ -447,18 +491,36 @@ class AgentManager: ObservableObject {
             return client
         }
 
-        let existingSessionId = agents.first(where: { $0.id == agentId })?.activeSessionId
+        let existingSessionId = activeThreadIds[agentId]
         await client.connect(existingSessionId: existingSessionId)
 
         if case .connected = client.connectionState {
-            updateAgentSessionInfo(
-                agentId: agentId,
-                sessionId: client.sessionId,
-                supportsLoadSession: client.supportsLoadSession
-            )
+            handlePostConnect(agentId: agentId, client: client)
         }
 
         return client
+    }
+
+    /// Called after a successful connection in both legacy and multi-endpoint paths.
+    /// Creates a thread record if the agent returned a new sessionId.
+    private func handlePostConnect(agentId: String, client: ACPClientWrapper) {
+        guard let newSessionId = client.sessionId else { return }
+
+        updateAgentSessionInfo(agentId: agentId, sessionId: newSessionId, supportsLoadSession: client.supportsLoadSession)
+
+        if activeThreadIds[agentId] == newSessionId {
+            // Session was resumed — thread already exists
+            return
+        }
+
+        // A new session was created — create a local thread record
+        let thread = threadRepository.createThread(agentId: agentId, threadId: newSessionId)
+        let threadModel = thread.toModel()
+        activeThreadIds[agentId] = newSessionId
+        threadsByAgent[agentId, default: []].insert(threadModel, at: 0)
+        conversations[newSessionId] = Conversation(agentId: agentId, threadId: newSessionId)
+
+        Logger.connection.debug("AgentManager: Created new thread \(newSessionId) for agent \(agentId)")
     }
 
     /// Update agent's session information
@@ -481,21 +543,108 @@ class AgentManager: ObservableObject {
         Logger.connection.debug("AgentManager: Learned bridge identity for \(agentId): bridgeAgentId=\(bridgeAgentId), cwd=\(cwd)")
     }
 
-    /// Clear the session for an agent (for "Clear Session" button)
+    /// Start a new thread for an agent (replaces "Clear Session").
+    /// Disconnects the current session, reconnects fresh, and creates a new thread.
     func clearSession(for agentId: String) async {
+        // Delete only the currently active thread's messages
+        if let threadId = activeThreadIds[agentId] {
+            conversations.removeValue(forKey: threadId)
+            threadsByAgent[agentId]?.removeAll { $0.id == threadId }
+            threadRepository.deleteThread(threadId: threadId)
+        }
+        activeThreadIds.removeValue(forKey: agentId)
         repository.clearSessionInfo(agentId: agentId)
-        conversations[agentId] = Conversation(agentId: agentId)
-        messageRepository.deleteMessages(agentId: agentId)
 
         if let client = await clientCache.removeClient(for: agentId) {
             await client.disconnect()
         }
 
-        Logger.connection.debug("AgentManager: Cleared session for \(agentId)")
+        Logger.connection.debug("AgentManager: Cleared session for \(agentId), starting new thread")
 
         // Reconnect immediately to start a fresh session so Aptove Router injects
         // MEMORY.md at session/new time before the user sends their first message.
         _ = await connectAgent(agentId: agentId)
+    }
+
+    // MARK: - Thread Management
+
+    /// Create a new thread for an agent. Disconnects current session and starts fresh.
+    @discardableResult
+    func createNewThread(for agentId: String) async -> ConversationThread? {
+        // Disconnect current client so session/new is called on reconnect
+        activeThreadIds.removeValue(forKey: agentId)
+        if let client = await clientCache.removeClient(for: agentId) {
+            await client.disconnect()
+        }
+
+        // Reconnect — with no activeThreadId, connectAgent calls session/new
+        let success = await connectAgent(agentId: agentId)
+        guard success, let newThreadId = activeThreadIds[agentId] else {
+            Logger.connection.error("AgentManager: Failed to create new thread for \(agentId)")
+            return nil
+        }
+
+        Logger.connection.debug("AgentManager: Created new thread \(newThreadId) for \(agentId)")
+        return threadsByAgent[agentId]?.first { $0.id == newThreadId }
+    }
+
+    /// Switch the active thread for an agent. Reconnects the ACP client to that session.
+    func switchThread(to threadId: String, for agentId: String) async {
+        guard threadsByAgent[agentId]?.contains(where: { $0.id == threadId }) == true else {
+            Logger.connection.error("AgentManager: Thread \(threadId) not found for agent \(agentId)")
+            return
+        }
+
+        guard activeThreadIds[agentId] != threadId else { return }
+
+        activeThreadIds[agentId] = threadId
+        // Disconnect current client so it reconnects with the new sessionId
+        if let client = await clientCache.removeClient(for: agentId) {
+            await client.disconnect()
+        }
+
+        Logger.connection.debug("AgentManager: Switched to thread \(threadId) for agent \(agentId)")
+        // Don't auto-connect here — ChatView's prewarmClient will connect on appear
+    }
+
+    /// Delete a thread for an agent. Removes messages, CoreData entity, and in-memory state.
+    func deleteThread(threadId: String, for agentId: String) async {
+        // If deleting the active thread, switch to another or clear
+        if activeThreadIds[agentId] == threadId {
+            let remaining = threadsByAgent[agentId]?.filter { $0.id != threadId } ?? []
+            if let next = remaining.first {
+                await switchThread(to: next.id, for: agentId)
+            } else {
+                activeThreadIds.removeValue(forKey: agentId)
+                if let client = await clientCache.removeClient(for: agentId) {
+                    await client.disconnect()
+                }
+            }
+        }
+
+        // Try to delete on agent side (best-effort)
+        if let client = await clientCache.getClient(for: agentId) {
+            try? await client.deleteSession(sessionId: threadId)
+        }
+
+        // Remove locally
+        conversations.removeValue(forKey: threadId)
+        threadsByAgent[agentId]?.removeAll { $0.id == threadId }
+        threadRepository.deleteThread(threadId: threadId)
+
+        Logger.connection.debug("AgentManager: Deleted thread \(threadId) for agent \(agentId)")
+    }
+
+    /// Rename a thread title locally and on the agent (best-effort).
+    func renameThread(threadId: String, title: String, for agentId: String) async {
+        threadRepository.updateThreadTitle(threadId: threadId, title: title)
+        if let idx = threadsByAgent[agentId]?.firstIndex(where: { $0.id == threadId }) {
+            threadsByAgent[agentId]?[idx].title = title
+        }
+        // Best-effort: update title on agent side
+        if let client = await clientCache.getClient(for: agentId) {
+            try? await client.setThreadTitle(threadId: threadId, title: title)
+        }
     }
 
     /// Connect to an agent by trying all its transport endpoints in priority order.
@@ -567,7 +716,7 @@ class AgentManager: ObservableObject {
             if let old = await clientCache.removeClient(for: agentId) {
                 await old.disconnect()
             }
-            let existingSessionId = agents.first { $0.id == agentId }?.activeSessionId
+            let existingSessionId = activeThreadIds[agentId]
             let versionMode = agents.first(where: { $0.id == agentId })?.acpVersionMode ?? .auto
             let client = ACPClientWrapper(config: config, agentId: agentId, expectedBridgeAgentId: entity.bridgeAgentId, versionMode: versionMode)
 
@@ -649,12 +798,16 @@ class AgentManager: ObservableObject {
 
                     let preview = Message(text: text, sender: .agent, status: .sent, type: .text)
                     // Persist to CoreData so preview survives app restart
-                    if let entity = self.repository.getAgentEntity(agentId: agentId) {
-                        let existing = self.conversations[agentId]?.messages ?? []
-                        self.messageRepository.saveMessages(existing + [preview], agentId: agentId, agent: entity)
+                    if let threadId = self.activeThreadIds[agentId],
+                       let entity = self.repository.getAgentEntity(agentId: agentId),
+                       let threadEntity = self.threadRepository.fetchThreadEntity(threadId: threadId) {
+                        let existing = self.conversations[threadId]?.messages ?? []
+                        self.messageRepository.saveMessages(existing + [preview], agentId: agentId, threadId: threadId, agent: entity, threadEntity: threadEntity)
                     }
                     // Update in-memory conversation for immediate AgentListView update
-                    self.conversations[agentId]?.messages.append(preview)
+                    if let threadId = self.activeThreadIds[agentId] {
+                        self.conversations[threadId]?.messages.append(preview)
+                    }
                     // If the user is in this chat (app was backgrounded while in chat),
                     // mark where new messages begin so ChatView renders a separator.
                     if self.activeChatAgentId == agentId && self.newMessageStartIds[agentId] == nil {
@@ -697,7 +850,7 @@ class AgentManager: ObservableObject {
             if case .connected = client.connectionState {
                 repository.updateEndpointStatus(endpointId: endpointId, isActive: true)
                 repository.updateConnectionStatus(agentId: agentId, status: .connected)
-                updateAgentSessionInfo(agentId: agentId, sessionId: client.sessionId, supportsLoadSession: client.supportsLoadSession)
+                handlePostConnect(agentId: agentId, client: client)
                 // Remember the working transport so next reconnect tries it first,
                 // skipping endpoints that are currently unreachable.
                 if entity.preferredTransport != endpoint.transport {
@@ -947,26 +1100,28 @@ class AgentManager: ObservableObject {
 
     func sortAgents() {
         agents.sort { agent1, agent2 in
-            let lastActivity1 = conversations[agent1.id]?.lastActivity ?? .distantPast
-            let lastActivity2 = conversations[agent2.id]?.lastActivity ?? .distantPast
+            let lastActivity1 = threadsByAgent[agent1.id]?.max(by: { $0.lastActivity < $1.lastActivity })?.lastActivity ?? .distantPast
+            let lastActivity2 = threadsByAgent[agent2.id]?.max(by: { $0.lastActivity < $1.lastActivity })?.lastActivity ?? .distantPast
             return lastActivity1 > lastActivity2
         }
     }
 
-    /// Increment the unread badge count for an agent. No-op if the user is currently
-    /// viewing that agent's chat (activeChatAgentId == agentId).
+    /// Increment the unread badge count for the active thread of an agent.
+    /// No-op if the user is currently viewing that agent's chat.
     func incrementUnreadCount(agentId: String, by count: Int = 1) {
         guard activeChatAgentId != agentId else { return }
-        let current = conversations[agentId]?.unreadCount ?? 0
-        conversations[agentId]?.unreadCount = current + count
-        UserDefaults.standard.set(current + count, forKey: "unreadCount_\(agentId)")
+        guard let threadId = activeThreadIds[agentId] else { return }
+        let current = conversations[threadId]?.unreadCount ?? 0
+        conversations[threadId]?.unreadCount = current + count
+        UserDefaults.standard.set(current + count, forKey: "unreadCount_\(threadId)")
         syncAppBadge()
     }
 
-    /// Clear the unread badge count for an agent (called when ChatView opens).
+    /// Clear the unread badge count for the active thread of an agent (called when ChatView opens).
     func clearUnreadCount(agentId: String) {
-        conversations[agentId]?.unreadCount = 0
-        UserDefaults.standard.removeObject(forKey: "unreadCount_\(agentId)")
+        guard let threadId = activeThreadIds[agentId] else { return }
+        conversations[threadId]?.unreadCount = 0
+        UserDefaults.standard.removeObject(forKey: "unreadCount_\(threadId)")
         // Note: newMessageStartIds is intentionally NOT cleared here. clearUnreadCount
         // is called from onAppear which can fire when foregrounding (before or after
         // cold-start replay sets the separator). The separator is only cleared in
@@ -974,7 +1129,7 @@ class AgentManager: ObservableObject {
         syncAppBadge()
     }
 
-    /// Update the iOS app icon badge to the total unread count across all agents.
+    /// Update the iOS app icon badge to the total unread count across all threads.
     private func syncAppBadge() {
         let total = conversations.values.reduce(0) { $0 + $1.unreadCount }
         Task {
@@ -1029,11 +1184,16 @@ class AgentManager: ObservableObject {
     // MARK: - Starred Messages
 
     /// Toggle the starred state of a message, updating both in-memory and CoreData.
+    /// Searches across all threads for the given agent to find the message.
     func toggleMessageStar(messageId: String, agentId: String) {
-        guard let idx = conversations[agentId]?.messages.firstIndex(where: { $0.id == messageId }) else { return }
-        let newValue = !conversations[agentId]!.messages[idx].isStarred
-        conversations[agentId]!.messages[idx].isStarred = newValue
-        messageRepository.setStarred(messageId: messageId, isStarred: newValue)
+        for threadId in (threadsByAgent[agentId]?.map { $0.id } ?? []) {
+            if let idx = conversations[threadId]?.messages.firstIndex(where: { $0.id == messageId }) {
+                let newValue = !conversations[threadId]!.messages[idx].isStarred
+                conversations[threadId]!.messages[idx].isStarred = newValue
+                messageRepository.setStarred(messageId: messageId, isStarred: newValue)
+                return
+            }
+        }
     }
 
     /// Returns all starred messages across all agents, sorted by timestamp descending.

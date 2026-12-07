@@ -5,6 +5,7 @@ import SwiftUI
 private struct ConversationSearchResult: Identifiable {
     let id: String          // message id
     let agentId: String
+    let threadId: String
     let agentName: String
     let colorHue: Float
     let avatarImage: UIImage?
@@ -29,10 +30,13 @@ struct AgentListView: View {
         guard !searchText.isEmpty else { return [] }
         let lower = searchText.lowercased()
         return agentManager.agents.flatMap { agent -> [ConversationSearchResult] in
-            guard let conv = agentManager.conversations[agent.id] else { return [] }
-            return conv.messages
-                .filter { $0.type == .text && !$0.text.isEmpty && $0.text.lowercased().contains(lower) }
-                .map { ConversationSearchResult(id: $0.id, agentId: agent.id, agentName: agent.name, colorHue: agent.colorHue, avatarImage: avatarImages[agent.id], message: $0) }
+            let threads = agentManager.threadsByAgent[agent.id] ?? []
+            return threads.flatMap { thread -> [ConversationSearchResult] in
+                guard let conv = agentManager.conversations[thread.id] else { return [] }
+                return conv.messages
+                    .filter { $0.type == .text && !$0.text.isEmpty && $0.text.lowercased().contains(lower) }
+                    .map { ConversationSearchResult(id: $0.id, agentId: agent.id, threadId: thread.id, agentName: agent.name, colorHue: agent.colorHue, avatarImage: avatarImages[agent.id], message: $0) }
+            }
         }
         .sorted { $0.message.timestamp > $1.message.timestamp }
     }
@@ -42,7 +46,7 @@ struct AgentListView: View {
             if searchText.isEmpty {
                 ForEach(agentManager.agents) { agent in
                     Button {
-                        activeChatDestination = ChatDestination(agentId: agent.id, scrollToMessageId: nil)
+                        activeChatDestination = ChatDestination(agentId: agent.id, threadId: nil, scrollToMessageId: nil)
                     } label: {
                         AgentRow(agent: agent, avatarImage: avatarImages[agent.id])
                     }
@@ -85,7 +89,7 @@ struct AgentListView: View {
                 } else {
                     ForEach(searchResults) { result in
                         Button {
-                            activeChatDestination = ChatDestination(agentId: result.agentId, scrollToMessageId: result.id)
+                            activeChatDestination = ChatDestination(agentId: result.agentId, threadId: result.threadId, scrollToMessageId: result.id)
                         } label: {
                             SearchResultRow(result: result, query: searchText)
                         }

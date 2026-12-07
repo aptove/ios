@@ -774,6 +774,45 @@ class ACPClientWrapper: ObservableObject {
         )
     }
 
+    // MARK: - Thread Management
+
+    /// List sessions (threads) from the agent. Returns empty array if not supported or not connected.
+    func listThreads() async throws -> [SessionInfo] {
+        guard let proto = rawProto else {
+            throw NSError(domain: "ACPClientWrapper", code: -1, userInfo: [NSLocalizedDescriptionKey: "Not connected"])
+        }
+        let result = try await proto.request(
+            method: "session/list",
+            params: ListSessionsRequest(),
+            responseType: ListSessionsResponse.self
+        )
+        return result.sessions
+    }
+
+    /// Delete a session (thread) on the agent.
+    func deleteSession(sessionId: String) async throws {
+        guard let proto = rawProto else {
+            throw NSError(domain: "ACPClientWrapper", code: -1, userInfo: [NSLocalizedDescriptionKey: "Not connected"])
+        }
+        _ = try await proto.request(
+            method: "session/delete",
+            params: DeleteSessionRequest(sessionId: SessionId(value: sessionId)),
+            responseType: DeleteSessionResponse.self
+        )
+    }
+
+    /// Set the display title for a thread on the agent.
+    func setThreadTitle(threadId: String, title: String) async throws {
+        guard let proto = rawProto else {
+            throw NSError(domain: "ACPClientWrapper", code: -1, userInfo: [NSLocalizedDescriptionKey: "Not connected"])
+        }
+        _ = try await proto.request(
+            method: "session/set_title",
+            params: SetSessionTitleRequest(sessionId: SessionId(value: threadId), title: title),
+            responseType: SetSessionTitleResponse.self
+        )
+    }
+
     /// Query the agent's authentication status without requiring an active session.
     /// Returns nil if the agent does not advertise auth/status support.
     func checkAuthStatus() async throws -> AuthStatusResponse? {

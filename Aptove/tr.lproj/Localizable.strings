@@ -226,3 +226,14 @@
 "connection_transport_connected" = "%@ üzerinden bağlandı";
 "connection_transport_reconnecting" = "Yeniden bağlanıyor...";
 "connection_transport_disconnected" = "Bağlantı kesildi";
+
+/* Thread management */
+"thread_new" = "Yeni Sohbet";
+"thread_switcher_title" = "Sohbetler";
+"thread_delete_confirm" = "Sohbeti Sil";
+"thread_delete_message" = "Bu sohbet ve tüm mesajları kalıcı olarak silinecek.";
+"thread_untitled" = "İsimsiz Sohbet";
+"thread_rename" = "Yeniden Adlandır";
+"thread_rename_title" = "Sohbeti Yeniden Adlandır";
+"thread_rename_placeholder" = "Sohbet adı";
+"thread_rename_save" = "Kaydet";

@@ -43,7 +43,7 @@ struct StarredMessagesView: View {
                             )
                             .contentShape(Rectangle())
                             .onTapGesture {
-                                activeChatDestination = ChatDestination(agentId: item.agentId, scrollToMessageId: item.message.id, returnsToStarred: true)
+                                activeChatDestination = ChatDestination(agentId: item.agentId, threadId: item.threadId.isEmpty ? nil : item.threadId, scrollToMessageId: item.message.id, returnsToStarred: true)
                             }
                             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                                 Button(role: .destructive) {

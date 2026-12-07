@@ -16,7 +16,7 @@ final class VoiceCorrectionTests: XCTestCase {
     }
 
     private func makeViewModel() -> ChatViewModel {
-        ChatViewModel(agentId: "test-agent")
+        ChatViewModel(agentId: "test-agent", threadId: "thread-test")
     }
 
     // MARK: - Degradation: no agentManager

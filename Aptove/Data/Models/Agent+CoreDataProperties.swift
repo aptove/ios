@@ -48,6 +48,7 @@ extension AgentEntity {
     // MARK: - Relationships
     @NSManaged public var messages: NSSet?
     @NSManaged public var endpoints: NSSet?
+    @NSManaged public var threads: NSSet?
 }
 
 // MARK: - Generated accessors for messages
@@ -86,4 +87,20 @@ extension AgentEntity {
         let set = endpoints as? Set<TransportEndpointEntity> ?? []
         return set.sorted { $0.priority < $1.priority }
     }
+}
+
+// MARK: - Generated accessors for threads
+extension AgentEntity {
+
+    @objc(addThreadsObject:)
+    @NSManaged public func addToThreads(_ value: ThreadEntity)
+
+    @objc(removeThreadsObject:)
+    @NSManaged public func removeFromThreads(_ value: ThreadEntity)
+
+    @objc(addThreads:)
+    @NSManaged public func addToThreads(_ values: NSSet)
+
+    @objc(removeThreads:)
+    @NSManaged public func removeFromThreads(_ values: NSSet)
 }

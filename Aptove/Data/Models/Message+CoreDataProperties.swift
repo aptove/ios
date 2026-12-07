@@ -24,6 +24,10 @@ extension MessageEntity {
     @NSManaged public var isStarred: Bool
     @NSManaged public var extraData: Data?
 
+    // MARK: - Thread Foreign Key
+    @NSManaged public var threadId: String?
+
     // MARK: - Relationships
     @NSManaged public var agent: AgentEntity?
+    @NSManaged public var thread: ThreadEntity?
 }

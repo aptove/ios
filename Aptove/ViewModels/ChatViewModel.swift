@@ -15,6 +15,7 @@ class ChatViewModel: ObservableObject {
     @Published var availableCommands: [AvailableCommand] = []
     
     let agentId: String
+    let threadId: String
     var voiceLanguage: String = "en-US"
     private var agentManager: AgentManager?
     private var isToolApprovalHandlerSetup = false
@@ -42,8 +43,9 @@ class ChatViewModel: ObservableObject {
         pattern: #"```(?:json)?\s*(\{[\s\S]*?\})\s*```"#
     )
     
-    init(agentId: String) {
+    init(agentId: String, threadId: String) {
         self.agentId = agentId
+        self.threadId = threadId
     }
     
     deinit {
@@ -166,9 +168,9 @@ class ChatViewModel: ObservableObject {
         }
 
         client.onRemoteUserMessage = { [weak self] text in
-            // Voice correction protocol messages are machine-readable JSON sent to the LLM
-            // for speech enhancement. They must never appear in the chat UI, even when the
-            // bridge echoes them back via bridge/remoteUserMessage for multi-device sync.
+            // Voice correction protocol messages are machine-readable JSON sent to the LLM.
+            // They must never appear in the chat UI, even when the bridge echoes them back
+            // via bridge/remoteUserMessage for multi-device sync.
             if text.contains("\"voice_correction_request\"") { return }
             Task { @MainActor [weak self] in
                 guard let self else { return }
@@ -294,7 +296,7 @@ class ChatViewModel: ObservableObject {
     }
     
     func loadMessages() {
-        guard let conversation = agentManager?.conversations[agentId] else {
+        guard let conversation = agentManager?.conversations[threadId] else {
             return
         }
         // Drop unanswered approval cards from previous sessions — their toolCallIds
@@ -614,7 +616,7 @@ class ChatViewModel: ObservableObject {
                     }
                 }
             )
-            
+
         } catch {
             updateMessageStatus(userMessage.id, to: .error)
             
@@ -839,14 +841,18 @@ class ChatViewModel: ObservableObject {
     private func updateConversation() {
         guard let manager = agentManager else { return }
 
-        let previousAgentCount = manager.conversations[agentId]?.messages
+        let previousAgentCount = manager.conversations[threadId]?.messages
             .filter { $0.sender == .agent }.count ?? 0
 
-        var conversation = manager.conversations[agentId] ?? Conversation(agentId: agentId)
+        var conversation = manager.conversations[threadId] ?? Conversation(agentId: agentId, threadId: threadId)
         conversation.messages = messages
         conversation.lastActivity = Date()
 
-        manager.conversations[agentId] = conversation
+        manager.conversations[threadId] = conversation
+        manager.threadRepository.updateThreadLastActivity(threadId: threadId, date: Date())
+        if let idx = manager.threadsByAgent[agentId]?.firstIndex(where: { $0.id == threadId }) {
+            manager.threadsByAgent[agentId]?[idx].lastActivity = Date()
+        }
         manager.sortAgents()
 
         let newAgentCount = messages.filter { $0.sender == .agent }.count
@@ -858,8 +864,9 @@ class ChatViewModel: ObservableObject {
 
     private func saveMessagesToDisk() {
         guard let manager = agentManager,
-              let agentEntity = manager.repository.getAgentEntity(agentId: agentId)
+              let agentEntity = manager.repository.getAgentEntity(agentId: agentId),
+              let threadEntity = manager.threadRepository.fetchThreadEntity(threadId: threadId)
         else { return }
-        manager.messageRepository.saveMessages(messages, agentId: agentId, agent: agentEntity)
+        manager.messageRepository.saveMessages(messages, agentId: agentId, threadId: threadId, agent: agentEntity, threadEntity: threadEntity)
     }
 }
