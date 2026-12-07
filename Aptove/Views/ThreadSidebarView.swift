@@ -45,8 +45,10 @@ struct ThreadSidebarView: View {
                 ForEach(threads) { thread in
                     threadRow(thread)
                         .onTapGesture {
-                            activeThreadId = thread.id
-                            Task { await agentManager.switchThread(to: thread.id, for: agentId) }
+                            Task {
+                                await agentManager.switchThread(to: thread.id, for: agentId)
+                                activeThreadId = thread.id
+                            }
                         }
                         .listRowBackground(
                             activeThreadId == thread.id

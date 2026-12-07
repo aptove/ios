@@ -597,14 +597,15 @@ class AgentManager: ObservableObject {
 
         guard activeThreadIds[agentId] != threadId else { return }
 
-        activeThreadIds[agentId] = threadId
-        // Disconnect current client so it reconnects with the new sessionId
+        // Disconnect BEFORE updating activeThreadIds so that any ChatView prewarmClient
+        // triggered by the @Published change finds no cached client and creates a fresh one
+        // with the correct session ID.
         if let client = await clientCache.removeClient(for: agentId) {
             await client.disconnect()
         }
+        activeThreadIds[agentId] = threadId
 
         Logger.connection.debug("AgentManager: Switched to thread \(threadId) for agent \(agentId)")
-        // Don't auto-connect here — ChatView's prewarmClient will connect on appear
     }
 
     /// Delete a thread for an agent. Removes messages, CoreData entity, and in-memory state.
