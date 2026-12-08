@@ -13,6 +13,11 @@ struct ThreadSwitcherView: View {
     @State private var isCreatingThread = false
     @State private var threadToDelete: ConversationThread? = nil
     @State private var showDeleteConfirm = false
+    @State private var showUnsupportedAlert = false
+
+    private var agent: Agent? {
+        agentManager.agents.first { $0.id == agentId }
+    }
 
     private var threads: [ConversationThread] {
         agentManager.threadsByAgent[agentId] ?? []
@@ -66,9 +71,13 @@ struct ThreadSwitcherView: View {
                 }
                 ToolbarItem(placement: .primaryAction) {
                     Button {
-                        onDismiss()
-                        Task {
-                            await agentManager.createNewThread(for: agentId)
+                        if agent?.supportsLoadSession == true {
+                            onDismiss()
+                            Task {
+                                await agentManager.createNewThread(for: agentId)
+                            }
+                        } else {
+                            showUnsupportedAlert = true
                         }
                     } label: {
                         Label("thread_new", systemImage: "square.and.pencil")
@@ -87,6 +96,11 @@ struct ThreadSwitcherView: View {
             }
         } message: { _ in
             Text("thread_delete_message")
+        }
+        .alert("thread_unsupported_title", isPresented: $showUnsupportedAlert) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("thread_unsupported_message")
         }
     }
 

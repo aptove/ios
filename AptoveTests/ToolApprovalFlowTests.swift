@@ -21,7 +21,7 @@ final class ToolApprovalFlowTests: XCTestCase {
 
     override func setUp() async throws {
         wrapper = ACPClientWrapper(config: makeConfig(), agentId: "test-agent")
-        viewModel = ChatViewModel(agentId: "test-agent")
+        viewModel = ChatViewModel(agentId: "test-agent", threadId: "test-thread")
         viewModel.cachedClient = wrapper
         viewModel.setupToolApprovalHandlerSync(client: wrapper)
         cancellables = []
@@ -174,7 +174,7 @@ final class ToolApprovalFlowTests: XCTestCase {
             permissions: []
         )
 
-        let freshViewModel = ChatViewModel(agentId: "fresh-agent")
+        let freshViewModel = ChatViewModel(agentId: "fresh-agent", threadId: "fresh-thread")
         freshViewModel.cachedClient = freshWrapper
         var freshCancellables = Set<AnyCancellable>()
 
@@ -224,7 +224,7 @@ final class ToolApprovalFlowTests: XCTestCase {
         )
 
         // "Open chat" — new ViewModel registers handler and replays
-        let lateViewModel = ChatViewModel(agentId: "test-agent")
+        let lateViewModel = ChatViewModel(agentId: "test-agent", threadId: "test-thread")
         lateViewModel.cachedClient = wrapper
         var lateCancellables = Set<AnyCancellable>()
 
@@ -369,7 +369,7 @@ final class ToolApprovalFlowTests: XCTestCase {
 
         XCTAssertTrue(viewModel.hasActiveApproval, "Precondition: live card detected")
         XCTAssertNotNil(
-            agentManager.conversations["test-agent"]?.messages.first { $0.type == .toolApprovalRequest },
+            agentManager.conversations["test-thread"]?.messages.first { $0.type == .toolApprovalRequest },
             "Precondition: card was synced into agentManager.conversations by updateConversation()"
         )
 

@@ -508,12 +508,49 @@ class AgentManager: ObservableObject {
 
         updateAgentSessionInfo(agentId: agentId, sessionId: newSessionId, supportsLoadSession: client.supportsLoadSession)
 
-        if activeThreadIds[agentId] == newSessionId {
+        let intendedThreadId = activeThreadIds[agentId]
+
+        if intendedThreadId == newSessionId {
             // Session was resumed — thread already exists
             return
         }
 
-        // A new session was created — create a local thread record
+        // We intended to resume a specific thread but session/load failed and a new
+        // session was created. Update the existing thread's session ID instead of
+        // creating a duplicate. This handles agents (e.g. copilot) that advertise
+        // loadSession but don't actually persist sessions across restarts.
+        if let intendedThreadId,
+           let idx = threadsByAgent[agentId]?.firstIndex(where: { $0.id == intendedThreadId }) {
+            // Update CoreData entity
+            threadRepository.updateThreadSessionId(oldThreadId: intendedThreadId, newThreadId: newSessionId)
+            // Update in-memory model
+            var updated = threadsByAgent[agentId]![idx]
+            updated = ConversationThread(
+                id: newSessionId,
+                agentId: updated.agentId,
+                title: updated.title,
+                createdAt: updated.createdAt,
+                lastActivity: Date(),
+                isDefault: updated.isDefault
+            )
+            threadsByAgent[agentId]![idx] = updated
+            // Migrate conversation to new session ID
+            if let conv = conversations.removeValue(forKey: intendedThreadId) {
+                conversations[newSessionId] = Conversation(
+                    agentId: conv.agentId,
+                    threadId: newSessionId,
+                    messages: conv.messages,
+                    unreadCount: conv.unreadCount
+                )
+            } else {
+                conversations[newSessionId] = Conversation(agentId: agentId, threadId: newSessionId)
+            }
+            activeThreadIds[agentId] = newSessionId
+            Logger.connection.debug("AgentManager: Remapped thread \(intendedThreadId) → \(newSessionId) for agent \(agentId) (session/load failed)")
+            return
+        }
+
+        // No intended thread — genuinely new thread (e.g. createNewThread or first connect)
         let thread = threadRepository.createThread(agentId: agentId, threadId: newSessionId)
         let threadModel = thread.toModel()
         activeThreadIds[agentId] = newSessionId

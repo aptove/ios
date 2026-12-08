@@ -15,6 +15,7 @@ struct ThreadSidebarView: View {
     @FocusState private var renameFieldFocused: Bool
     @State private var hoveredThreadId: String? = nil
     @State private var showingAgentConfig = false
+    @State private var showUnsupportedAlert = false
 
     private var threads: [ConversationThread] {
         agentManager.threadsByAgent[agentId] ?? []
@@ -31,11 +32,15 @@ struct ThreadSidebarView: View {
                 Divider()
                 List {
                 Button {
-                    Task {
-                        let newThread = await agentManager.createNewThread(for: agentId)
-                        if let newThread {
-                            activeThreadId = newThread.id
+                    if agent?.supportsLoadSession == true {
+                        Task {
+                            let newThread = await agentManager.createNewThread(for: agentId)
+                            if let newThread {
+                                activeThreadId = newThread.id
+                            }
                         }
+                    } else {
+                        showUnsupportedAlert = true
                     }
                 } label: {
                     Label("thread_new", systemImage: "plus")
@@ -76,6 +81,11 @@ struct ThreadSidebarView: View {
             }
         } message: { _ in
             Text("thread_delete_message")
+        }
+        .alert("thread_unsupported_title", isPresented: $showUnsupportedAlert) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("thread_unsupported_message")
         }
         }
     }

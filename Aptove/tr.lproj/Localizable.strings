@@ -237,3 +237,5 @@
 "thread_rename_title" = "Sohbeti Yeniden Adlandır";
 "thread_rename_placeholder" = "Sohbet adı";
 "thread_rename_save" = "Kaydet";
+"thread_unsupported_title" = "Birden Fazla Konu Desteklenmiyor";
+"thread_unsupported_message" = "Bu ajan birden fazla bağımsız oturumu desteklemiyor. Yeni bir konu oluşturmak mevcut oturumu erişilemez hale getirir.";

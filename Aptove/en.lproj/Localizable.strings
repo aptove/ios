@@ -237,3 +237,5 @@
 "thread_rename_title" = "Rename Thread";
 "thread_rename_placeholder" = "Thread name";
 "thread_rename_save" = "Save";
+"thread_unsupported_title" = "Multiple Threads Not Supported";
+"thread_unsupported_message" = "This agent does not support multiple independent sessions. Creating a new thread would make the current session unreachable.";

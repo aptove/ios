@@ -92,6 +92,15 @@ class ThreadRepository {
         saveContext(stack.viewContext)
     }
 
+    /// Remap a thread's session ID (e.g. when session/load fails and a new session is created).
+    func updateThreadSessionId(oldThreadId: String, newThreadId: String) {
+        guard let entity = fetchThreadEntity(threadId: oldThreadId) else { return }
+        entity.threadId = newThreadId
+        entity.lastActivity = Date()
+        saveContext(stack.viewContext)
+        Logger.data.debug("ThreadRepository: Remapped thread \(oldThreadId) → \(newThreadId)")
+    }
+
     // MARK: - Delete
 
     func deleteThread(threadId: String) {
