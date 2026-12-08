@@ -31,7 +31,7 @@ final class MessageBubbleTextSelectionTests: XCTestCase {
             sender: sender,
             type: type
         )
-        let vm = ChatViewModel(agentId: "test-agent")
+        let vm = ChatViewModel(agentId: "test-agent", threadId: "test-thread")
         let bubble = MessageBubble(
             message: message,
             viewModel: vm,
@@ -153,7 +153,7 @@ final class MessageBubbleMarkdownRenderingTests: XCTestCase {
             sender: .agent,
             type: .text
         )
-        let vm = ChatViewModel(agentId: "test-agent")
+        let vm = ChatViewModel(agentId: "test-agent", threadId: "test-thread")
         let bubble = MessageBubble(
             message: message,
             viewModel: vm,
