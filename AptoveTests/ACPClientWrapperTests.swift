@@ -140,6 +140,68 @@ final class ACPClientWrapperTests: XCTestCase {
         )
     }
 
+    // MARK: - Cold-Start Buffer Suppression
+    //
+    // Regression guards: the bridge replays conversation history on every reconnect.
+    // Without proper suppression, this replayed content leaks into the chat as duplicate
+    // messages. These tests protect the two invariants:
+    //   1. discardColdStartBuffer() clears content AND sets the suppression flag
+    //   2. The suppression flag survives — subsequent buffer writes don't reset it
+
+    @MainActor
+    func testDiscardColdStartBufferClearsContent() {
+        let wrapper = ACPClientWrapper(config: makeConfig(), agentId: "test-agent")
+        wrapper.pendingBufferedResponse = "Some replayed content from bridge"
+
+        wrapper.discardColdStartBuffer()
+
+        XCTAssertNil(wrapper.pendingBufferedResponse,
+            "discardColdStartBuffer must nil out pendingBufferedResponse")
+    }
+
+    @MainActor
+    func testDiscardColdStartBufferSetsSuppressedFlag() {
+        let wrapper = ACPClientWrapper(config: makeConfig(), agentId: "test-agent")
+        XCTAssertFalse(wrapper.coldStartBufferingSuppressed,
+            "coldStartBufferingSuppressed must default to false")
+
+        wrapper.discardColdStartBuffer()
+
+        XCTAssertTrue(wrapper.coldStartBufferingSuppressed,
+            "discardColdStartBuffer must set coldStartBufferingSuppressed = true " +
+            "so neither the onUpdate handler nor ChatViewModel consumes stale content")
+    }
+
+    @MainActor
+    func testSuppressedFlagPreventsBufferConsumption() {
+        // Simulates the scenario where bridge sends chunks AFTER discardColdStartBuffer
+        // was called (chunks arrive asynchronously). The suppression flag must remain
+        // true so that ChatViewModel's guard `!client.coldStartBufferingSuppressed`
+        // rejects the buffer.
+        let wrapper = ACPClientWrapper(config: makeConfig(), agentId: "test-agent")
+        wrapper.discardColdStartBuffer()
+
+        // Even if something externally writes to pendingBufferedResponse after discard,
+        // the suppressed flag must still be true
+        wrapper.pendingBufferedResponse = "Late-arriving chunk"
+
+        XCTAssertTrue(wrapper.coldStartBufferingSuppressed,
+            "coldStartBufferingSuppressed must remain true even if pendingBufferedResponse " +
+            "is written to after discard — ChatViewModel checks this flag before consuming")
+    }
+
+    @MainActor
+    func testDiscardColdStartBufferIsIdempotent() {
+        let wrapper = ACPClientWrapper(config: makeConfig(), agentId: "test-agent")
+        wrapper.pendingBufferedResponse = "content"
+
+        wrapper.discardColdStartBuffer()
+        wrapper.discardColdStartBuffer()
+
+        XCTAssertNil(wrapper.pendingBufferedResponse)
+        XCTAssertTrue(wrapper.coldStartBufferingSuppressed)
+    }
+
     // MARK: - Connection Config
 
     @MainActor

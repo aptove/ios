@@ -123,8 +123,10 @@ class ChatViewModel: ObservableObject {
                     self.setupToolApprovalHandlerSync(client: client)
                 }
 
-                // Consume any buffered agent response from cold-start push replay
-                if let buffered = client.pendingBufferedResponse, !buffered.isEmpty {
+                // Consume any buffered agent response from cold-start push replay.
+                // Skip if the buffer was already discarded (e.g. session was not simply
+                // resumed and handlePostConnect cleared it to prevent stale messages).
+                if let buffered = client.pendingBufferedResponse, !buffered.isEmpty, !client.coldStartBufferingSuppressed {
                     Logger.chat.debug("ChatViewModel consuming cold-start buffer: \(buffered.count) chars")
                     client.pendingBufferedResponse = nil
                     // Skip voice correction protocol responses — machine-readable JSON that

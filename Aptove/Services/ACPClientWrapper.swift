@@ -352,7 +352,7 @@ class ACPClientWrapper: ObservableObject {
                     // No active sendMessage() — buffer agent message chunks from bridge replay
                     // so ChatViewModel can display them when the user opens the chat.
                     client.onUpdate = { [weak self] update in
-                        guard let self else { return }
+                        guard let self, !self.coldStartBufferingSuppressed else { return }
                         if case .agentMessageChunk(let chunk) = update,
                            case .text(let textContent) = chunk.content {
                             if self.pendingBufferedResponse == nil {
@@ -861,6 +861,23 @@ class ACPClientWrapper: ObservableObject {
 
     /// Unique messageIds seen during cold-start buffer replay, used to count distinct agent messages.
     private var coldStartMessageIds: Set<String> = []
+
+    /// When true, the cold-start `onUpdate` handler skips buffering agent chunks.
+    /// Set by `discardColdStartBuffer()` when handlePostConnect determines the connection
+    /// is a thread switch and buffer content would belong to the wrong session.
+    var coldStartBufferingSuppressed = false
+
+    /// Discard any accumulated cold-start buffer content, cancel the debounce timer,
+    /// and suppress future buffering for this connection.
+    /// Called when handlePostConnect determines the buffer belongs to a different session
+    /// (e.g. thread switch where the bridge replayed the wrong session's messages).
+    func discardColdStartBuffer() {
+        pendingBufferedResponse = nil
+        coldStartDebounceTask?.cancel()
+        coldStartDebounceTask = nil
+        coldStartMessageIds.removeAll()
+        coldStartBufferingSuppressed = true
+    }
 
     /// Called when another device sends a user message to the same session.
     /// The string is the plain text of the remote message.

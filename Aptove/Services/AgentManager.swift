@@ -511,9 +511,22 @@ class AgentManager: ObservableObject {
         let intendedThreadId = activeThreadIds[agentId]
 
         if intendedThreadId == newSessionId {
-            // Session was resumed — thread already exists
+            // Session was resumed — thread already exists.
+            // If the conversation already has messages, this is a reconnect and the
+            // bridge is replaying history we already have. Discard the buffer to
+            // prevent duplicate messages from appearing in the chat.
+            if let conv = conversations[newSessionId], !conv.messages.isEmpty {
+                client.discardColdStartBuffer()
+            }
             return
         }
+
+        // Session was NOT simply resumed — the bridge returned a different session
+        // than requested, or no session was intended (new thread / first connect).
+        // Any cold-start buffer content accumulated during this connection is from the
+        // bridge's cached session and does NOT belong to the target thread. Discard it
+        // to prevent stale messages from leaking into the wrong conversation.
+        client.discardColdStartBuffer()
 
         // We intended to resume a specific thread but session/load failed and a new
         // session was created. Update the existing thread's session ID instead of
@@ -551,6 +564,16 @@ class AgentManager: ObservableObject {
         }
 
         // No intended thread — genuinely new thread (e.g. createNewThread or first connect)
+        // Guard against duplicates: if a thread with this session ID already exists
+        // (e.g. from a race with the agent observer re-loading CoreData), just activate it.
+        if threadsByAgent[agentId]?.contains(where: { $0.id == newSessionId }) == true {
+            activeThreadIds[agentId] = newSessionId
+            if conversations[newSessionId] == nil {
+                conversations[newSessionId] = Conversation(agentId: agentId, threadId: newSessionId)
+            }
+            Logger.connection.debug("AgentManager: Thread \(newSessionId) already exists for agent \(agentId), activated")
+            return
+        }
         let thread = threadRepository.createThread(agentId: agentId, threadId: newSessionId)
         let threadModel = thread.toModel()
         activeThreadIds[agentId] = newSessionId
@@ -583,12 +606,14 @@ class AgentManager: ObservableObject {
     /// Start a new thread for an agent (replaces "Clear Session").
     /// Disconnects the current session, reconnects fresh, and creates a new thread.
     func clearSession(for agentId: String) async {
-        // Delete only the currently active thread's messages
-        if let threadId = activeThreadIds[agentId] {
-            conversations.removeValue(forKey: threadId)
-            threadsByAgent[agentId]?.removeAll { $0.id == threadId }
-            threadRepository.deleteThread(threadId: threadId)
+        // Delete all threads and their conversations for this agent
+        if let threads = threadsByAgent[agentId] {
+            for thread in threads {
+                conversations.removeValue(forKey: thread.id)
+            }
         }
+        threadsByAgent[agentId] = []
+        threadRepository.deleteAllThreads(agentId: agentId)
         activeThreadIds.removeValue(forKey: agentId)
         repository.clearSessionInfo(agentId: agentId)
 
