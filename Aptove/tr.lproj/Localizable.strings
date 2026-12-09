@@ -165,6 +165,7 @@
 "chat_default_title" = "Sohbet";
 "chat_session_resumed" = "Oturum devam ediyor";
 "chat_new_session" = "Yeni oturum";
+"session_context_restored" = "Oturum konuşma geçmişiyle yeniden yüklendi";
 "Message" = "Mesaj";
 "back_to_search" = "Aramaya dön";
 "back_to_starred" = "Yıldızlı mesajlara dön";

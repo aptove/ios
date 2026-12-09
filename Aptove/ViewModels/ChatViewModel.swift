@@ -314,6 +314,39 @@ class ChatViewModel: ObservableObject {
         agentManager?.toggleMessageStar(messageId: messageId, agentId: agentId)
     }
     
+    private static let contextCharacterLimit = 8000
+
+    /// Builds a conversation history string from the most recent text messages,
+    /// capped at ~8000 characters. Only includes user and agent .text messages.
+    private func buildConversationContext() -> String? {
+        let textMessages = messages.filter {
+            ($0.sender == .user || $0.sender == .agent) && $0.type == .text && !$0.text.isEmpty
+        }
+        guard !textMessages.isEmpty else { return nil }
+
+        var lines: [String] = []
+        var totalLength = 0
+        for msg in textMessages.reversed() {
+            let role = msg.sender == .user ? "User" : "Assistant"
+            let line = "\(role): \(msg.text)"
+            if totalLength + line.count > Self.contextCharacterLimit && !lines.isEmpty {
+                break
+            }
+            lines.insert(line, at: 0)
+            totalLength += line.count + 1
+        }
+
+        let header = lines.count < textMessages.count
+            ? "[Previous conversation (last \(lines.count) messages)]"
+            : "[Previous conversation]"
+
+        return """
+        \(header)
+        \(lines.joined(separator: "\n"))
+        [End of previous conversation — continue from where we left off]
+        """
+    }
+
     func sendMessage(_ text: String, images: [UIImage] = [], files: [FileAttachment] = []) async {
         Logger.chat.debug("ChatViewModel.sendMessage: Starting...")
         isSending = true
@@ -443,6 +476,12 @@ class ChatViewModel: ObservableObject {
                         mimeType: file.mimeType
                     )))))
                 }
+            }
+            // Inject conversation history on first message after session fallback
+            if client.needsContextInjection, let context = buildConversationContext() {
+                contentBlocks.append(.text(TextContent(text: context)))
+                client.needsContextInjection = false
+                Logger.chat.info("Injected conversation context (\(context.count) chars) into first prompt after session fallback")
             }
             if !text.isEmpty {
                 contentBlocks.append(.text(TextContent(text: text)))

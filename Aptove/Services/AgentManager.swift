@@ -559,6 +559,11 @@ class AgentManager: ObservableObject {
                 conversations[newSessionId] = Conversation(agentId: agentId, threadId: newSessionId)
             }
             activeThreadIds[agentId] = newSessionId
+            // If the conversation has messages, the next prompt should include
+            // conversation history so the AI has context from the previous session.
+            if let conv = conversations[newSessionId], !conv.messages.isEmpty {
+                client.needsContextInjection = true
+            }
             Logger.connection.debug("AgentManager: Remapped thread \(intendedThreadId) → \(newSessionId) for agent \(agentId) (session/load failed)")
             return
         }

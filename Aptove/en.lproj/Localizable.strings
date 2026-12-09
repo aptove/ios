@@ -165,6 +165,7 @@
 "chat_default_title" = "Chat";
 "chat_session_resumed" = "Session resumed";
 "chat_new_session" = "New session";
+"session_context_restored" = "Session restored with conversation history";
 "Message" = "Message";
 "back_to_search" = "Back to search";
 "back_to_starred" = "Back to starred messages";

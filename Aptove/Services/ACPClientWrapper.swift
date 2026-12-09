@@ -867,6 +867,11 @@ class ACPClientWrapper: ObservableObject {
     /// is a thread switch and buffer content would belong to the wrong session.
     var coldStartBufferingSuppressed = false
 
+    /// When true, the next sendMessage call should prepend conversation history
+    /// as context. Set by AgentManager when session/load fails and a new session
+    /// is created for a thread that already has messages.
+    var needsContextInjection = false
+
     /// Discard any accumulated cold-start buffer content, cancel the debounce timer,
     /// and suppress future buffering for this connection.
     /// Called when handlePostConnect determines the buffer belongs to a different session

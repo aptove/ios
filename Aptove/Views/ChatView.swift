@@ -1278,7 +1278,12 @@ struct MessageBubble: View {
                 SelectableMessageText(
                     text: message.text,
                     textColor: textColor,
-                    isUserBubble: message.sender == .user
+                    isUserBubble: message.sender == .user,
+                    onToggleStar: onToggleStar,
+                    onReply: onReply,
+                    onForward: onForward,
+                    isStarred: message.isStarred,
+                    isForwardMode: isForwardMode
                 )
                 #else
                 Markdown(message.text)
@@ -1316,7 +1321,12 @@ struct MessageBubble: View {
             text: message.text,
             textColor: .purple,
             textStyle: .subheadline,
-            isItalic: true
+            isItalic: true,
+            onToggleStar: onToggleStar,
+            onReply: onReply,
+            onForward: onForward,
+            isStarred: message.isStarred,
+            isForwardMode: isForwardMode
         )
         .padding(10)
         .background(Color.purple.opacity(0.12))
@@ -1343,7 +1353,12 @@ struct MessageBubble: View {
             SelectableMessageText(
                 text: message.text,
                 textColor: .blue,
-                textStyle: .subheadline
+                textStyle: .subheadline,
+                onToggleStar: onToggleStar,
+                onReply: onReply,
+                onForward: onForward,
+                isStarred: message.isStarred,
+                isForwardMode: isForwardMode
             )
             #else
             Text(message.text)
@@ -1589,10 +1604,23 @@ private struct SelectableMessageText: UIViewRepresentable {
     /// True when this view is inside a user (blue) bubble — links get a yellow
     /// tint so they remain readable against the blue background.
     var isUserBubble: Bool = false
+    /// Actions for the right-click context menu. When non-nil, a
+    /// UIContextMenuInteraction is added to the UITextView so that
+    /// Ctrl+click / right-click shows Reply, Forward, Star alongside
+    /// the system Copy/Select All items.
+    var onToggleStar: (() -> Void)?
+    var onReply: (() -> Void)?
+    var onForward: (() -> Void)?
+    var isStarred: Bool = false
+    var isForwardMode: Bool = false
 
     private static let linkDetector = try? NSDataDetector(
         types: NSTextCheckingResult.CheckingType.link.rawValue
     )
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(parent: self)
+    }
 
     func makeUIView(context: Context) -> UITextView {
         let tv = UITextView()
@@ -1602,14 +1630,18 @@ private struct SelectableMessageText: UIViewRepresentable {
         tv.backgroundColor = .clear
         tv.textContainerInset = .zero
         tv.textContainer.lineFragmentPadding = 0
-        // Selection highlight on user (blue) bubbles: white so the selection is
-        // visible against the blue background rather than blue-on-blue.
-        // Agent bubbles inherit the app's accent color — don't override it.
         if isUserBubble { tv.tintColor = .white }
+        // Add right-click context menu for Reply/Forward/Star when actions are provided.
+        if onToggleStar != nil || onReply != nil || onForward != nil {
+            let interaction = UIContextMenuInteraction(delegate: context.coordinator)
+            tv.addInteraction(interaction)
+            context.coordinator.textView = tv
+        }
         return tv
     }
 
     func updateUIView(_ tv: UITextView, context: Context) {
+        context.coordinator.parent = self
         let base = UIFont.preferredFont(forTextStyle: textStyle)
         let font: UIFont = {
             if isItalic, let d = base.fontDescriptor.withSymbolicTraits(.traitItalic) {
@@ -1743,6 +1775,56 @@ private struct SelectableMessageText: UIViewRepresentable {
         let width = proposal.width ?? UIScreen.main.bounds.width
         let size = uiView.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
         return CGSize(width: width, height: size.height)
+    }
+
+    final class Coordinator: NSObject, UIContextMenuInteractionDelegate {
+        var parent: SelectableMessageText
+        weak var textView: UITextView?
+
+        init(parent: SelectableMessageText) {
+            self.parent = parent
+        }
+
+        func contextMenuInteraction(
+            _ interaction: UIContextMenuInteraction,
+            configurationForMenuAtLocation location: CGPoint
+        ) -> UIContextMenuConfiguration? {
+            guard !parent.isForwardMode else { return nil }
+            return UIContextMenuConfiguration(actionProvider: { [weak self] _ in
+                guard let self else { return UIMenu(children: []) }
+                var actions: [UIAction] = []
+
+                if let onReply = self.parent.onReply {
+                    actions.append(UIAction(
+                        title: NSLocalizedString("reply_message", comment: ""),
+                        image: UIImage(systemName: "arrowshape.turn.up.left")
+                    ) { _ in onReply() })
+                }
+                if let onForward = self.parent.onForward {
+                    actions.append(UIAction(
+                        title: NSLocalizedString("forward_message", comment: ""),
+                        image: UIImage(systemName: "arrowshape.turn.up.right")
+                    ) { _ in onForward() })
+                }
+                if let onToggleStar = self.parent.onToggleStar {
+                    let starTitle = self.parent.isStarred
+                        ? NSLocalizedString("unstar_message", comment: "")
+                        : NSLocalizedString("star_message", comment: "")
+                    let starImage = self.parent.isStarred ? "star.slash.fill" : "star.fill"
+                    actions.append(UIAction(
+                        title: starTitle,
+                        image: UIImage(systemName: starImage)
+                    ) { _ in onToggleStar() })
+                }
+                if let tv = self.textView, let text = tv.attributedText?.string, !text.isEmpty {
+                    actions.append(UIAction(
+                        title: NSLocalizedString("Copy", comment: ""),
+                        image: UIImage(systemName: "doc.on.doc")
+                    ) { _ in UIPasteboard.general.string = text })
+                }
+                return UIMenu(children: actions)
+            })
+        }
     }
 }
 #endif
