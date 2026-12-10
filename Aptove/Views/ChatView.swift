@@ -1129,6 +1129,10 @@ struct MessageBubble: View {
     let onReply: () -> Void
     let onForward: () -> Void
 
+    #if targetEnvironment(macCatalyst)
+    @State private var isHovered = false
+    #endif
+
     var body: some View {
         let isAgent = message.sender == .agent
 
@@ -1199,7 +1203,7 @@ struct MessageBubble: View {
         // message bubbles — including user (blue) bubbles where the UITextView fills the
         // entire bubble area and no click would otherwise escape to UITextView.
         #if targetEnvironment(macCatalyst)
-        textBubbleCore
+        withBubbleMenu { textBubbleCore }
         #else
         textBubbleCore
             .contextMenu {
@@ -1317,21 +1321,23 @@ struct MessageBubble: View {
     @ViewBuilder
     private var thoughtBubbleView: some View {
         #if targetEnvironment(macCatalyst)
-        SelectableMessageText(
-            text: message.text,
-            textColor: .purple,
-            textStyle: .subheadline,
-            isItalic: true,
-            onToggleStar: onToggleStar,
-            onReply: onReply,
-            onForward: onForward,
-            isStarred: message.isStarred,
-            isForwardMode: isForwardMode
-        )
-        .padding(10)
-        .background(Color.purple.opacity(0.12))
-        .background(Color(.systemBackground))
-        .cornerRadius(12)
+        withBubbleMenu {
+            SelectableMessageText(
+                text: message.text,
+                textColor: .purple,
+                textStyle: .subheadline,
+                isItalic: true,
+                onToggleStar: onToggleStar,
+                onReply: onReply,
+                onForward: onForward,
+                isStarred: message.isStarred,
+                isForwardMode: isForwardMode
+            )
+            .padding(10)
+            .background(Color.purple.opacity(0.12))
+            .background(Color(.systemBackground))
+            .cornerRadius(12)
+        }
         #else
         Text(message.text)
             .font(.subheadline)
@@ -1347,6 +1353,17 @@ struct MessageBubble: View {
 
     @ViewBuilder
     private var toolStatusBubbleView: some View {
+        #if targetEnvironment(macCatalyst)
+        withBubbleMenu {
+            toolStatusBubbleCore
+        }
+        #else
+        toolStatusBubbleCore
+        #endif
+    }
+
+    @ViewBuilder
+    private var toolStatusBubbleCore: some View {
         HStack(spacing: 8) {
             Image(systemName: "gear")
             #if targetEnvironment(macCatalyst)
@@ -1503,6 +1520,47 @@ struct MessageBubble: View {
                 .foregroundColor(.red)
         }
     }
+
+    // MARK: - Mac Catalyst hover chevron menu
+
+    #if targetEnvironment(macCatalyst)
+    /// Wraps a bubble view with a hover-reveal chevron dropdown menu (WhatsApp-style).
+    private func withBubbleMenu<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        content()
+            .overlay(alignment: .topTrailing) {
+                if isHovered && !isForwardMode {
+                    Menu {
+                        Button { onReply() } label: {
+                            Label("reply_message", systemImage: "arrowshape.turn.up.left")
+                        }
+                        Button { onForward() } label: {
+                            Label("forward_message", systemImage: "arrowshape.turn.up.right")
+                        }
+                        Button { onToggleStar() } label: {
+                            Label(message.isStarred ? "unstar_message" : "star_message",
+                                  systemImage: message.isStarred ? "star.slash.fill" : "star.fill")
+                        }
+                        if !message.text.isEmpty {
+                            Button {
+                                UIPasteboard.general.string = message.text
+                            } label: {
+                                Label("Copy", systemImage: "doc.on.doc")
+                            }
+                        }
+                    } label: {
+                        Image(systemName: "chevron.down")
+                            .font(.system(size: 10, weight: .semibold))
+                            .foregroundStyle(.secondary)
+                            .padding(5)
+                            .background(.ultraThinMaterial)
+                            .clipShape(Circle())
+                    }
+                    .padding(6)
+                }
+            }
+            .onHover { isHovered = $0 }
+    }
+    #endif
 
 }
 
