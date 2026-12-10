@@ -186,6 +186,14 @@ struct ContentView: View {
                 agentManager.activeChatAgentId = nil
                 activeThreadId = nil
             } else {
+                // When navigating to a specific thread (e.g. from starred messages),
+                // switch the active thread so the sidebar highlights correctly and
+                // ChatView loads the right conversation. Only switch if the thread
+                // still exists — it may have been remapped after a session reconnect.
+                if let threadId = dest?.threadId, let agentId = dest?.agentId,
+                   agentManager.threadsByAgent[agentId]?.contains(where: { $0.id == threadId }) == true {
+                    agentManager.activeThreadIds[agentId] = threadId
+                }
                 activeThreadId = dest?.threadId
             }
         }

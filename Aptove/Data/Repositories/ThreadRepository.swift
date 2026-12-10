@@ -97,6 +97,15 @@ class ThreadRepository {
         guard let entity = fetchThreadEntity(threadId: oldThreadId) else { return }
         entity.threadId = newThreadId
         entity.lastActivity = Date()
+        // Also update MessageEntity records so messages are found under the new thread ID
+        let messageRequest = MessageEntity.fetchRequest()
+        messageRequest.predicate = NSPredicate(format: "threadId == %@", oldThreadId)
+        if let messages = try? stack.viewContext.fetch(messageRequest) {
+            for msg in messages {
+                msg.threadId = newThreadId
+            }
+            Logger.data.debug("ThreadRepository: Updated \(messages.count) messages from \(oldThreadId) → \(newThreadId)")
+        }
         saveContext(stack.viewContext)
         Logger.data.debug("ThreadRepository: Remapped thread \(oldThreadId) → \(newThreadId)")
     }
