@@ -498,6 +498,13 @@ class ChatViewModel: ObservableObject {
                         // bubble — the agent's text before and after a tool call stays together.
                         let trailingArePassive = self.messages.dropFirst(agentMessageIndex + 1)
                             .allSatisfy { $0.type == .thought || $0.type == .toolStatus }
+                        // If thoughts/tool-status arrived before any text, move the
+                        // empty agent placeholder to the bottom so text appears below them.
+                        if accumulatedText.isEmpty && agentMessageIndex < self.messages.count - 1 && trailingArePassive {
+                            let placeholder = self.messages.remove(at: agentMessageIndex)
+                            self.messages.append(placeholder)
+                            agentMessageIndex = self.messages.count - 1
+                        }
                         if agentMessageIndex < self.messages.count - 1 && !accumulatedText.isEmpty && !trailingArePassive {
                             self.messages[agentMessageIndex] = Message(
                                 id: self.messages[agentMessageIndex].id,

@@ -64,6 +64,7 @@
 		C800000000000C0E /* ThreadRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000C0F /* ThreadRepositoryTests.swift */; };
 		C800000000000C10 /* ThreadSidebarViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000C11 /* ThreadSidebarViewTests.swift */; };
 		C800000000000D00 /* AgentManagerThreadTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000D01 /* AgentManagerThreadTests.swift */; };
+		C800000000000E00 /* MessageOrderingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000E01 /* MessageOrderingTests.swift */; };
 		C800000000000B00 /* VoiceCorrectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000B01 /* VoiceCorrectionTests.swift */; };
 		C800000000000B02 /* AgentDedupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000B03 /* AgentDedupTests.swift */; };
 		C800000000000B04 /* ToolApprovalFlowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000B05 /* ToolApprovalFlowTests.swift */; };
@@ -162,6 +163,7 @@
 		C800000000000C0F /* ThreadRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ThreadRepositoryTests.swift; path = AptoveTests/Data/ThreadRepositoryTests.swift; sourceTree = SOURCE_ROOT; };
 		C800000000000C11 /* ThreadSidebarViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ThreadSidebarViewTests.swift; path = AptoveTests/ThreadSidebarViewTests.swift; sourceTree = SOURCE_ROOT; };
 		C800000000000D01 /* AgentManagerThreadTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AgentManagerThreadTests.swift; path = AptoveTests/AgentManagerThreadTests.swift; sourceTree = SOURCE_ROOT; };
+		C800000000000E01 /* MessageOrderingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MessageOrderingTests.swift; path = AptoveTests/MessageOrderingTests.swift; sourceTree = SOURCE_ROOT; };
 		C800000000000227 /* TransportEndpoint+CoreDataClass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TransportEndpoint+CoreDataClass.swift"; sourceTree = "<group>"; };
 		C800000000000229 /* TransportEndpoint+CoreDataProperties.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TransportEndpoint+CoreDataProperties.swift"; sourceTree = "<group>"; };
 		C800000000000C00 /* Thread+CoreDataClass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Thread+CoreDataClass.swift"; sourceTree = "<group>"; };
@@ -388,6 +390,7 @@
 				C800000000000B07 /* MessageBubbleTextSelectionTests.swift */,
 				C800000000000C11 /* ThreadSidebarViewTests.swift */,
 				C800000000000D01 /* AgentManagerThreadTests.swift */,
+				C800000000000E01 /* MessageOrderingTests.swift */,
 				C800000000000219 /* Data */,
 			);
 			name = AptoveTests;
@@ -597,6 +600,7 @@
 				C800000000000B02 /* AgentDedupTests.swift in Sources */,
 				C800000000000B04 /* ToolApprovalFlowTests.swift in Sources */,
 				C800000000000B06 /* MessageBubbleTextSelectionTests.swift in Sources */,
+				C800000000000E00 /* MessageOrderingTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
