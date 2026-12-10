@@ -1275,20 +1275,40 @@ struct MessageBubble: View {
             }
             if !message.text.isEmpty {
                 #if targetEnvironment(macCatalyst)
-                // UITextView wins over ScrollView's pan recogniser, restoring native
-                // click-drag selection.  Inline markdown is rendered via
-                // AttributedString(markdown:); full block-level rendering (headings,
-                // fenced code) uses MarkdownUI on iOS below.
-                SelectableMessageText(
-                    text: message.text,
-                    textColor: textColor,
-                    isUserBubble: message.sender == .user,
-                    onToggleStar: onToggleStar,
-                    onReply: onReply,
-                    onForward: onForward,
-                    isStarred: message.isStarred,
-                    isForwardMode: isForwardMode
-                )
+                // For agent messages with fenced code blocks, split into segments
+                // so code blocks get Splash syntax highlighting while text segments
+                // keep native UITextView selection via SelectableMessageText.
+                if message.sender == .agent && message.text.contains("```") {
+                    let segments = parseCodeBlocks(message.text)
+                    ForEach(Array(segments.enumerated()), id: \.offset) { _, segment in
+                        switch segment {
+                        case .text(let text):
+                            SelectableMessageText(
+                                text: text,
+                                textColor: textColor,
+                                isUserBubble: false,
+                                onToggleStar: onToggleStar,
+                                onReply: onReply,
+                                onForward: onForward,
+                                isStarred: message.isStarred,
+                                isForwardMode: isForwardMode
+                            )
+                        case .codeBlock(let language, let code):
+                            CatalystCodeBlockView(language: language, code: code)
+                        }
+                    }
+                } else {
+                    SelectableMessageText(
+                        text: message.text,
+                        textColor: textColor,
+                        isUserBubble: message.sender == .user,
+                        onToggleStar: onToggleStar,
+                        onReply: onReply,
+                        onForward: onForward,
+                        isStarred: message.isStarred,
+                        isForwardMode: isForwardMode
+                    )
+                }
                 #else
                 Markdown(message.text)
                     .markdownBlockStyle(\.codeBlock) { CodeBlockView(config: $0) }
