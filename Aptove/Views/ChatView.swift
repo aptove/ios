@@ -4,6 +4,7 @@ import PhotosUI
 import ACPModel
 import UniformTypeIdentifiers
 import AVFoundation
+import os
 
 struct ChatView: View {
     @EnvironmentObject var agentManager: AgentManager
@@ -26,6 +27,7 @@ struct ChatView: View {
     @State private var pickerItems: [PhotosPickerItem] = []
     @State private var selectedFiles: [FileAttachment] = []
     @State private var showFilePicker = false
+    @State private var documentPickerCoordinator: DocumentPickerCoordinator?
     @State private var showCamera = false
     @State private var showCameraPermissionDenied = false
     @State private var fileErrorMessage: String? = nil
@@ -201,13 +203,6 @@ struct ChatView: View {
                           selection: $pickerItems,
                           maxSelectionCount: 10,
                           matching: .images)
-            .fileImporter(
-                isPresented: $showFilePicker,
-                allowedContentTypes: [.item],
-                allowsMultipleSelection: true
-            ) { result in
-                Task { await handleFileImporterResult(result) }
-            }
             .alert("file_error_title", isPresented: $showingFileError) {
                 Button("OK", role: .cancel) { fileErrorMessage = nil }
             } message: {
@@ -337,7 +332,11 @@ struct ChatView: View {
             }
     }
 
-    // chatWithObservers + 4 cover/alert/voice modifiers
+    // chatWithObservers + cover/alert/voice/fileImporter modifiers
+    // NOTE: .fileImporter is placed here (not on inputPanelView) because on
+    // Mac Catalyst the UIDocumentPickerViewController needs a presentation
+    // context close to the window root. Nesting it inside NavigationSplitView
+    // detail → VStack → inputPanelView causes the picker to silently fail.
     private var chatLifecycleView: some View {
         chatWithObservers
             .fullScreenCover(isPresented: $showCamera) {
@@ -633,6 +632,7 @@ struct ChatView: View {
 
     private func sendMessage() {
         let text = messageText.trimmingCharacters(in: .whitespacesAndNewlines)
+        Logger.chat.debug("FILE-DEBUG: sendMessage called — text=\(text.isEmpty ? "(empty)" : "(has text)"), images=\(selectedImages.count), files=\(selectedFiles.count)")
         guard !text.isEmpty || !selectedImages.isEmpty || !selectedFiles.isEmpty else { return }
         let images = selectedImages
         let files = selectedFiles
@@ -766,6 +766,7 @@ struct ChatView: View {
                 }
                 .padding(.vertical, 6)
                 .background(Color(.systemGroupedBackground))
+                .onAppear { Logger.chat.debug("FILE-DEBUG: file chips bar VISIBLE with \(selectedFiles.count) file(s)") }
             }
             if let reply = replyingToMessage {
                 replyPreviewBar(reply: reply)
@@ -818,7 +819,9 @@ struct ChatView: View {
                     showAttachmentPanel = false; handleCameraAction()
                 }
                 attachmentItem(icon: "paperclip", label: "files_label", color: .green) {
-                    showAttachmentPanel = false; showFilePicker = true
+                    showAttachmentPanel = false
+                    Logger.chat.debug("FILE-DEBUG: presenting UIDocumentPicker via UIKit")
+                    presentDocumentPickerViaUIKit()
                 }
                 attachmentItem(icon: nil, slashLabel: "/", label: "attachment_commands", color: .purple) {
                     guard isAgentConnected else { showNotConnectedAlert = true; return }
@@ -932,30 +935,66 @@ struct ChatView: View {
         }
     }
 
+    private func presentDocumentPickerViaUIKit() {
+        guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+              let rootVC = scene.keyWindow?.rootViewController else {
+            Logger.chat.error("FILE-DEBUG: no rootViewController found")
+            return
+        }
+        // Walk up to the top-most presented VC
+        var topVC = rootVC
+        while let presented = topVC.presentedViewController { topVC = presented }
+
+        let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.item], asCopy: true)
+        picker.allowsMultipleSelection = true
+        let coordinator = DocumentPickerCoordinator { [self] urls in
+            Task { await handleFileImporterResult(.success(urls)) }
+            self.documentPickerCoordinator = nil
+        }
+        picker.delegate = coordinator
+        documentPickerCoordinator = coordinator  // prevent ARC from releasing the delegate
+
+        Logger.chat.debug("FILE-DEBUG: presenting UIDocumentPicker from \(String(describing: type(of: topVC)))")
+        topVC.present(picker, animated: true)
+    }
+
     private func handleFileImporterResult(_ result: Result<[URL], Error>) async {
+        Logger.chat.debug("FILE-DEBUG: handleFileImporterResult called")
         switch result {
         case .failure(let error):
+            Logger.chat.error("FILE-DEBUG: fileImporter FAILURE: \(error.localizedDescription)")
             fileErrorMessage = error.localizedDescription
             showingFileError = true
         case .success(let urls):
+            Logger.chat.debug("FILE-DEBUG: fileImporter SUCCESS, \(urls.count) URL(s) selected")
+            for (i, url) in urls.enumerated() {
+                Logger.chat.debug("FILE-DEBUG: URL[\(i)]: \(url.path), isFileURL: \(url.isFileURL)")
+            }
             var newFiles: [FileAttachment] = []
             var errorMessages: [String] = []
             for url in urls {
                 let gotAccess = url.startAccessingSecurityScopedResource()
+                Logger.chat.debug("FILE-DEBUG: securityScopedAccess for \(url.lastPathComponent): \(gotAccess)")
                 defer { if gotAccess { url.stopAccessingSecurityScopedResource() } }
                 do {
                     let data = try Data(contentsOf: url)
+                    Logger.chat.debug("FILE-DEBUG: read \(data.count) bytes from \(url.lastPathComponent)")
                     guard data.count <= 10 * 1024 * 1024 else {
+                        Logger.chat.warning("FILE-DEBUG: file too large: \(data.count) bytes")
                         errorMessages.append(String(format: String(localized: "file_too_large_error"), url.lastPathComponent))
                         continue
                     }
                     let mimeType = UTType(filenameExtension: url.pathExtension)?.preferredMIMEType ?? "application/octet-stream"
+                    Logger.chat.debug("FILE-DEBUG: mimeType=\(mimeType), creating FileAttachment for \(url.lastPathComponent)")
                     newFiles.append(FileAttachment(name: url.lastPathComponent, data: data, mimeType: mimeType))
                 } catch {
+                    Logger.chat.error("FILE-DEBUG: Data(contentsOf:) FAILED for \(url.lastPathComponent): \(error.localizedDescription)")
                     errorMessages.append(String(format: String(localized: "file_load_error"), url.lastPathComponent))
                 }
             }
+            Logger.chat.debug("FILE-DEBUG: appending \(newFiles.count) file(s) to selectedFiles (was \(selectedFiles.count))")
             selectedFiles.append(contentsOf: newFiles)
+            Logger.chat.debug("FILE-DEBUG: selectedFiles now has \(selectedFiles.count) file(s)")
             if !errorMessages.isEmpty {
                 fileErrorMessage = errorMessages.joined(separator: "\n")
                 showingFileError = true
@@ -989,6 +1028,27 @@ private func fileIconName(mimeType: String) -> String {
     if mimeType.contains("pdf") { return "doc.fill" }
     if mimeType.hasPrefix("text/") { return "doc.text.fill" }
     return "doc.fill"
+}
+
+// MARK: - DocumentPickerCoordinator
+
+/// Presents UIDocumentPickerViewController directly via UIKit, bypassing
+/// SwiftUI's broken `.fileImporter` and `.sheet` on Mac Catalyst.
+private final class DocumentPickerCoordinator: NSObject, UIDocumentPickerDelegate {
+    let onPick: ([URL]) -> Void
+    init(onPick: @escaping ([URL]) -> Void) { self.onPick = onPick }
+
+    func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+        Logger.chat.debug("FILE-DEBUG: documentPicker didPickDocumentsAt: \(urls.count) file(s)")
+        for (i, url) in urls.enumerated() {
+            Logger.chat.debug("FILE-DEBUG: picked[\(i)]: \(url.lastPathComponent)")
+        }
+        onPick(urls)
+    }
+
+    func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+        Logger.chat.debug("FILE-DEBUG: documentPicker cancelled")
+    }
 }
 
 // MARK: - MessageTextField
