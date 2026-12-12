@@ -203,7 +203,7 @@ struct ChatView: View {
                           matching: .images)
             .fileImporter(
                 isPresented: $showFilePicker,
-                allowedContentTypes: [.pdf, .plainText, .commaSeparatedText, .json, .rtf],
+                allowedContentTypes: [.item],
                 allowsMultipleSelection: true
             ) { result in
                 Task { await handleFileImporterResult(result) }
