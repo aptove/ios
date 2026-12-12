@@ -8,6 +8,7 @@ import os
 class ChatViewModel: ObservableObject {
     @Published var messages: [Message] = []
     @Published var isSending = false
+    @Published var isAgentThinking = false
     @Published var sessionWasResumed: Bool? = nil  // nil = unknown, true = resumed, false = new
     @Published var showSessionIndicator = false
     @Published var isVoiceCorrectionPending = false
@@ -455,6 +456,7 @@ class ChatViewModel: ObservableObject {
             var currentThoughtId: String? = nil // Track current thought message
             var currentToolId: String? = nil // Track current tool message
             var toolOutputMessages: [String: String] = [:] // Track tool output messages by toolCallId
+            isAgentThinking = true
             updateConversation()
             
             // Build content blocks: images → files → text
@@ -492,6 +494,7 @@ class ChatViewModel: ObservableObject {
                 onChunk: { chunk in
                     // Update agent message incrementally on main thread
                     Task { @MainActor in
+                        self.isAgentThinking = false
                         // Only seal the current bubble and start a new one when an interactive
                         // element (e.g. a tool approval card) appears between chunks.
                         // Thought messages and passive tool status messages do NOT split the
@@ -542,6 +545,7 @@ class ChatViewModel: ObservableObject {
                 onThought: { thought in
                     // Display thought message
                     Task { @MainActor in
+                        self.isAgentThinking = false
                         if let thinkingId = currentThoughtId,
                            let index = self.messages.firstIndex(where: { $0.id == thinkingId }) {
                             // Accumulate thought chunks so the full inner thought is visible
@@ -571,6 +575,7 @@ class ChatViewModel: ObservableObject {
                 onToolCall: { toolTitle in
                     // Display tool status message
                     Task { @MainActor in
+                        self.isAgentThinking = false
                         if let toolId = currentToolId,
                            let index = self.messages.firstIndex(where: { $0.id == toolId }) {
                             // Update existing tool message
@@ -659,6 +664,7 @@ class ChatViewModel: ObservableObject {
                             self.updateConversation()
                         }
 
+                        self.isAgentThinking = false
                         self.isSending = false
                         self.saveMessagesToDisk()
                     }
@@ -667,19 +673,21 @@ class ChatViewModel: ObservableObject {
 
         } catch {
             updateMessageStatus(userMessage.id, to: .error)
-            
+
             let errorMessage = Message(
                 text: "Error: \(error.localizedDescription)",
                 sender: .agent,
                 status: .error,
                 type: .text
             )
-            
+
             messages.append(errorMessage)
             updateConversation()
+            isAgentThinking = false
             isSending = false
         }
-        
+
+        isAgentThinking = false
         isSending = false
     }
     

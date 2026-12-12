@@ -132,6 +132,11 @@ struct ChatView: View {
                         }
                         messageRow(for: message)
                     }
+                    if viewModel.isAgentThinking {
+                        ThinkingIndicatorView()
+                            .id("thinking-indicator")
+                            .transition(.opacity)
+                    }
                 }
                 .padding()
             }
@@ -147,6 +152,11 @@ struct ChatView: View {
                     withAnimation {
                         proxy.scrollTo(lastMessage.id, anchor: .bottom)
                     }
+                }
+            }
+            .onChange(of: viewModel.isAgentThinking) { _, thinking in
+                if thinking {
+                    withAnimation { proxy.scrollTo("thinking-indicator", anchor: .bottom) }
                 }
             }
             .background(ChatPatternBackground())
@@ -1619,6 +1629,26 @@ private struct NewMessagesSeparator: View {
             VStack { Divider() }
         }
         .padding(.vertical, 4)
+    }
+}
+
+private struct ThinkingIndicatorView: View {
+    var body: some View {
+        HStack(spacing: 0) {
+            HStack(spacing: 8) {
+                ProgressView()
+                    .scaleEffect(0.8)
+                Text("thinking_indicator")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .background(Color(.secondarySystemBackground))
+            .cornerRadius(16)
+
+            Spacer(minLength: 60)
+        }
     }
 }
 
