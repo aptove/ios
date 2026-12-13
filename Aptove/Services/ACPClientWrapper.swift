@@ -918,11 +918,11 @@ class ACPClientWrapper: ObservableObject {
     // Store pending tool approval requests
     private var pendingToolRequests: [String: ToolCallUpdateData] = [:] // toolCallId -> ToolCallUpdateData
     
-    func sendMessage(_ text: String, onChunk: @escaping (String) -> Void, onThought: ((String) -> Void)? = nil, onToolCall: ((String) -> Void)? = nil, onToolUpdate: ((String, String) -> Void)? = nil, onComplete: @escaping (StopReason?, String?) -> Void = { _, _ in }) async throws {
-        try await sendMessage([.text(TextContent(text: text))], onChunk: onChunk, onThought: onThought, onToolCall: onToolCall, onToolUpdate: onToolUpdate, onComplete: onComplete)
+    func sendMessage(_ text: String, conversationContext: String? = nil, onChunk: @escaping (String) -> Void, onThought: ((String) -> Void)? = nil, onToolCall: ((String) -> Void)? = nil, onToolUpdate: ((String, String) -> Void)? = nil, onComplete: @escaping (StopReason?, String?) -> Void = { _, _ in }) async throws {
+        try await sendMessage([.text(TextContent(text: text))], conversationContext: conversationContext, onChunk: onChunk, onThought: onThought, onToolCall: onToolCall, onToolUpdate: onToolUpdate, onComplete: onComplete)
     }
 
-    func sendMessage(_ content: [ContentBlock], onChunk: @escaping (String) -> Void, onThought: ((String) -> Void)? = nil, onToolCall: ((String) -> Void)? = nil, onToolUpdate: ((String, String) -> Void)? = nil, onComplete: @escaping (StopReason?, String?) -> Void = { _, _ in }) async throws {
+    func sendMessage(_ content: [ContentBlock], conversationContext: String? = nil, onChunk: @escaping (String) -> Void, onThought: ((String) -> Void)? = nil, onToolCall: ((String) -> Void)? = nil, onToolUpdate: ((String, String) -> Void)? = nil, onComplete: @escaping (StopReason?, String?) -> Void = { _, _ in }) async throws {
         coldStartDebounceTask?.cancel()
         coldStartDebounceTask = nil
         guard let proto = rawProto, let sessionId = currentSessionId, let client = client else {
@@ -1066,9 +1066,14 @@ class ACPClientWrapper: ObservableObject {
                 Logger.connection.error("Prompt error: \(error)")
                 await MainActor.run { self.v2PromptContinuation = nil }
 
+                // Check session-not-found FIRST — these must always go to the
+                // reconnect path, never be surfaced to the user.
+                let isSessionNotFound = Self.isSessionNotFoundError(error)
+
                 // --- Agent JSON-RPC errors (quota, invalid params, etc.) ---
                 // Do NOT reconnect — surface the error directly.
-                if let agentErrorMessage = Self.agentErrorMessage(from: error) {
+                // Skip this gate for session-not-found errors (handled via reconnect below).
+                if !isSessionNotFound, let agentErrorMessage = Self.agentErrorMessage(from: error) {
                     Logger.connection.debug("Agent error (no reconnect): \(agentErrorMessage)")
                     await MainActor.run {
                         self.pendingOnUpdate = nil
@@ -1108,7 +1113,7 @@ class ACPClientWrapper: ObservableObject {
                 }
 
                 // --- Auto-reconnect on unintentional transport failure ---
-                let isSessionNotFound = Self.isSessionNotFoundError(error)
+                // isSessionNotFound was computed at the top of the catch block.
                 let reconnectSessionId: String? = isSessionNotFound ? nil : savedSessionId
                 if isSessionNotFound {
                     Logger.connection.debug("Session not found — will create new session on reconnect")
@@ -1159,9 +1164,17 @@ class ACPClientWrapper: ObservableObject {
                     }
 
                     do {
+                        // If recovering from session-not-found, prepend conversation
+                        // history so the AI has context from the previous session.
+                        var retryContent = content
+                        if isSessionNotFound, let ctx = conversationContext {
+                            retryContent.insert(.text(TextContent(text: ctx)), at: 0)
+                            Logger.connection.info("Injected conversation context (\(ctx.count) chars) into session-not-found retry")
+                        }
+
                         let retryStopReason: StopReason?
                         if await MainActor.run(body: { self.negotiatedVersion == .v2 }) {
-                            let v2Prompt = content.compactMap { block -> V2ContentBlock? in
+                            let v2Prompt = retryContent.compactMap { block -> V2ContentBlock? in
                                 if case .text(let tc) = block { return .text(V2ContentBlock.Text(text: tc.text)) }
                                 return nil
                             }
@@ -1172,7 +1185,7 @@ class ACPClientWrapper: ObservableObject {
                             )
                             retryStopReason = .endTurn
                         } else {
-                            let retryRequest = PromptRequest(sessionId: newSessionId, prompt: content)
+                            let retryRequest = PromptRequest(sessionId: newSessionId, prompt: retryContent)
                             let retryResponse = try await newProto.request(
                                 method: "session/prompt",
                                 params: retryRequest,
@@ -1255,26 +1268,44 @@ class ACPClientWrapper: ObservableObject {
         client.pendingPermissionOptions.removeAll()
     }
     
-    /// Check if an error is a "Session not found" JSON-RPC error from the agent.
+    /// Check if a JSON-RPC error indicates the session no longer exists.
+    ///
+    /// Detection is protocol-level, not string-based:
+    /// 1. Agent path: error code -32602, data contains `sessionId` key (structured object)
+    /// 2. Bridge synthetic: error code -32602, message="Invalid params",
+    ///    data is a string containing "Session not found"
+    /// 3. Fallback: message itself mentions a session not being found
     private static func isSessionNotFoundError(_ error: Error) -> Bool {
-        let desc = String(describing: error)
-        return desc.contains("Session not found")
+        guard let protoError = error as? ProtocolError,
+              case .jsonRpcError(let code, let message, let data) = protoError else {
+            return false
+        }
+        // Agent sends structured data with sessionId when session is missing
+        if code == -32602, let obj = data?.objectValue, obj["sessionId"] != nil {
+            return true
+        }
+        // Bridge synthetic error: message="Invalid params", data string mentions session
+        if code == -32602, let dataStr = data?.stringValue, dataStr.contains("Session") && dataStr.contains("not found") {
+            return true
+        }
+        // Fallback: message contains session-not-found text (various formats)
+        if message.contains("Session") && message.contains("not found") {
+            return true
+        }
+        return false
     }
 
     /// Extract human-readable message from a JSON-RPC agent error.
-    /// Returns `nil` for transport errors (which should trigger reconnect).
+    /// Returns `nil` for transport errors and session-not-found errors
+    /// (which should trigger reconnect instead of being shown to the user).
     private static func agentErrorMessage(from error: Error) -> String? {
-        if let protoError = error as? ProtocolError {
-            switch protoError {
-            case .jsonRpcError(_, let message, _):
-                // "Session not found" errors are handled separately via reconnect
-                if message.contains("Session not found") { return nil }
-                return message
-            default:
-                return nil // transport-level errors
-            }
+        guard let protoError = error as? ProtocolError,
+              case .jsonRpcError(_, let message, _) = protoError else {
+            return nil // transport-level errors
         }
-        return nil
+        // Session-not-found errors are handled by isSessionNotFoundError — never surface them.
+        if isSessionNotFoundError(error) { return nil }
+        return message
     }
 
     /// Validate `bridgeAgentId` on every `bridge/*` notification.

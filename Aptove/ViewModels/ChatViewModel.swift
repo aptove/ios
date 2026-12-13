@@ -489,8 +489,14 @@ class ChatViewModel: ObservableObject {
                 contentBlocks.append(.text(TextContent(text: text)))
             }
 
+            // Build conversation context for session-not-found recovery.
+            // If the prompt fails because the agent lost the session, the client
+            // will reconnect, inject this history, and retry transparently.
+            let conversationContext = buildConversationContext()
+
             // Send message with streaming callbacks
             try await client.sendMessage(contentBlocks,
+                conversationContext: conversationContext,
                 onChunk: { chunk in
                     // Update agent message incrementally on main thread
                     Task { @MainActor in
@@ -636,7 +642,7 @@ class ChatViewModel: ObservableObject {
 
                         if agentMessageIndex < self.messages.count {
                             // If agent message is empty, show the actual error or a fallback
-                            let finalText: String
+                            var finalText: String
                             if !accumulatedText.isEmpty {
                                 finalText = accumulatedText
                             } else if let errorMessage {
@@ -647,11 +653,21 @@ class ChatViewModel: ObservableObject {
                                 finalText = "(No response received)"
                             }
 
+                            // Safety net: suppress "Session not found" errors that leaked
+                            // through as streamed text or error messages. Only suppress
+                            // short messages to avoid silencing legitimate AI responses.
+                            var status: MessageStatus = stopReason != nil ? .sent : .error
+                            if finalText.contains("not found") && finalText.contains("Session") && finalText.count < 200 {
+                                Logger.chat.warning("Suppressed 'Session not found' from chat: \(finalText)")
+                                finalText = String(localized: "chat_new_session")
+                                status = .sent
+                            }
+
                             self.messages[agentMessageIndex] = Message(
                                 id: self.messages[agentMessageIndex].id,
                                 text: finalText,
                                 sender: .agent,
-                                status: stopReason != nil ? .sent : .error,
+                                status: status,
                                 type: .text
                             )
                             self.updateConversation()
@@ -672,14 +688,20 @@ class ChatViewModel: ObservableObject {
             )
 
         } catch {
-            updateMessageStatus(userMessage.id, to: .error)
+            let errorDesc = error.localizedDescription
+            let isSessionError = errorDesc.contains("Session") && errorDesc.contains("not found")
+
+            updateMessageStatus(userMessage.id, to: isSessionError ? .sent : .error)
 
             let errorMessage = Message(
-                text: "Error: \(error.localizedDescription)",
+                text: isSessionError ? String(localized: "chat_new_session") : "Error: \(errorDesc)",
                 sender: .agent,
-                status: .error,
+                status: isSessionError ? .sent : .error,
                 type: .text
             )
+            if isSessionError {
+                Logger.chat.warning("Suppressed 'Session not found' from catch block: \(errorDesc)")
+            }
 
             messages.append(errorMessage)
             updateConversation()
