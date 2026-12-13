@@ -79,6 +79,27 @@ public protocol TransportProvider {
 
 ## Coding Rules
 
+### Use adaptive colors for light and dark mode
+
+Never hardcode `.white`, `.black`, or other fixed colors for text or icons. The app supports both light and dark mode — hardcoded colors become invisible on one appearance. Use semantic/adaptive colors instead.
+
+```swift
+// ❌ Wrong — invisible on light backgrounds
+Text("Label").foregroundStyle(.white)
+
+// ✅ Correct — adapts to light/dark automatically
+Text("Label").foregroundStyle(.primary)       // main text
+Text("Label").foregroundStyle(.secondary)     // dimmed text
+Image(systemName: "gear").foregroundStyle(.accentColor)  // tinted icon
+```
+
+| Need | Use |
+|------|-----|
+| Primary text | `.primary` |
+| Secondary/dimmed text | `.secondary` |
+| Tinted interactive elements | `.accentColor` or `.blue` |
+| Backgrounds | `Color(.systemBackground)`, `Color(.secondarySystemBackground)` |
+
 ### No hardcoded enterprise identifiers
 
 Never branch on a specific enterprise feature name in `AptoveCore`. Use registry lookups instead.

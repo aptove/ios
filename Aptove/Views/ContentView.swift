@@ -30,6 +30,10 @@ extension Bundle {
     }
 }
 
+enum SidebarAction: Equatable {
+    case memory, task, clearSession, computer
+}
+
 struct ChatDestination: Hashable {
     let agentId: String
     let threadId: String?
@@ -51,6 +55,7 @@ struct ContentView: View {
     @State private var isSearchActive = false
     @State private var activeChatDestination: ChatDestination?
     @State private var activeThreadId: String?
+    @State private var sidebarAction: SidebarAction?
 
     init() {
         Logger.app.debug("ContentView initializing...")
@@ -140,7 +145,8 @@ struct ContentView: View {
                                 activeThreadId: Binding(
                                     get: { activeThreadId ?? agentManager.activeThreadIds[dest.agentId] ?? resolvedThreadId },
                                     set: { activeThreadId = $0 }
-                                )
+                                ),
+                                sidebarAction: $sidebarAction
                             )
                             .environmentObject(agentManager)
                         } detail: {
@@ -150,7 +156,8 @@ struct ContentView: View {
                                 threadId: threadForView,
                                 scrollToMessageId: dest.scrollToMessageId,
                                 isInChat: $isInChat,
-                                onDismiss: onDismiss
+                                onDismiss: onDismiss,
+                                sidebarAction: $sidebarAction
                             )
                             .id(threadForView)
                             .toolbar(.hidden, for: .navigationBar)

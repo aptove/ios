@@ -18,6 +18,7 @@ struct ChatView: View {
     let scrollToMessageId: String?
     @Binding var isInChat: Bool
     let onDismiss: (() -> Void)?
+    @Binding var sidebarAction: SidebarAction?
 
     @State private var showThreadSwitcher = false
     @State private var messageText = ""
@@ -49,12 +50,13 @@ struct ChatView: View {
 
     @Environment(\.dismiss) private var dismiss
 
-    init(agentId: String, threadId: String, scrollToMessageId: String? = nil, isInChat: Binding<Bool>, onDismiss: (() -> Void)? = nil) {
+    init(agentId: String, threadId: String, scrollToMessageId: String? = nil, isInChat: Binding<Bool>, onDismiss: (() -> Void)? = nil, sidebarAction: Binding<SidebarAction?> = .constant(nil)) {
         self.agentId = agentId
         self.threadId = threadId
         self.scrollToMessageId = scrollToMessageId
         self._isInChat = isInChat
         self.onDismiss = onDismiss
+        self._sidebarAction = sidebarAction
         self._viewModel = StateObject(wrappedValue: ChatViewModel(agentId: agentId, threadId: threadId))
     }
 
@@ -329,6 +331,17 @@ struct ChatView: View {
                 // activeChatAgentId is cleared in ContentView when activeChatDestination
                 // becomes nil (user actually navigated back to the agent list).
                 agentManager.newMessageStartIds.removeValue(forKey: agentId)
+            }
+            .onChange(of: sidebarAction) { _, action in
+                guard let action else { return }
+                Task { @MainActor in sidebarAction = nil }
+                guard isAgentConnected else { showNotConnectedAlert = true; return }
+                switch action {
+                case .memory: showMemoryEntry = true
+                case .task: showTaskCreate = true
+                case .clearSession: showClearSessionAlert = true
+                case .computer: openComputerFileBrowser()
+                }
             }
     }
 
@@ -828,27 +841,25 @@ struct ChatView: View {
                     showAttachmentPanel = false; commandQuery = ""
                 }
             }
-            GridRow {
-                attachmentItem(icon: "brain", label: "attachment_memory", color: .orange) {
-                    guard isAgentConnected else { showNotConnectedAlert = true; return }
-                    showAttachmentPanel = false; showMemoryEntry = true
-                }
-                attachmentItem(icon: "clock", label: "attachment_task", color: .cyan) {
-                    guard isAgentConnected else { showNotConnectedAlert = true; return }
-                    showAttachmentPanel = false; showTaskCreate = true
-                }
-                attachmentItem(icon: "arrow.counterclockwise", label: "attachment_clear_session", color: .red) {
-                    guard isAgentConnected else { showNotConnectedAlert = true; return }
-                    showAttachmentPanel = false; showClearSessionAlert = true
-                }
-                attachmentItem(icon: "desktopcomputer", label: "attachment_computer", color: .teal) {
-                    guard isAgentConnected else { showNotConnectedAlert = true; return }
-                    showAttachmentPanel = false
-                    computerFileService.client = viewModel.acpClient
-                    viewModel.acpClient?.onFileBrowseNotification = { [weak computerFileService] notif in
-                        Task { @MainActor in computerFileService?.handleNotification(notif) }
+            if horizontalSizeClass == .compact {
+                GridRow {
+                    attachmentItem(icon: "brain", label: "attachment_memory", color: .orange) {
+                        guard isAgentConnected else { showNotConnectedAlert = true; return }
+                        showAttachmentPanel = false; showMemoryEntry = true
                     }
-                    showComputerFileBrowser = true
+                    attachmentItem(icon: "clock", label: "attachment_task", color: .cyan) {
+                        guard isAgentConnected else { showNotConnectedAlert = true; return }
+                        showAttachmentPanel = false; showTaskCreate = true
+                    }
+                    attachmentItem(icon: "arrow.counterclockwise", label: "attachment_clear_session", color: .red) {
+                        guard isAgentConnected else { showNotConnectedAlert = true; return }
+                        showAttachmentPanel = false; showClearSessionAlert = true
+                    }
+                    attachmentItem(icon: "desktopcomputer", label: "attachment_computer", color: .teal) {
+                        guard isAgentConnected else { showNotConnectedAlert = true; return }
+                        showAttachmentPanel = false
+                        openComputerFileBrowser()
+                    }
                 }
             }
         }
@@ -856,6 +867,14 @@ struct ChatView: View {
         .padding(.vertical, 16)
         .background(Color(.systemBackground))
         .transition(.move(edge: .bottom).combined(with: .opacity))
+    }
+
+    private func openComputerFileBrowser() {
+        computerFileService.client = viewModel.acpClient
+        viewModel.acpClient?.onFileBrowseNotification = { [weak computerFileService] notif in
+            Task { @MainActor in computerFileService?.handleNotification(notif) }
+        }
+        showComputerFileBrowser = true
     }
 
     @ViewBuilder

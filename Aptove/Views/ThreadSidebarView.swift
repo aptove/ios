@@ -7,6 +7,14 @@ struct ThreadSidebarView: View {
     let agentId: String
     let onDismiss: (() -> Void)?
     @Binding var activeThreadId: String?
+    @Binding var sidebarAction: SidebarAction?
+
+    init(agentId: String, onDismiss: (() -> Void)?, activeThreadId: Binding<String?>, sidebarAction: Binding<SidebarAction?> = .constant(nil)) {
+        self.agentId = agentId
+        self.onDismiss = onDismiss
+        self._activeThreadId = activeThreadId
+        self._sidebarAction = sidebarAction
+    }
 
     @State private var threadToDelete: ConversationThread? = nil
     @State private var showDeleteConfirm = false
@@ -63,6 +71,25 @@ struct ThreadSidebarView: View {
                 }
             }
             .listStyle(.plain)
+                Divider()
+                VStack(spacing: 0) {
+                    sidebarActionButton(icon: "brain", label: "attachment_memory") {
+                        sidebarAction = .memory
+                    }
+                    sidebarDivider
+                    sidebarActionButton(icon: "clock", label: "attachment_task") {
+                        sidebarAction = .task
+                    }
+                    sidebarDivider
+                    sidebarActionButton(icon: "arrow.counterclockwise", label: "attachment_clear_session") {
+                        sidebarAction = .clearSession
+                    }
+                    sidebarDivider
+                    sidebarActionButton(icon: "desktopcomputer", label: "attachment_computer") {
+                        sidebarAction = .computer
+                    }
+                }
+                .padding(.vertical, 4)
         }
         .toolbar(.hidden, for: .navigationBar)
         .navigationDestination(isPresented: $showingAgentConfig) {
@@ -173,6 +200,25 @@ struct ThreadSidebarView: View {
                 Label("thread_delete_confirm", systemImage: "trash")
             }
         }
+    }
+
+    private var sidebarDivider: some View {
+        Divider().padding(.leading, 48)
+    }
+
+    private func sidebarActionButton(icon: String, label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                Image(systemName: icon)
+                    .foregroundColor(.blue)
+                Text(LocalizedStringKey(label))
+                    .foregroundColor(.primary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+        }
+        .buttonStyle(.plain)
     }
 
     private var sidebarHeader: some View {
