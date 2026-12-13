@@ -90,7 +90,7 @@ struct ContentView: View {
                         QRScannerView(isPresented: $showingQRScanner)
                     }
                 }
-                .toolbar((isChatOpen || (isSearchActive && horizontalSizeClass == .compact)) ? .hidden : .visible, for: .tabBar)
+                .toolbar((isChatOpen || isSearchActive) && horizontalSizeClass == .compact ? .hidden : .visible, for: .tabBar)
                 .tabItem {
                     Label(Bundle.localized("Chat", language: appLanguage), systemImage: "bubble.left.and.bubble.right.fill")
                 }
@@ -115,65 +115,69 @@ struct ContentView: View {
                     .tag(BottomTab.settings)
             }
 
-            // Full-screen chat overlay — sits above the TabView, completely hides tab bar
-            if let dest = activeChatDestination {
-                let resolvedThreadId = activeThreadId
-                    ?? dest.threadId
-                    ?? agentManager.activeThreadIds[dest.agentId]
-                    ?? ""
-                let onDismiss = {
-                    activeChatDestination = nil
-                    activeThreadId = nil
-                    if dest.returnsToStarred {
-                        selectedTab = .starred
+            // Full-screen chat overlay — sits above the TabView, completely hides tab bar.
+            // Animation is scoped to this Group so the TabView's navigation bar doesn't
+            // shift when the overlay appears/disappears.
+            Group {
+                if let dest = activeChatDestination {
+                    let resolvedThreadId = activeThreadId
+                        ?? dest.threadId
+                        ?? agentManager.activeThreadIds[dest.agentId]
+                        ?? ""
+                    let onDismiss = {
+                        activeChatDestination = nil
+                        activeThreadId = nil
+                        if dest.returnsToStarred {
+                            selectedTab = .starred
+                        }
                     }
-                }
-                if horizontalSizeClass == .regular {
-                    // iPad / Mac Catalyst — split view with thread sidebar
-                    NavigationSplitView {
-                        ThreadSidebarView(
-                            agentId: dest.agentId,
-                            onDismiss: onDismiss,
-                            activeThreadId: Binding(
-                                get: { activeThreadId ?? agentManager.activeThreadIds[dest.agentId] ?? resolvedThreadId },
-                                set: { activeThreadId = $0 }
+                    if horizontalSizeClass == .regular {
+                        // iPad / Mac Catalyst — split view with thread sidebar
+                        NavigationSplitView {
+                            ThreadSidebarView(
+                                agentId: dest.agentId,
+                                onDismiss: onDismiss,
+                                activeThreadId: Binding(
+                                    get: { activeThreadId ?? agentManager.activeThreadIds[dest.agentId] ?? resolvedThreadId },
+                                    set: { activeThreadId = $0 }
+                                )
                             )
-                        )
-                        .environmentObject(agentManager)
-                    } detail: {
-                        let threadForView = activeThreadId ?? agentManager.activeThreadIds[dest.agentId] ?? resolvedThreadId
-                        ChatView(
-                            agentId: dest.agentId,
-                            threadId: threadForView,
-                            scrollToMessageId: dest.scrollToMessageId,
-                            isInChat: $isInChat,
-                            onDismiss: onDismiss
-                        )
-                        .id(threadForView)
-                        .toolbar(.hidden, for: .navigationBar)
-                        .navigationBarBackButtonHidden(true)
+                            .environmentObject(agentManager)
+                        } detail: {
+                            let threadForView = activeThreadId ?? agentManager.activeThreadIds[dest.agentId] ?? resolvedThreadId
+                            ChatView(
+                                agentId: dest.agentId,
+                                threadId: threadForView,
+                                scrollToMessageId: dest.scrollToMessageId,
+                                isInChat: $isInChat,
+                                onDismiss: onDismiss
+                            )
+                            .id(threadForView)
+                            .toolbar(.hidden, for: .navigationBar)
+                            .navigationBarBackButtonHidden(true)
+                        }
+                        .navigationSplitViewStyle(.balanced)
+                        .transition(.move(edge: .trailing))
+                    } else {
+                        // iPhone — full-screen overlay
+                        NavigationStack {
+                            ChatView(
+                                agentId: dest.agentId,
+                                threadId: resolvedThreadId,
+                                scrollToMessageId: dest.scrollToMessageId,
+                                isInChat: $isInChat,
+                                onDismiss: onDismiss
+                            )
+                            .id(resolvedThreadId)
+                            .toolbar(.hidden, for: .navigationBar)
+                            .navigationBarBackButtonHidden(true)
+                        }
+                        .transition(.move(edge: .trailing))
                     }
-                    .navigationSplitViewStyle(.balanced)
-                    .transition(.move(edge: .trailing))
-                } else {
-                    // iPhone — full-screen overlay
-                    NavigationStack {
-                        ChatView(
-                            agentId: dest.agentId,
-                            threadId: resolvedThreadId,
-                            scrollToMessageId: dest.scrollToMessageId,
-                            isInChat: $isInChat,
-                            onDismiss: onDismiss
-                        )
-                        .id(resolvedThreadId)
-                        .toolbar(.hidden, for: .navigationBar)
-                        .navigationBarBackButtonHidden(true)
-                    }
-                    .transition(.move(edge: .trailing))
                 }
             }
+            .animation(.easeInOut(duration: 0.3), value: isChatOpen)
         }
-        .animation(.easeInOut(duration: 0.3), value: isChatOpen)
     }
 
     var body: some View {
