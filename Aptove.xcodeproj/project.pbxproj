@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B1727C9AB09042D381FC9FE6 /* BiometricLockPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D7EF324F41E42B9B9868F2B /* BiometricLockPolicy.swift */; };
+		BCCCBB7F366B411684AD4FAE /* BiometricLockTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C8FD8CC2CEC475B8B74F949 /* BiometricLockTests.swift */; };
 		C800000000000030 /* ACP in Frameworks */ = {isa = PBXBuildFile; productRef = C800000000000031 /* ACP */; };
 		C800000000000032 /* ACPHTTP in Frameworks */ = {isa = PBXBuildFile; productRef = C800000000000033 /* ACPHTTP */; };
 		C800000000000034 /* ACPModel in Frameworks */ = {isa = PBXBuildFile; productRef = C800000000000035 /* ACPModel */; };
@@ -112,6 +114,7 @@
 		C80000000000000F /* Conversation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Conversation.swift; sourceTree = "<group>"; };
 		C800000000000011 /* ConnectionConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionConfig.swift; sourceTree = "<group>"; };
 		C800000000000013 /* KeychainManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainManager.swift; sourceTree = "<group>"; };
+		3D7EF324F41E42B9B9868F2B /* BiometricLockPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BiometricLockPolicy.swift; sourceTree = "<group>"; };
 		C800000000000015 /* AgentManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentManager.swift; sourceTree = "<group>"; };
 		C800000000000017 /* ACPClientWrapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ACPClientWrapper.swift; sourceTree = "<group>"; };
 		C800000000000019 /* QRScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRScannerView.swift; sourceTree = "<group>"; };
@@ -143,6 +146,7 @@
 		C800000000000081 /* tr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/Localizable.strings; sourceTree = "<group>"; };
 		C800000000000090 /* VoiceInputViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceInputViewModel.swift; sourceTree = "<group>"; };
 		C800000000000101 /* ACPClientWrapperTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ACPClientWrapperTests.swift; path = AptoveTests/ACPClientWrapperTests.swift; sourceTree = SOURCE_ROOT; };
+		6C8FD8CC2CEC475B8B74F949 /* BiometricLockTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BiometricLockTests.swift; path = AptoveTests/BiometricLockTests.swift; sourceTree = SOURCE_ROOT; };
 		C800000000000601 /* PairingURLParseTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PairingURLParseTests.swift; path = AptoveTests/PairingURLParseTests.swift; sourceTree = SOURCE_ROOT; };
 		C800000000000B01 /* VoiceCorrectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = VoiceCorrectionTests.swift; path = AptoveTests/VoiceCorrectionTests.swift; sourceTree = SOURCE_ROOT; };
 		C800000000000B03 /* AgentDedupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AgentDedupTests.swift; path = AptoveTests/AgentDedupTests.swift; sourceTree = SOURCE_ROOT; };
@@ -302,6 +306,7 @@
 			isa = PBXGroup;
 			children = (
 				C800000000000013 /* KeychainManager.swift */,
+				3D7EF324F41E42B9B9868F2B /* BiometricLockPolicy.swift */,
 				C800000000000015 /* AgentManager.swift */,
 				C800000000000017 /* ACPClientWrapper.swift */,
 				C800000000000050 /* PairingService.swift */,
@@ -383,6 +388,7 @@
 			isa = PBXGroup;
 			children = (
 				C800000000000101 /* ACPClientWrapperTests.swift */,
+				6C8FD8CC2CEC475B8B74F949 /* BiometricLockTests.swift */,
 				C800000000000601 /* PairingURLParseTests.swift */,
 				C800000000000B01 /* VoiceCorrectionTests.swift */,
 				C800000000000B03 /* AgentDedupTests.swift */,
@@ -527,6 +533,7 @@
 				C8000000000000AE /* Conversation.swift in Sources */,
 				C8000000000000B0 /* ConnectionConfig.swift in Sources */,
 				C8000000000000B2 /* KeychainManager.swift in Sources */,
+				B1727C9AB09042D381FC9FE6 /* BiometricLockPolicy.swift in Sources */,
 				C8000000000000B4 /* AgentManager.swift in Sources */,
 				C8000000000000B6 /* ACPClientWrapper.swift in Sources */,
 				C8000000000000C4 /* PairingService.swift in Sources */,
@@ -590,6 +597,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				C800000000000100 /* ACPClientWrapperTests.swift in Sources */,
+				BCCCBB7F366B411684AD4FAE /* BiometricLockTests.swift in Sources */,
 				C800000000000600 /* PairingURLParseTests.swift in Sources */,
 				C800000000000220 /* AgentRepositoryTests.swift in Sources */,
 				C800000000000222 /* UserDefaultsMigratorTests.swift in Sources */,

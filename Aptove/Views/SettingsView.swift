@@ -38,6 +38,19 @@ struct SettingsView: View {
         }
     }
 
+    private func verifyAndDisable() {
+        let context = LAContext()
+        var error: NSError?
+        guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else { return }
+        context.evaluatePolicy(
+            .deviceOwnerAuthentication,
+            localizedReason: NSLocalizedString("biometric_disable_reason", comment: "")
+        ) { success, _ in
+            guard success else { return }
+            Task { @MainActor in isBiometricLockEnabled = false }
+        }
+    }
+
     private var currentVoiceLanguageName: String {
         let langCode = Locale(identifier: voiceLanguage).language.languageCode?.identifier ?? voiceLanguage
         return Locale.current.localizedString(forLanguageCode: langCode) ?? voiceLanguage
@@ -67,7 +80,7 @@ struct SettingsView: View {
                                 if newValue {
                                     verifyAndEnable()
                                 } else {
-                                    isBiometricLockEnabled = false
+                                    verifyAndDisable()
                                 }
                             }
                         ))

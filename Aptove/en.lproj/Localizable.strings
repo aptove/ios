@@ -23,6 +23,7 @@
 "biometric_locked_title" = "Aptove is Locked";
 "biometric_lock_reason" = "Unlock Aptove";
 "biometric_unlock_button" = "Try Again";
+"biometric_disable_reason" = "Authenticate to disable biometric lock";
 "Appearance" = "Appearance";
 "Dark Mode" = "Screen Mode";
 "settings_dark_theme_active" = "Dark theme active";

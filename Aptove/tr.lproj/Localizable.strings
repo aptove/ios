@@ -23,6 +23,7 @@
 "biometric_locked_title" = "Aptove Kilitli";
 "biometric_lock_reason" = "Aptove'u Aç";
 "biometric_unlock_button" = "Tekrar Dene";
+"biometric_disable_reason" = "Biyometrik kilidi kapatmak için doğrulayın";
 "Appearance" = "Görünüm";
 "Dark Mode" = "Ekran Modu";
 "settings_dark_theme_active" = "Karanlık tema etkin";

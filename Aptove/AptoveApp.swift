@@ -64,6 +64,7 @@ struct AptoveApp: App {
     @Environment(\.scenePhase) private var scenePhase
     @State private var showSplash = true
     @State private var isLocked = false
+    @State private var backgroundedAt: Date?
 
     // Plain let — not @StateObject — so publishes from agentManager don't re-evaluate App.body.
     private let agentManager: AgentManager
@@ -113,7 +114,7 @@ struct AptoveApp: App {
                             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
                                 // Set lock BEFORE the fade starts so the lock screen is
                                 // already in place when the splash disappears.
-                                if isBiometricLockEnabled { isLocked = true }
+                                if BiometricLockPolicy.shouldLockOnColdStart(biometricEnabled: isBiometricLockEnabled) { isLocked = true }
                                 withAnimation(.easeOut(duration: 0.4)) {
                                     showSplash = false
                                 }
@@ -126,7 +127,20 @@ struct AptoveApp: App {
                 }
             }
             .onChange(of: scenePhase) { _, phase in
-                if phase == .background && isBiometricLockEnabled { isLocked = true }
+                switch phase {
+                case .background:
+                    if isBiometricLockEnabled { backgroundedAt = Date() }
+                case .active:
+                    if BiometricLockPolicy.shouldLockOnForeground(
+                        biometricEnabled: isBiometricLockEnabled,
+                        backgroundedAt: backgroundedAt
+                    ) {
+                        isLocked = true
+                    }
+                    backgroundedAt = nil
+                default:
+                    break
+                }
             }
         }
     }
