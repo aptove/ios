@@ -95,7 +95,7 @@ struct ContentView: View {
                         QRScannerView(isPresented: $showingQRScanner)
                     }
                 }
-                .toolbar((isChatOpen || isSearchActive) && horizontalSizeClass == .compact ? .hidden : .visible, for: .tabBar)
+                .toolbar((isChatOpen || isSearchActive) ? .hidden : .visible, for: .tabBar)
                 .tabItem {
                     Label(Bundle.localized("Chat", language: appLanguage), systemImage: "bubble.left.and.bubble.right.fill")
                 }
@@ -164,6 +164,7 @@ struct ContentView: View {
                             .navigationBarBackButtonHidden(true)
                         }
                         .navigationSplitViewStyle(.balanced)
+                        .navigationTitle("")
                         .transition(.move(edge: .trailing))
                     } else {
                         // iPhone — full-screen overlay
@@ -191,6 +192,11 @@ struct ContentView: View {
         mainContent
         .onAppear {
             Logger.app.debug("ContentView: View appeared and rendered")
+            #if targetEnvironment(macCatalyst)
+            for scene in UIApplication.shared.connectedScenes {
+                (scene as? UIWindowScene)?.titlebar?.titleVisibility = .hidden
+            }
+            #endif
         }
         .onChange(of: activeChatDestination) { _, dest in
             if dest == nil {
