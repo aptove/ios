@@ -488,6 +488,27 @@ Tests under `#if targetEnvironment(macCatalyst)` — including `MessageBubbleTex
 
 ---
 
+## ACP Session Workarounds
+
+### "Session already loaded" error on reconnect
+
+Some ACP agents (notably Copilot) reject `session/load` with JSON-RPC error `-32602` when the requested session is already the active session on the agent process. This is not standardized in ACP — there is no protocol-level error code for "already loaded" vs "not found." Both use the generic JSON-RPC "Invalid params" code `-32602`.
+
+**Workaround:** `ACPClientWrapper.isSessionAlreadyLoadedError(_:sessionId:)` checks for code `-32602` with the session ID present in the error message. If matched, the `session/load` catch block treats it as a successful resume instead of falling through to `session/new`.
+
+This is a known issue across the ACP ecosystem:
+- [Raven PR #872](https://github.com/EverMind-AI/Raven/pull/872) — same fix (match code + "already loaded" string)
+- [signalridge/mare PR #386](https://github.com/signalridge/mare/pull/386) — proposed structured `busy: true` error data
+- [claude-agent-acp PR #1199](https://github.com/agentclientprotocol/claude-agent-acp/pull/1199) — made `session/load` more idempotent on the agent side
+
+**If this workaround becomes unnecessary** (e.g., agents make `session/load` idempotent), the `isSessionAlreadyLoadedError` check can be removed — the fallback to `session/new` will handle it.
+
+**Files:**
+- `ACPClientWrapper.swift` → `isSessionAlreadyLoadedError(_:sessionId:)` (helper)
+- `ACPClientWrapper.swift` → `performNegotiatedConnect()` (V1 and V2 catch blocks)
+
+---
+
 ## CoreData Schema
 
 ### AgentEntity

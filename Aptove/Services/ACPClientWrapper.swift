@@ -146,8 +146,7 @@ class ACPClientWrapper: ObservableObject {
     }()
 
     /// Sent as X-Client-Id header on every connection. Stable per device so the
-    /// bridge can evict stale connections on reconnect and suppress echo of our
-    /// own messages from bridge/remoteUserMessage.
+    /// bridge can evict stale connections on reconnect.
     let deviceClientId: String = ACPClientWrapper.persistentDeviceId
 
     let config: ConnectionConfig
@@ -884,10 +883,6 @@ class ACPClientWrapper: ObservableObject {
         coldStartBufferingSuppressed = true
     }
 
-    /// Called when another device sends a user message to the same session.
-    /// The string is the plain text of the remote message.
-    var onRemoteUserMessage: ((String) -> Void)?
-
     /// Called when a `bridge/files/listResponse` or `bridge/files/contentResponse`
     /// notification arrives. The receiver is ComputerFileService.
     var onFileBrowseNotification: ((JsonRpcNotification) -> Void)?
@@ -1295,6 +1290,24 @@ class ACPClientWrapper: ObservableObject {
         return false
     }
 
+    /// Check if the error indicates the session is already active on the agent.
+    ///
+    /// Some agents (e.g. Copilot) reject `session/load` when the requested session
+    /// is already the active session, returning code -32602 with the session ID in
+    /// the error message. This is not a failure — the session IS loaded.
+    ///
+    /// Detection: JSON-RPC error where the message contains the session ID we tried
+    /// to load, indicating the agent recognizes this session (not a generic error).
+    private static func isSessionAlreadyLoadedError(_ error: Error, sessionId: String) -> Bool {
+        guard let protoError = error as? ProtocolError,
+              case .jsonRpcError(let code, let message, _) = protoError else {
+            return false
+        }
+        // The agent knows this session (mentions it by ID) but rejected the load.
+        // Code -32602 is "Invalid params" in JSON-RPC — agents use it for session errors.
+        return code == -32602 && message.contains(sessionId)
+    }
+
     /// Extract human-readable message from a JSON-RPC agent error.
     /// Returns `nil` for transport errors and session-not-found errors
     /// (which should trigger reconnect instead of being shown to the user).
@@ -1437,21 +1450,6 @@ class ACPClientWrapper: ObservableObject {
             return
         }
 
-        guard notif.method == "bridge/remoteUserMessage",
-              case .object(let paramsObj) = notif.params,
-              case .string(let senderId) = paramsObj["senderId"],
-              senderId != deviceClientId else { return }
-
-        guard case .array(let contentArray) = paramsObj["content"] else { return }
-
-        let text = contentArray.compactMap { block -> String? in
-            guard case .object(let blockObj) = block,
-                  case .string(let t) = blockObj["text"] else { return nil }
-            return t
-        }.joined()
-
-        guard !text.isEmpty else { return }
-        onRemoteUserMessage?(text)
     }
 
     // MARK: - Protocol negotiation helpers
@@ -1565,7 +1563,17 @@ class ACPClientWrapper: ObservableObject {
                     sessionWasResumed = true
                     Logger.connection.debug("V2 session/resume: \(sessionIdToLoad)")
                 } catch {
-                    Logger.connection.debug("V2 session/resume failed: \(error.localizedDescription)")
+                    // If the agent rejected session/resume because the session is already
+                    // active (e.g. code -32602 with the session ID in the error message),
+                    // treat it as success — the session IS loaded on the agent.
+                    if Self.isSessionAlreadyLoadedError(error, sessionId: sessionIdToLoad) {
+                        currentSessionId = SessionId(value: sessionIdToLoad)
+                        sessionLoaded = true
+                        sessionWasResumed = true
+                        Logger.connection.debug("V2 session/resume: \(sessionIdToLoad) (already loaded)")
+                    } else {
+                        Logger.connection.debug("V2 session/resume failed: \(error.localizedDescription)")
+                    }
                 }
             } else if supportsLoadSession {
                 do {
@@ -1584,7 +1592,17 @@ class ACPClientWrapper: ObservableObject {
                     sessionWasResumed = true
                     Logger.connection.debug("V1 session/load: \(sessionIdToLoad)")
                 } catch {
-                    Logger.connection.debug("V1 session/load failed: \(error.localizedDescription)")
+                    // If the agent rejected session/load because the session is already
+                    // active (e.g. code -32602 with the session ID in the error message),
+                    // treat it as success — the session IS loaded on the agent.
+                    if Self.isSessionAlreadyLoadedError(error, sessionId: sessionIdToLoad) {
+                        currentSessionId = SessionId(value: sessionIdToLoad)
+                        sessionLoaded = true
+                        sessionWasResumed = true
+                        Logger.connection.debug("V1 session/load: \(sessionIdToLoad) (already loaded)")
+                    } else {
+                        Logger.connection.debug("V1 session/load failed: \(error.localizedDescription)")
+                    }
                 }
             }
         }
@@ -1658,6 +1676,8 @@ class ACPClientWrapper: ObservableObject {
                 let update: SessionUpdate
             }
             let notificationParams = try JSONDecoder().decode(NotificationParams.self, from: data)
+            // Drop notifications for sessions this client isn't tracking (multi-device)
+            guard notificationParams.sessionId == currentSessionId?.value else { return }
             await client?.onSessionUpdate(notificationParams.update)
         } catch {
             Logger.connection.error("V1 session/update decode failed: \(error)")
@@ -1668,6 +1688,8 @@ class ACPClientWrapper: ObservableObject {
         do {
             let data = try JSONEncoder().encode(params)
             let notif = try JSONDecoder().decode(V2UpdateSessionNotification.self, from: data)
+            // Drop notifications for sessions this client isn't tracking (multi-device)
+            guard notif.sessionId.value == currentSessionId?.value else { return }
             let update = notif.update
 
             // Feed active prompt stream or cold-start buffer handler

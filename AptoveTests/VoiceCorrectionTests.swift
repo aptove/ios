@@ -40,35 +40,6 @@ final class VoiceCorrectionTests: XCTestCase {
         XCTAssertTrue(vm.messages.isEmpty, "No user message should be added when voice correction is pending")
     }
 
-    // MARK: - Suppression: onRemoteUserMessage
-
-    func testVoiceCorrectionRequestNotShownInChat() {
-        let vm = makeViewModel()
-        let wrapper = ACPClientWrapper(config: makeConfig(), agentId: "test-agent")
-        vm.setupToolApprovalHandlerSync(client: wrapper)
-
-        let correctionJson = """
-        {"type":"voice_correction_request","version":"1.0","language":"en-US",\
-        "instructions":"Fix errors","raw_transcript":"hello"}
-        """
-        // The callback returns immediately (before any Task dispatch) for voice correction requests.
-        wrapper.onRemoteUserMessage?(correctionJson)
-        XCTAssertTrue(vm.messages.isEmpty,
-                      "voice_correction_request JSON must never appear in the chat message list")
-    }
-
-    func testNormalRemoteUserMessageIsShownInChat() async {
-        let vm = makeViewModel()
-        let wrapper = ACPClientWrapper(config: makeConfig(), agentId: "test-agent")
-        vm.setupToolApprovalHandlerSync(client: wrapper)
-
-        wrapper.onRemoteUserMessage?("Hello from another device")
-        // onRemoteUserMessage dispatches a Task for non-correction messages — yield once.
-        await Task.yield()
-        XCTAssertEqual(vm.messages.count, 1)
-        XCTAssertEqual(vm.messages[0].text, "Hello from another device")
-    }
-
     // MARK: - parseCorrectedText unit tests
 
     func testParsesValidJson() {

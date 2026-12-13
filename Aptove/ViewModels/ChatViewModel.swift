@@ -171,25 +171,6 @@ class ChatViewModel: ObservableObject {
             Task { @MainActor in self?.availableCommands = commands }
         }
 
-        client.onRemoteUserMessage = { [weak self] text in
-            // Voice correction protocol messages are machine-readable JSON sent to the LLM.
-            // They must never appear in the chat UI, even when the bridge echoes them back
-            // via bridge/remoteUserMessage for multi-device sync.
-            if text.contains("\"voice_correction_request\"") { return }
-            Task { @MainActor [weak self] in
-                guard let self else { return }
-                let msg = Message(
-                    text: text,
-                    sender: .user,
-                    status: .sent,
-                    type: .text
-                )
-                messages.append(msg)
-                updateConversation()
-                saveMessagesToDisk()
-            }
-        }
-
         Logger.chat.debug("ChatViewModel: Setting up tool approval handler for agent \(self.agentId)")
         client.onToolApprovalRequest = { [weak self] toolCallId, title, command, permissions in
             Task { @MainActor in
