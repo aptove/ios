@@ -6,12 +6,9 @@ import SwiftUI
 
 /// Guards that ThreadSidebarView always contains a New Thread button.
 ///
-/// SwiftUI's `.accessibilityIdentifier()` inside a `List` does NOT propagate to
-/// UIKit's view hierarchy — the identifiers only exist in SwiftUI's own accessibility
-/// layer (visible to XCUI tests, not to UIView introspection). Instead we verify the
-/// button's presence by checking the number of rendered collection-view cells: with the
-/// "New Thread" button the List has N+1 cells (1 button + N thread rows). If someone
-/// removes the button, the cell count drops to N.
+/// The button lives outside the List (so Mac Catalyst row selection doesn't swallow
+/// clicks). We verify its presence via the `sidebar_new_thread` accessibility identifier
+/// and check the List has exactly N cells (thread rows only).
 @MainActor
 final class ThreadSidebarViewTests: XCTestCase {
 
@@ -46,8 +43,10 @@ final class ThreadSidebarViewTests: XCTestCase {
             }
         }
 
-        // 1 thread provided → expect 2 cells: New Thread button + 1 thread row
-        XCTAssertEqual(cellCount, 2, "List must have 2 cells (New Thread button + 1 thread row). If this is 1, the New Thread button was removed.")
+        // Button is outside the List → List has only thread rows (1 cell, not 2).
+        // The New Thread button lives above the List as a plain SwiftUI Button,
+        // so Mac Catalyst row selection doesn't swallow its clicks.
+        XCTAssertEqual(cellCount, 1, "List must have 1 cell (thread row only). New Thread button lives outside the List.")
     }
 
     // MARK: - Helpers

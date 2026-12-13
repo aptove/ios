@@ -58,7 +58,7 @@ class AgentManager: ObservableObject {
 
     /// Tracks agents currently being connected to prevent duplicate concurrent attempts.
     /// Safe to access without extra locking because AgentManager is @MainActor.
-    private var connectingAgents: Set<String> = []
+    private(set) var connectingAgents: Set<String> = []
 
     /// Consecutive failure counts per agent for exponential backoff in the retry loop.
     private var retryFailureCounts: [String: Int] = [:]
@@ -638,11 +638,20 @@ class AgentManager: ObservableObject {
     /// Create a new thread for an agent. Disconnects current session and starts fresh.
     @discardableResult
     func createNewThread(for agentId: String) async -> ConversationThread? {
+        // Claim the connecting slot immediately — before any await — so that
+        // ChatViewModel pre-warm (triggered by the @Published change below)
+        // cannot race us and grab connectingAgents first.
+        connectingAgents.insert(agentId)
+
         // Disconnect current client so session/new is called on reconnect
         activeThreadIds.removeValue(forKey: agentId)
         if let client = await clientCache.removeClient(for: agentId) {
             await client.disconnect()
         }
+
+        // Release the slot so our own connectAgent can re-acquire it.
+        // No suspension point between remove and connectAgent, so no race.
+        connectingAgents.remove(agentId)
 
         // Reconnect — with no activeThreadId, connectAgent calls session/new
         let success = await connectAgent(agentId: agentId)

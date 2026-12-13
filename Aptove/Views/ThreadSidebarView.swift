@@ -38,7 +38,7 @@ struct ThreadSidebarView: View {
             VStack(spacing: 0) {
                 sidebarHeader
                 Divider()
-                List {
+                // Outside the List so Mac Catalyst row selection doesn't swallow clicks
                 Button {
                     if agent?.supportsLoadSession == true {
                         Task {
@@ -52,9 +52,14 @@ struct ThreadSidebarView: View {
                     }
                 } label: {
                     Label("thread_new", systemImage: "plus")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 10)
                 }
+                .buttonStyle(.plain)
                 .accessibilityIdentifier("sidebar_new_thread")
-
+                Divider()
+                List {
                 ForEach(threads) { thread in
                     threadRow(thread)
                         .onTapGesture {

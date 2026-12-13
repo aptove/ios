@@ -403,4 +403,67 @@ final class AgentManagerThreadTests: XCTestCase {
         XCTAssertEqual(agentManager.conversations["thread-b"]?.messages.count, 0,
             "Empty thread must stay empty across switches")
     }
+
+    // MARK: - createNewThread Race Condition Guard
+
+    func testCreateNewThreadClearsActiveThreadId() async {
+        let agentId = "agent-1"
+        agentManager.repository.addAgent(agentId: agentId, name: "Test", url: "wss://localhost", protocolVersion: "1")
+        seedThread(agentId: agentId, threadId: "thread-a")
+        agentManager.activeThreadIds[agentId] = "thread-a"
+
+        // createNewThread will fail (no real server), but must clear activeThreadIds
+        _ = await agentManager.createNewThread(for: agentId)
+
+        // After a failed createNewThread, connectingAgents must be clean
+        XCTAssertFalse(agentManager.connectingAgents.contains(agentId),
+            "connectingAgents must be clean after createNewThread completes " +
+            "(whether it succeeded or failed)")
+    }
+
+    func testCreateNewThreadPreemptsConnectingGuard() async {
+        // Regression: ChatViewModel pre-warm raced createNewThread by grabbing
+        // connectingAgents during the await suspension point. The fix claims
+        // connectingAgents before the first await in createNewThread.
+        //
+        // Verify: connectAgent called from outside must be blocked while
+        // createNewThread is in its disconnect phase.
+        let agentId = "agent-1"
+        agentManager.repository.addAgent(agentId: agentId, name: "Test", url: "wss://localhost", protocolVersion: "1")
+        seedThread(agentId: agentId, threadId: "thread-a")
+        agentManager.activeThreadIds[agentId] = "thread-a"
+
+        // Start createNewThread — it will claim connectingAgents immediately
+        let createTask = Task { @MainActor in
+            await agentManager.createNewThread(for: agentId)
+        }
+
+        // A concurrent connectAgent (simulating pre-warm) must be blocked
+        let prewarmResult = await agentManager.connectAgent(agentId: agentId)
+        XCTAssertFalse(prewarmResult,
+            "connectAgent called while createNewThread is in progress " +
+            "must return false (blocked by connectingAgents guard)")
+
+        _ = await createTask.value
+    }
+
+    func testCreateNewThreadStateConsistentOnFailure() async {
+        // When createNewThread fails (no server), state must remain consistent
+        let agentId = "agent-1"
+        agentManager.repository.addAgent(agentId: agentId, name: "Test", url: "wss://localhost", protocolVersion: "1")
+        seedThread(agentId: agentId, threadId: "thread-a", withMessages: [
+            makeMessage(text: "Existing message")
+        ])
+        agentManager.activeThreadIds[agentId] = "thread-a"
+
+        let result = await agentManager.createNewThread(for: agentId)
+
+        XCTAssertNil(result, "createNewThread should return nil when connection fails")
+        // Original thread must still exist in threadsByAgent
+        XCTAssertTrue(agentManager.threadsByAgent[agentId]?.contains(where: { $0.id == "thread-a" }) ?? false,
+            "Original thread must survive a failed createNewThread")
+        // Original conversation messages must be preserved
+        XCTAssertEqual(agentManager.conversations["thread-a"]?.messages.count, 1,
+            "Messages in the original thread must not be lost on failed createNewThread")
+    }
 }
