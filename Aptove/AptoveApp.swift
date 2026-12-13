@@ -64,7 +64,8 @@ struct AptoveApp: App {
     @Environment(\.scenePhase) private var scenePhase
     @State private var showSplash = true
     @State private var isLocked = false
-    @State private var backgroundedAt: Date?
+    // Persisted so the grace period survives iOS killing the process in background.
+    @AppStorage("backgroundedAtInterval") private var backgroundedAtInterval: Double = 0
 
     // Plain let — not @StateObject — so publishes from agentManager don't re-evaluate App.body.
     private let agentManager: AgentManager
@@ -114,7 +115,8 @@ struct AptoveApp: App {
                             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
                                 // Set lock BEFORE the fade starts so the lock screen is
                                 // already in place when the splash disappears.
-                                if BiometricLockPolicy.shouldLockOnColdStart(biometricEnabled: isBiometricLockEnabled) { isLocked = true }
+                                let bgDate = backgroundedAtInterval > 0 ? Date(timeIntervalSince1970: backgroundedAtInterval) : nil
+                                if BiometricLockPolicy.shouldLockOnColdStart(biometricEnabled: isBiometricLockEnabled, backgroundedAt: bgDate) { isLocked = true }
                                 withAnimation(.easeOut(duration: 0.4)) {
                                     showSplash = false
                                 }
@@ -129,15 +131,16 @@ struct AptoveApp: App {
             .onChange(of: scenePhase) { _, phase in
                 switch phase {
                 case .background:
-                    if isBiometricLockEnabled { backgroundedAt = Date() }
+                    if isBiometricLockEnabled { backgroundedAtInterval = Date().timeIntervalSince1970 }
                 case .active:
+                    let bgDate = backgroundedAtInterval > 0 ? Date(timeIntervalSince1970: backgroundedAtInterval) : nil
                     if BiometricLockPolicy.shouldLockOnForeground(
                         biometricEnabled: isBiometricLockEnabled,
-                        backgroundedAt: backgroundedAt
+                        backgroundedAt: bgDate
                     ) {
                         isLocked = true
                     }
-                    backgroundedAt = nil
+                    backgroundedAtInterval = 0
                 default:
                     break
                 }

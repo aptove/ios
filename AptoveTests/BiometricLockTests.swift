@@ -5,12 +5,31 @@ final class BiometricLockTests: XCTestCase {
 
     // MARK: - Cold start
 
-    func testColdStartLocksWhenBiometricEnabled() {
-        XCTAssertTrue(BiometricLockPolicy.shouldLockOnColdStart(biometricEnabled: true))
+    func testColdStartLocksWhenBiometricEnabledNoTimestamp() {
+        XCTAssertTrue(
+            BiometricLockPolicy.shouldLockOnColdStart(biometricEnabled: true, backgroundedAt: nil),
+            "Should lock on cold start with no persisted timestamp (first launch or very old kill)"
+        )
     }
 
     func testColdStartDoesNotLockWhenBiometricDisabled() {
-        XCTAssertFalse(BiometricLockPolicy.shouldLockOnColdStart(biometricEnabled: false))
+        XCTAssertFalse(BiometricLockPolicy.shouldLockOnColdStart(biometricEnabled: false, backgroundedAt: nil))
+    }
+
+    func testColdStartWithinGracePeriodDoesNotLock() {
+        let backgroundedAt = Date(timeIntervalSinceNow: -600) // 10 minutes ago
+        XCTAssertFalse(
+            BiometricLockPolicy.shouldLockOnColdStart(biometricEnabled: true, backgroundedAt: backgroundedAt),
+            "Should not lock on cold start when last backgrounded within grace period (iOS killed the process)"
+        )
+    }
+
+    func testColdStartExceedingGracePeriodLocks() {
+        let backgroundedAt = Date(timeIntervalSinceNow: -1801) // 30 min + 1 sec ago
+        XCTAssertTrue(
+            BiometricLockPolicy.shouldLockOnColdStart(biometricEnabled: true, backgroundedAt: backgroundedAt),
+            "Should lock on cold start when last backgrounded longer than grace period"
+        )
     }
 
     // MARK: - Grace period (foreground return)

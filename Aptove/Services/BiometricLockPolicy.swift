@@ -20,7 +20,15 @@ enum BiometricLockPolicy {
     }
 
     /// Whether the app should lock on cold start (splash screen).
-    static func shouldLockOnColdStart(biometricEnabled: Bool) -> Bool {
-        biometricEnabled
+    /// Respects the grace period when a persisted background timestamp is available,
+    /// so that an iOS-killed-and-relaunched app behaves the same as a warm return.
+    static func shouldLockOnColdStart(
+        biometricEnabled: Bool,
+        backgroundedAt: Date?,
+        now: Date = Date()
+    ) -> Bool {
+        guard biometricEnabled else { return false }
+        guard let backgroundedAt else { return true }
+        return now.timeIntervalSince(backgroundedAt) >= gracePeriodSeconds
     }
 }

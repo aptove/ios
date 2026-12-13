@@ -325,6 +325,7 @@ struct ChatView: View {
             }
             .onDisappear {
                 isInChat = false
+                viewModel.cleanup()
                 // Do NOT clear activeChatAgentId here — onDisappear fires when the app
                 // backgrounds (not just on navigation). Keeping it set lets
                 // onColdStartReplayComplete place the separator correctly on foreground.
