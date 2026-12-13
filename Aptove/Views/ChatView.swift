@@ -143,24 +143,27 @@ struct ChatView: View {
                     }
                 }
                 .padding()
+                // Always-rendered anchor outside LazyVStack so scrollTo works
+                // even when the user is scrolled far up.
+                Color.clear.frame(height: 1).id("bottom-anchor")
             }
             .onChange(of: viewModel.messages.count) { oldCount, _ in
                 if oldCount == 0 {
                     // Initial load — jump to searched message if set, otherwise last
                     if let target = scrollToMessageId {
                         proxy.scrollTo(target, anchor: .center)
-                    } else if let lastMessage = viewModel.messages.last {
-                        proxy.scrollTo(lastMessage.id, anchor: .bottom)
+                    } else {
+                        proxy.scrollTo("bottom-anchor", anchor: .bottom)
                     }
-                } else if let lastMessage = viewModel.messages.last {
+                } else {
                     withAnimation {
-                        proxy.scrollTo(lastMessage.id, anchor: .bottom)
+                        proxy.scrollTo("bottom-anchor", anchor: .bottom)
                     }
                 }
             }
             .onChange(of: viewModel.isAgentThinking) { _, thinking in
                 if thinking {
-                    withAnimation { proxy.scrollTo("thinking-indicator", anchor: .bottom) }
+                    withAnimation { proxy.scrollTo("bottom-anchor", anchor: .bottom) }
                 }
             }
             .background(ChatPatternBackground())
