@@ -1,6 +1,7 @@
 import SwiftUI
 import Speech
 import LocalAuthentication
+import AVFoundation
 
 struct SettingsView: View {
     @AppStorage("isDarkMode") private var isDarkMode: Bool = true
@@ -8,6 +9,8 @@ struct SettingsView: View {
     @AppStorage("voiceLanguage") private var voiceLanguage: String = "en-US"
     @AppStorage("isVerboseMode") private var isVerboseMode: Bool = true
     @AppStorage("isBiometricLockEnabled") private var isBiometricLockEnabled = false
+    @AppStorage("isTTSEnabled") private var isTTSEnabled: Bool = false
+    @AppStorage("ttsVoiceIdentifier") private var ttsVoiceIdentifier: String = ""
     @Environment(\.tabBarHeight) private var tabBarHeight
 
     private var themeSubtitle: LocalizedStringKey {
@@ -49,6 +52,14 @@ struct SettingsView: View {
             guard success else { return }
             Task { @MainActor in isBiometricLockEnabled = false }
         }
+    }
+
+    private var currentTTSVoiceName: String {
+        guard !ttsVoiceIdentifier.isEmpty,
+              let voice = AVSpeechSynthesisVoice(identifier: ttsVoiceIdentifier) else {
+            return NSLocalizedString("tts_voice_default", comment: "")
+        }
+        return voice.name
     }
 
     private var currentVoiceLanguageName: String {
@@ -137,6 +148,55 @@ struct SettingsView: View {
                             .labelsHidden()
                     }
                     .padding(.vertical, 4)
+                }
+
+                Section(header: Text("tts_section_header")) {
+                    HStack(spacing: 14) {
+                        Image(systemName: "speaker.wave.2.fill")
+                            .font(.system(size: 18))
+                            .foregroundColor(.white)
+                            .frame(width: 32, height: 32)
+                            .background(Color.teal)
+                            .clipShape(RoundedRectangle(cornerRadius: 8))
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("tts_read_aloud")
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.85)
+                            Text(isTTSEnabled ? "tts_enabled_subtitle" : "tts_disabled_subtitle")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                        }
+
+                        Spacer()
+
+                        Toggle("", isOn: $isTTSEnabled)
+                            .labelsHidden()
+                    }
+                    .padding(.vertical, 4)
+
+                    if isTTSEnabled {
+                        NavigationLink(destination: TTSVoicePickerView(
+                            selectedVoiceId: $ttsVoiceIdentifier
+                        )) {
+                            HStack(spacing: 14) {
+                                Image(systemName: "person.wave.2.fill")
+                                    .font(.system(size: 18))
+                                    .foregroundColor(.white)
+                                    .frame(width: 32, height: 32)
+                                    .background(Color.teal)
+                                    .clipShape(RoundedRectangle(cornerRadius: 8))
+
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("tts_voice")
+                                    Text(currentTTSVoiceName)
+                                        .font(.caption)
+                                        .foregroundColor(.secondary)
+                                }
+                            }
+                            .padding(.vertical, 4)
+                        }
+                    }
                 }
 
                 Section(header: Text("Language")) {

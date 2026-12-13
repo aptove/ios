@@ -242,5 +242,14 @@
 "thread_unsupported_title" = "Birden Fazla Konu Desteklenmiyor";
 "thread_unsupported_message" = "Bu ajan birden fazla bağımsız oturumu desteklemiyor. Yeni bir konu oluşturmak mevcut oturumu erişilemez hale getirir.";
 
+/* Text to Speech */
+"tts_section_header" = "Metinden Sese";
+"tts_read_aloud" = "Sesli Oku";
+"tts_enabled_subtitle" = "Yapay zeka yanıtları sesli okunacak";
+"tts_disabled_subtitle" = "Yapay zeka yanıtları sessiz";
+"tts_voice" = "Ses";
+"tts_voice_default" = "Varsayılan";
+"tts_voice_picker_title" = "Ses";
+
 /* Chat - Thinking indicator */
 "thinking_indicator" = "Düşünüyor…";

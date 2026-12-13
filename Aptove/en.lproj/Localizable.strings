@@ -242,5 +242,14 @@
 "thread_unsupported_title" = "Multiple Threads Not Supported";
 "thread_unsupported_message" = "This agent does not support multiple independent sessions. Creating a new thread would make the current session unreachable.";
 
+/* Text to Speech */
+"tts_section_header" = "Text to Speech";
+"tts_read_aloud" = "Read Aloud";
+"tts_enabled_subtitle" = "AI responses will be spoken aloud";
+"tts_disabled_subtitle" = "AI responses are silent";
+"tts_voice" = "Voice";
+"tts_voice_default" = "Default";
+"tts_voice_picker_title" = "Voice";
+
 /* Chat - Thinking indicator */
 "thinking_indicator" = "Thinking…";

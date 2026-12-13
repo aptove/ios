@@ -67,6 +67,7 @@ class ChatViewModel: ObservableObject {
     func cleanup() {
         prewarmTask?.cancel()
         sendMessageTask?.cancel()
+        SpeechSynthesisManager.shared.stop()
     }
     
     /// Pre-warm the client in background without blocking the main thread
@@ -350,6 +351,7 @@ class ChatViewModel: ObservableObject {
 
     func sendMessage(_ text: String, images: [UIImage] = [], files: [FileAttachment] = []) async {
         Logger.chat.debug("ChatViewModel.sendMessage: Starting...")
+        SpeechSynthesisManager.shared.stop()
         isSending = true
 
         guard !isVoiceCorrectionPending else {
@@ -671,6 +673,10 @@ class ChatViewModel: ObservableObject {
                                 type: .text
                             )
                             self.updateConversation()
+
+                            if status == .sent {
+                                self.speakIfEnabled(finalText)
+                            }
                         }
 
                         // Stop the thought spinner now that the response is complete
@@ -938,6 +944,12 @@ class ChatViewModel: ObservableObject {
         if delta > 0 {
             manager.incrementUnreadCount(agentId: agentId, by: delta)
         }
+    }
+
+    private func speakIfEnabled(_ text: String) {
+        guard UserDefaults.standard.bool(forKey: "isTTSEnabled"),
+              !text.isEmpty else { return }
+        SpeechSynthesisManager.shared.speak(text)
     }
 
     private func saveMessagesToDisk() {
