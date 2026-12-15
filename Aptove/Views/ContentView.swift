@@ -67,6 +67,7 @@ struct ContentView: View {
     @State private var activeChatDestination: ChatDestination?
     @State private var activeThreadId: String?
     @State private var sidebarAction: SidebarAction?
+    @State private var splitColumnVisibility: NavigationSplitViewVisibility = .all
 
     init() {
         Logger.app.debug("ContentView initializing...")
@@ -156,7 +157,7 @@ struct ContentView: View {
                     }
                     if horizontalSizeClass == .regular {
                         // iPad / Mac Catalyst — split view with thread sidebar
-                        NavigationSplitView {
+                        NavigationSplitView(columnVisibility: $splitColumnVisibility) {
                             ThreadSidebarView(
                                 agentId: dest.agentId,
                                 onDismiss: onDismiss,
@@ -221,6 +222,7 @@ struct ContentView: View {
                 agentManager.activeChatAgentId = nil
                 activeThreadId = nil
             } else {
+                splitColumnVisibility = .all
                 // When navigating to a specific thread (e.g. from starred messages),
                 // switch the active thread so the sidebar highlights correctly and
                 // ChatView loads the right conversation. Only switch if the thread
