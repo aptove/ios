@@ -91,9 +91,14 @@ struct ContentView: View {
                             )
                         }
                     }
-                    .navigationTitle(Bundle.localized("Agents", language: appLanguage))
+                    .navigationTitle("")
+                    .navigationBarTitleDisplayMode(.inline)
                     .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("search_conversations_prompt"))
                     .toolbar {
+                        ToolbarItem(placement: .principal) {
+                            Text(Bundle.localized("Agents", language: appLanguage))
+                                .font(.title3.bold())
+                        }
                         ToolbarItem(placement: .primaryAction) {
                             Button {
                                 showingQRScanner = true
@@ -130,6 +135,7 @@ struct ContentView: View {
                     }
                     .tag(BottomTab.settings)
             }
+            .tint(.blue)
             .sidebarAdaptableIfAvailable()
 
             // Full-screen chat overlay — sits above the TabView, completely hides tab bar.

@@ -292,7 +292,14 @@ struct SettingsView: View {
                     .listRowInsets(EdgeInsets())
                     .listRowSeparator(.hidden)
             }
-            .navigationTitle(Bundle.localized("Settings", language: appLanguage))
+            .navigationTitle("")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text(Bundle.localized("Settings", language: appLanguage))
+                        .font(.title3.bold())
+                }
+            }
         }
     }
 }

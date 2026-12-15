@@ -58,7 +58,14 @@ struct StarredMessagesView: View {
                     .listStyle(.plain)
                 }
             }
-            .navigationTitle(Bundle.localized("Starred", language: appLanguage))
+            .navigationTitle("")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text(Bundle.localized("Starred", language: appLanguage))
+                        .font(.title3.bold())
+                }
+            }
             .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("search_starred_prompt"))
             .onAppear {
                 loadAvatars()

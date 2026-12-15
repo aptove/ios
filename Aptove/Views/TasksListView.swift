@@ -47,7 +47,14 @@ struct TasksListView: View {
                     taskList
                 }
             }
-            .navigationTitle(Bundle.localized("Tasks", language: appLanguage))
+            .navigationTitle("")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text(Bundle.localized("Tasks", language: appLanguage))
+                        .font(.title3.bold())
+                }
+            }
             .searchable(
                 text: $searchText,
                 placement: .navigationBarDrawer(displayMode: .always),
