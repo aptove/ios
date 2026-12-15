@@ -114,11 +114,16 @@ struct ManualPairingView: View {
                     
                     if pairingType.requiresFingerprint {
                         Section {
-                            TextField("SHA256:XX:XX:XX...", text: $fingerprint)
+                            TextField("XX:XX:XX:XX...", text: $fingerprint)
                                 .font(.system(.body, design: .monospaced))
                                 .autocapitalization(.none)
                                 .autocorrectionDisabled()
                                 .focused($focusedField, equals: .fingerprint)
+                                .onChange(of: fingerprint) { _, newValue in
+                                    if newValue.hasPrefix("SHA256:") {
+                                        fingerprint = String(newValue.dropFirst(7))
+                                    }
+                                }
                         } header: {
                             Text("Certificate Fingerprint")
                         } footer: {
@@ -197,14 +202,6 @@ struct ManualPairingView: View {
                     }
                 }
                 
-                ToolbarItem(placement: .keyboard) {
-                    HStack {
-                        Spacer()
-                        Button("Done") {
-                            focusedField = nil
-                        }
-                    }
-                }
             }
             .alert("Pairing Error", isPresented: $showingError) {
                 Button("OK") {

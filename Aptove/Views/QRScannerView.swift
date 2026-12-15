@@ -132,6 +132,7 @@ struct QRScannerView: View {
                         }
                     }
                 )
+                .presentationDetents([.large])
             }
             .onChange(of: showingPairingEntry) { _, isShowing in
                 // Stop scanner when pairing entry is shown, restart when dismissed

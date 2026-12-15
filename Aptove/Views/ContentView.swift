@@ -41,6 +41,17 @@ struct ChatDestination: Hashable {
     var returnsToStarred: Bool = false
 }
 
+private extension View {
+    @ViewBuilder
+    func sidebarAdaptableIfAvailable() -> some View {
+        if #available(iOS 18.0, *) {
+            self.tabViewStyle(.sidebarAdaptable)
+        } else {
+            self
+        }
+    }
+}
+
 struct ContentView: View {
     @EnvironmentObject private var agentManager: AgentManager
     @EnvironmentObject private var pushManager: PushNotificationManager
@@ -119,6 +130,7 @@ struct ContentView: View {
                     }
                     .tag(BottomTab.settings)
             }
+            .sidebarAdaptableIfAvailable()
 
             // Full-screen chat overlay — sits above the TabView, completely hides tab bar.
             // Animation is scoped to this Group so the TabView's navigation bar doesn't
