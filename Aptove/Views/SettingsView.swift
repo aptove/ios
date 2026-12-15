@@ -298,6 +298,7 @@ struct SettingsView: View {
                 ToolbarItem(placement: .principal) {
                     Text(Bundle.localized("Settings", language: appLanguage))
                         .font(.title3.bold())
+                        .foregroundStyle(.primary)
                 }
             }
         }

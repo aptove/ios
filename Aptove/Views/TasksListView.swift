@@ -53,6 +53,7 @@ struct TasksListView: View {
                 ToolbarItem(placement: .principal) {
                     Text(Bundle.localized("Tasks", language: appLanguage))
                         .font(.title3.bold())
+                        .foregroundStyle(.primary)
                 }
             }
             .searchable(

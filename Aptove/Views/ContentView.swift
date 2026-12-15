@@ -99,6 +99,7 @@ struct ContentView: View {
                         ToolbarItem(placement: .principal) {
                             Text(Bundle.localized("Agents", language: appLanguage))
                                 .font(.title3.bold())
+                                .foregroundStyle(.primary)
                         }
                         ToolbarItem(placement: .primaryAction) {
                             Button {
