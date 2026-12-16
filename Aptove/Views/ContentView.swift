@@ -93,6 +93,11 @@ struct ContentView: View {
                         showingQRScanner = true
                     } label: {
                         Image(systemName: "plus")
+                            .font(.system(size: 16, weight: .bold))
+                            .foregroundColor(.white)
+                            .frame(width: 28, height: 28)
+                            .background(Color.blue)
+                            .clipShape(Circle())
                     }
                 }
             }
