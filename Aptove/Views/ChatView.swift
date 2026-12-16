@@ -489,7 +489,7 @@ struct ChatView: View {
         HStack(spacing: 4) {
             Button { if let onDismiss { onDismiss() } else { dismiss() } } label: {
                 Image(systemName: "chevron.left")
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(.system(size: 21, weight: .semibold))
                     .foregroundColor(.accentColor)
                     .frame(width: 44, height: 44)
             }
