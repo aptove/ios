@@ -12,6 +12,7 @@ struct ChatView: View {
     @StateObject private var voiceViewModel = VoiceInputViewModel()
     @AppStorage("voiceLanguage") private var voiceLanguage: String = "en-US"
     @AppStorage("isVerboseMode") private var isVerboseMode: Bool = true
+    @AppStorage("chatTextSize") private var chatTextSize: String = "medium"
 
     let agentId: String
     let threadId: String
@@ -58,6 +59,15 @@ struct ChatView: View {
         self.onDismiss = onDismiss
         self._sidebarAction = sidebarAction
         self._viewModel = StateObject(wrappedValue: ChatViewModel(agentId: agentId, threadId: threadId))
+    }
+
+    private var inputFontSize: CGFloat {
+        let base = UIFont.preferredFont(forTextStyle: .body).pointSize
+        switch chatTextSize {
+        case "small": return base * 0.75
+        case "large": return base * 1.25
+        default: return base
+        }
     }
 
     private var isAgentConnected: Bool {
@@ -524,7 +534,7 @@ struct ChatView: View {
                 showThreadSwitcher = true
             } label: {
                 Image(systemName: "square.stack")
-                    .font(.system(size: 26))
+                    .font(.system(size: 20))
                     .foregroundColor(.accentColor)
                     .frame(width: 44, height: 44)
             }
@@ -891,10 +901,10 @@ struct ChatView: View {
                 }
             } label: {
                 Image(systemName: "plus")
-                    .font(.system(size: 33))
+                    .font(.system(size: 25))
                     .foregroundColor(showAttachmentPanel ? .accentColor : .blue)
             }
-            MessageTextField(text: $messageText, isFocused: $isInputFocused, onSend: sendMessage) { transcript in
+            MessageTextField(text: $messageText, isFocused: $isInputFocused, onSend: sendMessage, fontSize: inputFontSize) { transcript in
                 voiceViewModel.recordingState = .processing
                 Task { await viewModel.sendVoiceCorrectionRequest(transcript) }
             }
@@ -905,12 +915,12 @@ struct ChatView: View {
                     }
                     voiceViewModel.startRecording()
                 } label: {
-                    Image(systemName: "mic").font(.system(size: 33)).foregroundColor(.blue)
+                    Image(systemName: "mic").font(.system(size: 25)).foregroundColor(.blue)
                 }
                 .disabled(viewModel.isVoiceCorrectionPending)
             } else {
                 Button { sendMessage() } label: {
-                    Image(systemName: "arrow.up.circle.fill").font(.system(size: 33)).foregroundColor(.blue)
+                    Image(systemName: "arrow.up.circle.fill").font(.system(size: 25)).foregroundColor(.blue)
                 }
                 .disabled(viewModel.isSending)
             }
@@ -1105,6 +1115,7 @@ struct MessageTextField: UIViewRepresentable {
     @Binding var text: String
     @Binding var isFocused: Bool
     var onSend: (() -> Void)? = nil
+    var fontSize: CGFloat? = nil
     let onDictationResult: (String) -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
@@ -1120,7 +1131,7 @@ struct MessageTextField: UIViewRepresentable {
         view.layer.cornerRadius = 8
         view.layer.borderWidth = 0.5
         view.layer.borderColor = UIColor.separator.cgColor
-        view.textContainerInset = UIEdgeInsets(top: 16, left: 6, bottom: 16, right: 6)
+        view.textContainerInset = UIEdgeInsets(top: 12, left: 6, bottom: 12, right: 6)
         view.textContainer.lineFragmentPadding = 0
         return view
     }
@@ -1135,6 +1146,11 @@ struct MessageTextField: UIViewRepresentable {
     }
 
     func updateUIView(_ view: DictationTextView, context: Context) {
+        // Apply font size setting
+        if let fontSize {
+            let newFont = UIFont.systemFont(ofSize: fontSize)
+            if view.font?.pointSize != fontSize { view.font = newFont }
+        }
         // Sync text (skip when showing placeholder)
         if view.textColor != .placeholderText && view.text != text {
             view.text = text
