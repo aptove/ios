@@ -136,7 +136,16 @@ struct ChatView: View {
     private var messageScrollView: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(spacing: 12) {
+                // Use VStack on Mac Catalyst to prevent scroll position jumping
+                // on window resize. LazyVStack recycles views during resize, and
+                // when message bubbles reflow to the new width, the scroll offset
+                // becomes invalid. Mac has ample memory for a non-lazy stack.
+                #if targetEnvironment(macCatalyst)
+                let useLazy = false
+                #else
+                let useLazy = true
+                #endif
+                ChatMessageList(lazy: useLazy, spacing: 12) {
                     ForEach(Array(displayedMessages.enumerated()), id: \.element.id) { idx, message in
                         if idx == 0 || !Calendar.current.isDate(displayedMessages[idx - 1].timestamp, inSameDayAs: message.timestamp) {
                             ChatDateSeparator(date: message.timestamp)
@@ -157,6 +166,7 @@ struct ChatView: View {
                 // even when the user is scrolled far up.
                 Color.clear.frame(height: 1).id("bottom-anchor")
             }
+            .defaultScrollAnchor(.bottom)
             .onChange(of: viewModel.messages.count) { oldCount, _ in
                 if oldCount == 0 {
                     // Initial load — jump to searched message if set, otherwise last
@@ -2062,6 +2072,22 @@ private struct SelectableMessageText: UIViewRepresentable {
     }
 }
 #endif
+
+/// Switches between VStack and LazyVStack based on the `lazy` flag.
+/// Mac Catalyst uses VStack to prevent scroll jumps on window resize.
+private struct ChatMessageList<Content: View>: View {
+    let lazy: Bool
+    let spacing: CGFloat
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        if lazy {
+            LazyVStack(spacing: spacing) { content }
+        } else {
+            VStack(spacing: spacing) { content }
+        }
+    }
+}
 
 #Preview {
     NavigationStack {
