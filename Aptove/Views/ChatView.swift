@@ -1120,7 +1120,7 @@ struct MessageTextField: UIViewRepresentable {
         view.layer.cornerRadius = 8
         view.layer.borderWidth = 0.5
         view.layer.borderColor = UIColor.separator.cgColor
-        view.textContainerInset = UIEdgeInsets(top: 8, left: 6, bottom: 8, right: 6)
+        view.textContainerInset = UIEdgeInsets(top: 16, left: 6, bottom: 16, right: 6)
         view.textContainer.lineFragmentPadding = 0
         return view
     }
