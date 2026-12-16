@@ -12,6 +12,7 @@ struct QRScannerView: View {
     @State private var isScannerActive = false
     @State private var scannerID = UUID()
     @State private var showingPermissionDenied = false
+    @State private var scannerUnavailable = false
 
     private enum ScannerMode { case native, software }
     // On Mac Catalyst, there is no rear camera — use the software scanner.
@@ -119,24 +120,31 @@ struct QRScannerView: View {
                     }
                 }
             }
-            .sheet(isPresented: $showingPairingEntry) {
+            .navigationDestination(isPresented: $showingPairingEntry) {
                 ManualPairingView(
-                    isPresented: $showingPairingEntry,
+                    isPresented: $isPresented,
                     onPair: { urlString in
                         Task {
                             isConnecting = true
+                            showingPairingEntry = false
                             await viewModel.handleQRCode(urlString)
                             if !viewModel.showingSuccess {
                                 isConnecting = false
                             }
                         }
+                    },
+                    onSwitchToQR: scannerUnavailable ? nil : {
+                        showingPairingEntry = false
                     }
                 )
-                .presentationDetents([.large])
             }
             .onChange(of: showingPairingEntry) { _, isShowing in
-                // Stop scanner when pairing entry is shown, restart when dismissed
-                isScannerActive = !isShowing && !isConnecting
+                if isShowing {
+                    isScannerActive = false
+                } else if !scannerUnavailable && !isConnecting {
+                    isScannerActive = true
+                    scannerID = UUID()
+                }
             }
             .alert("Connection Error", isPresented: $viewModel.showingError) {
                 Button("OK") {
@@ -237,6 +245,7 @@ struct QRScannerView: View {
                 // Software scanner also failed (no camera at all) — open manual pairing
                 Logger.scanner.debug("[QRScannerView] Software scanner also failed — opening manual pairing")
                 isScannerActive = false
+                scannerUnavailable = true
                 showingPairingEntry = true
             }
             // Scanner will be reactivated by onChange handler

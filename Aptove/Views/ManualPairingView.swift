@@ -10,7 +10,6 @@ struct ManualPairingView: View {
     @State private var bridgeAddress = ""
     @State private var pairingCode = ""
     @State private var fingerprint = ""
-    @State private var useHTTPS = true
     @State private var pairingType: PairingTypeOption = .local
 
     @State private var showingError = false
@@ -48,10 +47,11 @@ struct ManualPairingView: View {
         }
     }
     
+    var onSwitchToQR: (() -> Void)?
+
     var body: some View {
-        NavigationStack {
-            ZStack {
-                Form {
+        ZStack {
+            Form {
                     Section {
                         Picker("Connection Type", selection: $pairingType) {
                             ForEach(PairingTypeOption.allCases, id: \.self) { option in
@@ -69,13 +69,6 @@ struct ManualPairingView: View {
                         }
                     }
                     
-                    if pairingType == .local {
-                        Section {
-                            Toggle("Use HTTPS", isOn: $useHTTPS)
-                                .listRowBackground(Color.clear)
-                        }
-                    }
-
                     Section {
                         TextField("Aptove Router Address (e.g., 192.168.1.100:8080)", text: $bridgeAddress)
                             .textContentType(.URL)
@@ -193,23 +186,31 @@ struct ManualPairingView: View {
                     .cornerRadius(20)
                 }
             }
-            .navigationTitle(Bundle.localized("Enter Pairing Code", language: appLanguage))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") {
-                        isPresented = false
+        .navigationTitle(Bundle.localized("Enter Pairing Code", language: appLanguage))
+        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden(true)
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button("Cancel") {
+                    isPresented = false
+                }
+            }
+            if onSwitchToQR != nil {
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        onSwitchToQR?()
+                    } label: {
+                        Image(systemName: "qrcode.viewfinder")
                     }
                 }
-                
             }
-            .alert("Pairing Error", isPresented: $showingError) {
-                Button("OK") {
-                    errorMessage = ""
-                }
-            } message: {
-                Text(errorMessage)
+        }
+        .alert("Pairing Error", isPresented: $showingError) {
+            Button("OK") {
+                errorMessage = ""
             }
+        } message: {
+            Text(errorMessage)
         }
     }
     
@@ -229,7 +230,7 @@ struct ManualPairingView: View {
         isPairing = true
         
         // Build the pairing URL
-        let scheme = (pairingType == .local && useHTTPS) || pairingType == .tailscale ? "https" : "http"
+        let scheme = "https"
         let address = bridgeAddress.trimmingCharacters(in: .whitespaces)
         let code = pairingCode.trimmingCharacters(in: .whitespaces)
         
@@ -262,8 +263,10 @@ struct ManualPairingView: View {
 }
 
 #Preview {
-    ManualPairingView(
-        isPresented: .constant(true),
-        onPair: { url in print("Pairing with: \(url)") }
-    )
+    NavigationStack {
+        ManualPairingView(
+            isPresented: .constant(true),
+            onPair: { url in print("Pairing with: \(url)") }
+        )
+    }
 }

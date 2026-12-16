@@ -98,6 +98,7 @@ struct ContentView: View {
             }
             .sheet(isPresented: $showingQRScanner) {
                 QRScannerView(isPresented: $showingQRScanner)
+                    .frame(minWidth: 500)
             }
         }
     }
