@@ -524,7 +524,7 @@ struct ChatView: View {
                 showThreadSwitcher = true
             } label: {
                 Image(systemName: "square.stack")
-                    .font(.system(size: 17))
+                    .font(.system(size: 26))
                     .foregroundColor(.accentColor)
                     .frame(width: 44, height: 44)
             }
@@ -891,7 +891,7 @@ struct ChatView: View {
                 }
             } label: {
                 Image(systemName: "plus")
-                    .font(.title2)
+                    .font(.system(size: 33))
                     .foregroundColor(showAttachmentPanel ? .accentColor : .blue)
             }
             MessageTextField(text: $messageText, isFocused: $isInputFocused, onSend: sendMessage) { transcript in
@@ -905,12 +905,12 @@ struct ChatView: View {
                     }
                     voiceViewModel.startRecording()
                 } label: {
-                    Image(systemName: "mic").font(.title2).foregroundColor(.blue)
+                    Image(systemName: "mic").font(.system(size: 33)).foregroundColor(.blue)
                 }
                 .disabled(viewModel.isVoiceCorrectionPending)
             } else {
                 Button { sendMessage() } label: {
-                    Image(systemName: "arrow.up.circle.fill").font(.title2).foregroundColor(.blue)
+                    Image(systemName: "arrow.up.circle.fill").font(.system(size: 33)).foregroundColor(.blue)
                 }
                 .disabled(viewModel.isSending)
             }
