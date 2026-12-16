@@ -638,6 +638,10 @@ class AgentManager: ObservableObject {
     /// Create a new thread for an agent. Disconnects current session and starts fresh.
     @discardableResult
     func createNewThread(for agentId: String) async -> ConversationThread? {
+        // Remember the previous thread so we can detect when the agent
+        // returns the same session ID (doesn't truly support multiple threads).
+        let previousThreadId = activeThreadIds[agentId]
+
         // Claim the connecting slot immediately — before any await — so that
         // ChatViewModel pre-warm (triggered by the @Published change below)
         // cannot race us and grab connectingAgents first.
@@ -657,6 +661,13 @@ class AgentManager: ObservableObject {
         let success = await connectAgent(agentId: agentId)
         guard success, let newThreadId = activeThreadIds[agentId] else {
             Logger.connection.error("AgentManager: Failed to create new thread for \(agentId)")
+            return nil
+        }
+
+        // If the agent returned the same session ID, it doesn't truly support
+        // multiple threads — treat as failure so callers can show an alert.
+        if newThreadId == previousThreadId {
+            Logger.connection.debug("AgentManager: Agent returned same session \(newThreadId) — does not support multiple threads")
             return nil
         }
 

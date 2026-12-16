@@ -45,6 +45,8 @@ struct ThreadSidebarView: View {
                             let newThread = await agentManager.createNewThread(for: agentId)
                             if let newThread {
                                 activeThreadId = newThread.id
+                            } else {
+                                showUnsupportedAlert = true
                             }
                         }
                     } else {

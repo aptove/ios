@@ -72,9 +72,13 @@ struct ThreadSwitcherView: View {
                 ToolbarItem(placement: .primaryAction) {
                     Button {
                         if agent?.supportsLoadSession == true {
-                            onDismiss()
                             Task {
-                                await agentManager.createNewThread(for: agentId)
+                                let newThread = await agentManager.createNewThread(for: agentId)
+                                if newThread != nil {
+                                    onDismiss()
+                                } else {
+                                    showUnsupportedAlert = true
+                                }
                             }
                         } else {
                             showUnsupportedAlert = true
