@@ -41,17 +41,6 @@ struct ChatDestination: Hashable {
     var returnsToStarred: Bool = false
 }
 
-private extension View {
-    @ViewBuilder
-    func sidebarAdaptableIfAvailable() -> some View {
-        if #available(iOS 18.0, *) {
-            self.tabViewStyle(.sidebarAdaptable)
-        } else {
-            self
-        }
-    }
-}
-
 struct ContentView: View {
     @EnvironmentObject private var agentManager: AgentManager
     @EnvironmentObject private var pushManager: PushNotificationManager
@@ -76,69 +65,131 @@ struct ContentView: View {
     private var isChatOpen: Bool { activeChatDestination != nil }
 
     @ViewBuilder
+    private var chatTabContent: some View {
+        NavigationStack {
+            Group {
+                if agentManager.agents.isEmpty {
+                    EmptyStateView()
+                } else {
+                    AgentListView(
+                        isInChat: $isInChat,
+                        searchText: searchText,
+                        isSearchActive: $isSearchActive,
+                        activeChatDestination: $activeChatDestination
+                    )
+                }
+            }
+            .navigationTitle("")
+            .navigationBarTitleDisplayMode(.inline)
+            .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("search_conversations_prompt"))
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text(Bundle.localized("Agents", language: appLanguage))
+                        .font(.title3.bold())
+                        .foregroundStyle(.primary)
+                }
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        showingQRScanner = true
+                    } label: {
+                        Image(systemName: "plus")
+                    }
+                }
+            }
+            .sheet(isPresented: $showingQRScanner) {
+                QRScannerView(isPresented: $showingQRScanner)
+            }
+        }
+    }
+
+    private func tabSidebarButton(_ tab: BottomTab, icon: String, label: String) -> some View {
+        Button {
+            selectedTab = tab
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: icon)
+                    .foregroundColor(.blue)
+                Text(Bundle.localized(label, language: appLanguage))
+                    .foregroundColor(.primary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+        }
+        .buttonStyle(.plain)
+        .background(
+            selectedTab == tab ? Color(.systemGray4) : Color.clear,
+            in: RoundedRectangle(cornerRadius: 8)
+        )
+        .padding(.horizontal, 8)
+    }
+
+    private var tabSidebar: some View {
+        VStack(spacing: 0) {
+            tabSidebarButton(.chat, icon: "bubble.left.and.bubble.right.fill", label: "Chat")
+            Divider().padding(.leading, 48)
+            tabSidebarButton(.starred, icon: "star.fill", label: "Starred")
+            Divider().padding(.leading, 48)
+            tabSidebarButton(.tasks, icon: "clock.fill", label: "Tasks")
+            Divider().padding(.leading, 48)
+            tabSidebarButton(.settings, icon: "gearshape.fill", label: "Settings")
+            Spacer()
+        }
+        .padding(.top, 8)
+        .frame(width: 200)
+        .background(Color(.systemBackground))
+    }
+
+    @ViewBuilder
+    private var selectedTabContent: some View {
+        switch selectedTab {
+        case .chat: chatTabContent
+        case .starred: StarredMessagesView(selectedTab: $selectedTab, activeChatDestination: $activeChatDestination)
+        case .tasks: TasksListView(selectedTab: $selectedTab)
+        case .settings: SettingsView()
+        }
+    }
+
+    @ViewBuilder
     private var mainContent: some View {
         ZStack {
-            TabView(selection: $selectedTab) {
-                NavigationStack {
-                    Group {
-                        if agentManager.agents.isEmpty {
-                            EmptyStateView()
-                        } else {
-                            AgentListView(
-                                isInChat: $isInChat,
-                                searchText: searchText,
-                                isSearchActive: $isSearchActive,
-                                activeChatDestination: $activeChatDestination
-                            )
-                        }
-                    }
-                    .navigationTitle("")
-                    .navigationBarTitleDisplayMode(.inline)
-                    .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("search_conversations_prompt"))
-                    .toolbar {
-                        ToolbarItem(placement: .principal) {
-                            Text(Bundle.localized("Agents", language: appLanguage))
-                                .font(.title3.bold())
-                                .foregroundStyle(.primary)
-                        }
-                        ToolbarItem(placement: .primaryAction) {
-                            Button {
-                                showingQRScanner = true
-                            } label: {
-                                Image(systemName: "plus")
-                            }
-                        }
-                    }
-                    .sheet(isPresented: $showingQRScanner) {
-                        QRScannerView(isPresented: $showingQRScanner)
-                    }
+            if horizontalSizeClass == .regular {
+                // iPad / Mac Catalyst — custom sidebar with blue icons, gray selection, dividers
+                HStack(spacing: 0) {
+                    tabSidebar
+                    Divider()
+                    selectedTabContent
+                        .frame(maxWidth: .infinity)
                 }
-                .toolbar((isChatOpen || isSearchActive) ? .hidden : .visible, for: .tabBar)
-                .tabItem {
-                    Label(Bundle.localized("Chat", language: appLanguage), systemImage: "bubble.left.and.bubble.right.fill")
+            } else {
+                // iPhone — standard tab bar
+                TabView(selection: $selectedTab) {
+                    chatTabContent
+                        .toolbar((isChatOpen || isSearchActive) ? .hidden : .visible, for: .tabBar)
+                        .tabItem {
+                            Label(Bundle.localized("Chat", language: appLanguage), systemImage: "bubble.left.and.bubble.right.fill")
+                        }
+                        .tag(BottomTab.chat)
+
+                    StarredMessagesView(selectedTab: $selectedTab, activeChatDestination: $activeChatDestination)
+                        .tabItem {
+                            Label(Bundle.localized("Starred", language: appLanguage), systemImage: "star.fill")
+                        }
+                        .tag(BottomTab.starred)
+
+                    TasksListView(selectedTab: $selectedTab)
+                        .tabItem {
+                            Label(Bundle.localized("Tasks", language: appLanguage), systemImage: "clock.fill")
+                        }
+                        .tag(BottomTab.tasks)
+
+                    SettingsView()
+                        .tabItem {
+                            Label(Bundle.localized("Settings", language: appLanguage), systemImage: "gearshape.fill")
+                        }
+                        .tag(BottomTab.settings)
                 }
-                .tag(BottomTab.chat)
-
-                StarredMessagesView(selectedTab: $selectedTab, activeChatDestination: $activeChatDestination)
-                    .tabItem {
-                        Label(Bundle.localized("Starred", language: appLanguage), systemImage: "star.fill")
-                    }
-                    .tag(BottomTab.starred)
-
-                TasksListView(selectedTab: $selectedTab)
-                    .tabItem {
-                        Label(Bundle.localized("Tasks", language: appLanguage), systemImage: "clock.fill")
-                    }
-                    .tag(BottomTab.tasks)
-
-                SettingsView()
-                    .tabItem {
-                        Label(Bundle.localized("Settings", language: appLanguage), systemImage: "gearshape.fill")
-                    }
-                    .tag(BottomTab.settings)
             }
-            .tint(.blue)
-            .sidebarAdaptableIfAvailable()
 
             // Full-screen chat overlay — sits above the TabView, completely hides tab bar.
             // Animation is scoped to this Group so the TabView's navigation bar doesn't
