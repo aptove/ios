@@ -31,6 +31,10 @@
 "Verbose Messages" = "Ayrıntılı Mesajlar";
 "settings_verbose_messages_on" = "Düşünceler ve araç çağrıları gösteriliyor";
 "settings_verbose_messages_off" = "Düşünceler ve araç çağrıları gizleniyor";
+"text_size_label" = "Sohbet Yazı Boyutu";
+"text_size_small" = "Küçük";
+"text_size_medium" = "Orta";
+"text_size_large" = "Büyük";
 "Language" = "Dil";
 "Voice Language" = "Ses Dili";
 "About" = "Hakkında";

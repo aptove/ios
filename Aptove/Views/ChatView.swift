@@ -1222,6 +1222,24 @@ struct MessageBubble: View {
     let onReply: () -> Void
     let onForward: () -> Void
 
+    @AppStorage("chatTextSize") private var chatTextSize: String = "medium"
+
+    private var textSizeScale: CGFloat {
+        switch chatTextSize {
+        case "small": return 0.75
+        case "large": return 1.25
+        default: return 1.0
+        }
+    }
+
+    private var bodyFontSize: CGFloat {
+        UIFont.preferredFont(forTextStyle: .body).pointSize * textSizeScale
+    }
+
+    private var subheadlineFontSize: CGFloat {
+        UIFont.preferredFont(forTextStyle: .subheadline).pointSize * textSizeScale
+    }
+
     #if targetEnvironment(macCatalyst)
     @State private var isHovered = false
     #endif
@@ -1379,6 +1397,7 @@ struct MessageBubble: View {
                             SelectableMessageText(
                                 text: text,
                                 textColor: textColor,
+                                fontSize: bodyFontSize,
                                 isUserBubble: false,
                                 onToggleStar: onToggleStar,
                                 onReply: onReply,
@@ -1394,6 +1413,7 @@ struct MessageBubble: View {
                     SelectableMessageText(
                         text: message.text,
                         textColor: textColor,
+                        fontSize: bodyFontSize,
                         isUserBubble: message.sender == .user,
                         onToggleStar: onToggleStar,
                         onReply: onReply,
@@ -1405,6 +1425,7 @@ struct MessageBubble: View {
                 #else
                 Markdown(message.text)
                     .markdownBlockStyle(\.codeBlock) { CodeBlockView(config: $0) }
+                    .markdownTextStyle(\.text) { FontSize(bodyFontSize) }
                     .textSelection(.enabled)
                 #endif
             }
@@ -1419,10 +1440,10 @@ struct MessageBubble: View {
     private var slashCommandBubbleView: some View {
         HStack(spacing: 4) {
             Text("/")
-                .font(.system(.subheadline, design: .monospaced))
+                .font(.system(size: subheadlineFontSize, design: .monospaced))
                 .foregroundColor(.accentColor)
             Text(message.text.drop(while: { $0 == "/" }).trimmingCharacters(in: .whitespaces))
-                .font(.system(.subheadline, design: .monospaced))
+                .font(.system(size: subheadlineFontSize, design: .monospaced))
                 .foregroundColor(.primary)
         }
         .padding(.horizontal, 12)
@@ -1438,7 +1459,7 @@ struct MessageBubble: View {
             SelectableMessageText(
                 text: message.text,
                 textColor: .purple,
-                textStyle: .subheadline,
+                fontSize: subheadlineFontSize,
                 isItalic: true,
                 onToggleStar: onToggleStar,
                 onReply: onReply,
@@ -1453,7 +1474,7 @@ struct MessageBubble: View {
         }
         #else
         Text(message.text)
-            .font(.subheadline)
+            .font(.system(size: subheadlineFontSize))
             .italic()
             .textSelection(.enabled)
             .padding(10)
@@ -1483,7 +1504,7 @@ struct MessageBubble: View {
             SelectableMessageText(
                 text: message.text,
                 textColor: .blue,
-                textStyle: .subheadline,
+                fontSize: subheadlineFontSize,
                 onToggleStar: onToggleStar,
                 onReply: onReply,
                 onForward: onForward,
@@ -1492,7 +1513,7 @@ struct MessageBubble: View {
             )
             #else
             Text(message.text)
-                .font(.subheadline)
+                .font(.system(size: subheadlineFontSize))
                 .textSelection(.enabled)
             #endif
         }
@@ -1508,6 +1529,7 @@ struct MessageBubble: View {
         VStack(alignment: .leading, spacing: 12) {
             // Show the tool request text
             Text(message.text)
+                .font(.system(size: bodyFontSize))
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Color.orange.opacity(0.12))
@@ -1791,6 +1813,7 @@ private struct SelectableMessageText: UIViewRepresentable {
     let text: String
     let textColor: Color
     var textStyle: UIFont.TextStyle = .body
+    var fontSize: CGFloat? = nil
     var isItalic: Bool = false
     /// True when this view is inside a user (blue) bubble — links get a yellow
     /// tint so they remain readable against the blue background.
@@ -1833,7 +1856,11 @@ private struct SelectableMessageText: UIViewRepresentable {
 
     func updateUIView(_ tv: UITextView, context: Context) {
         context.coordinator.parent = self
-        let base = UIFont.preferredFont(forTextStyle: textStyle)
+        let base: UIFont = if let fontSize {
+            UIFont.systemFont(ofSize: fontSize)
+        } else {
+            UIFont.preferredFont(forTextStyle: textStyle)
+        }
         let font: UIFont = {
             if isItalic, let d = base.fontDescriptor.withSymbolicTraits(.traitItalic) {
                 return UIFont(descriptor: d, size: 0)

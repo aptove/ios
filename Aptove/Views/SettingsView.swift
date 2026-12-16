@@ -9,6 +9,7 @@ struct SettingsView: View {
     @AppStorage("voiceLanguage") private var voiceLanguage: String = "en-US"
     @AppStorage("isVerboseMode") private var isVerboseMode: Bool = true
     @AppStorage("isBiometricLockEnabled") private var isBiometricLockEnabled = false
+    @AppStorage("chatTextSize") private var chatTextSize: String = "medium"
     @AppStorage("isTTSEnabled") private var isTTSEnabled: Bool = false
     @AppStorage("ttsVoiceIdentifier") private var ttsVoiceIdentifier: String = ""
     @Environment(\.tabBarHeight) private var tabBarHeight
@@ -19,6 +20,14 @@ struct SettingsView: View {
 
     private var verboseModeSubtitle: LocalizedStringKey {
         isVerboseMode ? "settings_verbose_messages_on" : "settings_verbose_messages_off"
+    }
+
+    private var chatTextSizeLabel: LocalizedStringKey {
+        switch chatTextSize {
+        case "small": return "text_size_small"
+        case "large": return "text_size_large"
+        default: return "text_size_medium"
+        }
     }
 
     private var currentLanguageName: String {
@@ -146,6 +155,35 @@ struct SettingsView: View {
 
                         Toggle("", isOn: $isVerboseMode)
                             .labelsHidden()
+                    }
+                    .padding(.vertical, 4)
+
+                    HStack(spacing: 14) {
+                        Image(systemName: "textformat.size")
+                            .font(.system(size: 18))
+                            .foregroundColor(.white)
+                            .frame(width: 32, height: 32)
+                            .background(Color.indigo)
+                            .clipShape(RoundedRectangle(cornerRadius: 8))
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("text_size_label")
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.85)
+                            Text(chatTextSizeLabel)
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                        }
+
+                        Spacer()
+
+                        Picker("", selection: $chatTextSize) {
+                            Text("text_size_small").tag("small")
+                            Text("text_size_medium").tag("medium")
+                            Text("text_size_large").tag("large")
+                        }
+                        .pickerStyle(.segmented)
+                        .frame(width: 180)
                     }
                     .padding(.vertical, 4)
                 }

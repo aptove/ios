@@ -31,6 +31,10 @@
 "Verbose Messages" = "Verbose Messages";
 "settings_verbose_messages_on" = "Showing thoughts and tool calls";
 "settings_verbose_messages_off" = "Hiding thoughts and tool calls";
+"text_size_label" = "Chat Text Size";
+"text_size_small" = "Small";
+"text_size_medium" = "Medium";
+"text_size_large" = "Large";
 "Language" = "Language";
 "Voice Language" = "Voice Language";
 "About" = "About";
