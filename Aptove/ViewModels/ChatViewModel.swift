@@ -56,9 +56,10 @@ class ChatViewModel: ObservableObject {
     }
     
     func setAgentManager(_ manager: AgentManager) {
+        guard self.agentManager !== manager else { return }
         self.agentManager = manager
         Logger.chat.debug("ChatViewModel: AgentManager set for agent \(self.agentId)")
-        
+
         // Pre-warm client in background (fire-and-forget, don't await!)
         prewarmClient()
     }

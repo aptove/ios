@@ -223,6 +223,7 @@ struct ContentView: View {
                             .environmentObject(agentManager)
                         } detail: {
                             let threadForView = activeThreadId ?? agentManager.activeThreadIds[dest.agentId] ?? resolvedThreadId
+                            let chatViewId = activeThreadId ?? dest.threadId ?? dest.agentId
                             ChatView(
                                 agentId: dest.agentId,
                                 threadId: threadForView,
@@ -231,7 +232,7 @@ struct ContentView: View {
                                 onDismiss: onDismiss,
                                 sidebarAction: $sidebarAction
                             )
-                            .id(threadForView)
+                            .id(chatViewId)
                             .toolbar(.hidden, for: .navigationBar)
                             .navigationBarBackButtonHidden(true)
                         }
@@ -240,6 +241,10 @@ struct ContentView: View {
                         .transition(.move(edge: .trailing))
                     } else {
                         // iPhone — full-screen overlay
+                        // Use agentId as the stable identity; only switch to threadId
+                        // when explicitly set (user picked a thread) so the initial
+                        // "" → real-thread-id transition doesn't destroy the view.
+                        let chatViewId = activeThreadId ?? dest.threadId ?? dest.agentId
                         NavigationStack {
                             ChatView(
                                 agentId: dest.agentId,
@@ -248,7 +253,7 @@ struct ContentView: View {
                                 isInChat: $isInChat,
                                 onDismiss: onDismiss
                             )
-                            .id(resolvedThreadId)
+                            .id(chatViewId)
                             .toolbar(.hidden, for: .navigationBar)
                             .navigationBarBackButtonHidden(true)
                         }
