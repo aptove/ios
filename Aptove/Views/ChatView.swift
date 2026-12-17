@@ -1769,9 +1769,9 @@ struct MessageBubble: View {
                         }
                     } label: {
                         Image(systemName: "chevron.down")
-                            .font(.system(size: 10, weight: .semibold))
-                            .foregroundStyle(.secondary)
-                            .padding(5)
+                            .font(.system(size: 20, weight: .bold))
+                            .foregroundStyle(.primary)
+                            .padding(8)
                             .background(.ultraThinMaterial)
                             .clipShape(Circle())
                     }
