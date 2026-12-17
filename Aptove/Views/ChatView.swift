@@ -1249,6 +1249,35 @@ struct MessageBubble: View {
     let onForward: () -> Void
 
     @AppStorage("chatTextSize") private var chatTextSize: String = "medium"
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
+    private var maxBubbleWidth: CGFloat {
+        // On iPad/Mac, cap at 65% since the window is wider.
+        // On iPhone, cap at 85% like WhatsApp.
+        let screenWidth = UIScreen.main.bounds.width
+        return screenWidth * (horizontalSizeClass == .regular ? 0.80 : 0.90)
+    }
+
+    /// Measures the text to determine how wide the bubble needs to be.
+    /// Short messages get a compact bubble; long messages fill maxBubbleWidth.
+    private var bubbleContentWidth: CGFloat {
+        // Messages with attachments always use full width
+        if message.images?.isEmpty == false || message.files?.isEmpty == false {
+            return maxBubbleWidth
+        }
+        guard !message.text.isEmpty else { return maxBubbleWidth }
+        let font = UIFont.systemFont(ofSize: bodyFontSize)
+        let bubblePadding: CGFloat = 24 // 12pt padding on each side
+        let maxTextWidth = maxBubbleWidth - bubblePadding
+        let boundingRect = (message.text as NSString).boundingRect(
+            with: CGSize(width: maxTextWidth, height: .greatestFiniteMagnitude),
+            options: [.usesLineFragmentOrigin, .usesFontLeading],
+            attributes: [.font: font],
+            context: nil
+        )
+        // Add padding back + safety margin for markdown bold/links
+        return min(ceil(boundingRect.size.width) + bubblePadding + 16, maxBubbleWidth)
+    }
 
     private var textSizeScale: CGFloat {
         switch chatTextSize {
@@ -1285,11 +1314,8 @@ struct MessageBubble: View {
         #endif
 
         HStack {
-            if !isAgent {
-                Spacer(minLength: 60)
-            }
-
-            VStack(alignment: vStackAlignment, spacing: 4) {
+            if !isAgent { Spacer(minLength: 0) }
+            VStack(alignment: isAgent ? .leading : .trailing, spacing: 4) {
                 if message.type == .toolApprovalRequest {
                     toolApprovalView
                 } else if message.type == .thought {
@@ -1304,8 +1330,6 @@ struct MessageBubble: View {
 
                 HStack(spacing: 4) {
                     #if targetEnvironment(macCatalyst)
-                    // Right-align the timestamp under user bubbles explicitly,
-                    // since we can no longer rely on VStack trailing alignment.
                     if !isAgent { Spacer(minLength: 0) }
                     #endif
                     Text(timeString)
@@ -1323,10 +1347,8 @@ struct MessageBubble: View {
                     }
                 }
             }
-
-            if isAgent {
-                Spacer(minLength: 0)
-            }
+            .frame(maxWidth: bubbleContentWidth, alignment: isAgent ? .leading : .trailing)
+            if isAgent { Spacer(minLength: 0) }
         }
     }
     
@@ -2017,8 +2039,12 @@ private struct SelectableMessageText: UIViewRepresentable {
 
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextView, context: Context) -> CGSize? {
         let width = proposal.width ?? UIScreen.main.bounds.width
-        let size = uiView.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
-        return CGSize(width: width, height: size.height)
+        // Lay out at the proposed width so text wraps correctly
+        uiView.textContainer.size = CGSize(width: width, height: CGFloat.greatestFiniteMagnitude)
+        uiView.layoutManager.ensureLayout(for: uiView.textContainer)
+        // Return the actual used rect so the bubble shrinks to fit short text
+        let usedRect = uiView.layoutManager.usedRect(for: uiView.textContainer)
+        return CGSize(width: ceil(usedRect.width), height: ceil(usedRect.height))
     }
 
     final class Coordinator: NSObject, UIContextMenuInteractionDelegate {
