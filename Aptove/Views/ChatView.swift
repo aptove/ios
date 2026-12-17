@@ -1688,7 +1688,7 @@ struct MessageBubble: View {
     
     private var backgroundColor: Color {
         message.sender == .user ? .blue : Color(UIColor { traits in
-            traits.userInterfaceStyle == .dark ? .black : .systemGray6
+            traits.userInterfaceStyle == .dark ? UIColor(white: 0.15, alpha: 1) : .systemGray6
         })
     }
     
