@@ -1434,10 +1434,21 @@ struct MessageBubble: View {
             }
             if !message.text.isEmpty {
                 #if targetEnvironment(macCatalyst)
+                // When the entire message is wrapped in a ```markdown fence,
+                // unwrap and render via Markdown() directly. parseCodeBlocks
+                // can't handle nested fences (inner ```bash etc.) and would
+                // split the content incorrectly.
+                if message.sender == .agent,
+                   let unwrapped = Self.unwrapMarkdownFence(message.text) {
+                    Markdown(unwrapped)
+                        .markdownBlockStyle(\.codeBlock) { CodeBlockView(config: $0) }
+                        .markdownTextStyle(\.text) { FontSize(bodyFontSize) }
+                        .textSelection(.enabled)
+                }
                 // For agent messages with fenced code blocks, split into segments
                 // so code blocks get Splash syntax highlighting while text segments
                 // keep native UITextView selection via SelectableMessageText.
-                if message.sender == .agent && message.text.contains("```") {
+                else if message.sender == .agent && message.text.contains("```") {
                     let segments = parseCodeBlocks(message.text)
                     ForEach(Array(segments.enumerated()), id: \.offset) { _, segment in
                         switch segment {
@@ -1454,7 +1465,14 @@ struct MessageBubble: View {
                                 isForwardMode: isForwardMode
                             )
                         case .codeBlock(let language, let code):
-                            CatalystCodeBlockView(language: language, code: code)
+                            if CodeBlockView.isMarkdownLanguage(language) {
+                                Markdown(code)
+                                    .markdownBlockStyle(\.codeBlock) { CodeBlockView(config: $0) }
+                                    .markdownTextStyle(\.text) { FontSize(bodyFontSize) }
+                                    .textSelection(.enabled)
+                            } else {
+                                CatalystCodeBlockView(language: language, code: code)
+                            }
                         }
                     }
                 } else {
@@ -1678,6 +1696,23 @@ struct MessageBubble: View {
         message.sender == .user ? .white : .primary
     }
     
+    /// If the text is entirely wrapped in a ```markdown or ```md fence,
+    /// returns the inner content with the outer fences stripped. Returns nil otherwise.
+    static func unwrapMarkdownFence(_ text: String) -> String? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let lower = trimmed.lowercased()
+        guard lower.hasPrefix("```markdown") || lower.hasPrefix("```md") else { return nil }
+        guard trimmed.hasSuffix("```") else { return nil }
+        // Strip the opening fence line and closing ```
+        let lines = trimmed.components(separatedBy: "\n")
+        guard lines.count >= 2 else { return nil }
+        let inner = lines.dropFirst().dropLast().joined(separator: "\n")
+        // Verify the closing ``` is on its own line (last line after dropLast is not the content)
+        let lastLine = lines.last!.trimmingCharacters(in: .whitespaces)
+        guard lastLine == "```" else { return nil }
+        return inner
+    }
+
     private static let timeFormatter: DateFormatter = {
         let f = DateFormatter()
         f.timeStyle = .short

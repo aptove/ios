@@ -90,48 +90,66 @@ struct CodeBlockView: View {
             : .sunset(withFont: .init(size: 16))
     }
 
+    /// Returns true when a code-fence language tag indicates markdown content
+    /// that should be rendered as formatted markdown instead of raw code.
+    static func isMarkdownLanguage(_ language: String?) -> Bool {
+        guard let lang = language?.lowercased() else { return false }
+        return lang == "markdown" || lang == "md"
+    }
+
+    private var isMarkdownLanguage: Bool {
+        Self.isMarkdownLanguage(config.language)
+    }
+
     var body: some View {
-        VStack(spacing: 0) {
-            HStack {
-                Text(config.language ?? "code")
-                    .font(.system(.caption, design: .monospaced))
-                    .fontWeight(.semibold)
-                    .foregroundColor(SwiftUI.Color(theme.plainTextColor))
-                Spacer()
-                Button {
-                    UIPasteboard.general.string = config.content
-                } label: {
-                    Image(systemName: "doc.on.doc")
-                        .font(.caption)
-                        .foregroundColor(SwiftUI.Color(theme.plainTextColor).opacity(0.7))
-                }
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
-            .background(SwiftUI.Color(theme.backgroundColor))
-
-            Divider()
-
-            ScrollView(.horizontal, showsIndicators: false) {
-                Text(highlighted ?? AttributedString(config.content))
-                    .relativeLineSpacing(.em(0.25))
-                    .markdownTextStyle {
-                        FontFamilyVariant(.monospaced)
-                        FontSize(.em(0.85))
+        if isMarkdownLanguage {
+            // Render markdown content as actual formatted markdown instead of raw code
+            Markdown(config.content)
+                .textSelection(.enabled)
+                .padding(.vertical, 4)
+        } else {
+            VStack(spacing: 0) {
+                HStack {
+                    Text(config.language ?? "code")
+                        .font(.system(.caption, design: .monospaced))
+                        .fontWeight(.semibold)
+                        .foregroundColor(SwiftUI.Color(theme.plainTextColor))
+                    Spacer()
+                    Button {
+                        UIPasteboard.general.string = config.content
+                    } label: {
+                        Image(systemName: "doc.on.doc")
+                            .font(.caption)
+                            .foregroundColor(SwiftUI.Color(theme.plainTextColor).opacity(0.7))
                     }
-                    .padding(12)
-                    .foregroundColor(SwiftUI.Color(theme.plainTextColor))
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(SwiftUI.Color(theme.backgroundColor))
+
+                Divider()
+
+                ScrollView(.horizontal, showsIndicators: false) {
+                    Text(highlighted ?? AttributedString(config.content))
+                        .relativeLineSpacing(.em(0.25))
+                        .markdownTextStyle {
+                            FontFamilyVariant(.monospaced)
+                            FontSize(.em(0.85))
+                        }
+                        .padding(12)
+                        .foregroundColor(SwiftUI.Color(theme.plainTextColor))
+                }
+                .background(SwiftUI.Color(theme.backgroundColor))
             }
-            .background(SwiftUI.Color(theme.backgroundColor))
-        }
-        .clipShape(RoundedRectangle(cornerRadius: 8))
-        .overlay(
-            RoundedRectangle(cornerRadius: 8)
-                .stroke(SwiftUI.Color(theme.plainTextColor).opacity(0.15), lineWidth: 1)
-        )
-        .padding(.vertical, 4)
-        .task(id: colorScheme) {
-            await computeHighlight()
+            .clipShape(RoundedRectangle(cornerRadius: 8))
+            .overlay(
+                RoundedRectangle(cornerRadius: 8)
+                    .stroke(SwiftUI.Color(theme.plainTextColor).opacity(0.15), lineWidth: 1)
+            )
+            .padding(.vertical, 4)
+            .task(id: colorScheme) {
+                await computeHighlight()
+            }
         }
     }
 
