@@ -37,8 +37,13 @@ struct FileViewerView: View {
     private var fileContent: some View {
         switch result {
         case .text(let code, let mimeType):
-            CodeWebView(code: code, mimeType: mimeType)
-                .ignoresSafeArea(edges: .bottom)
+            if mimeType == "text/markdown" {
+                MarkdownWebView(markdown: code)
+                    .ignoresSafeArea(edges: .bottom)
+            } else {
+                CodeWebView(code: code, mimeType: mimeType)
+                    .ignoresSafeArea(edges: .bottom)
+            }
         case .image(let data, _):
             if let image = UIImage(data: data) {
                 ImageScrollView(image: image)
@@ -171,6 +176,73 @@ private struct CodeWebView: UIViewRepresentable {
             .replacingOccurrences(of: "<", with: "&lt;")
             .replacingOccurrences(of: ">", with: "&gt;")
             .replacingOccurrences(of: "\"", with: "&quot;")
+    }
+}
+
+// MARK: - Markdown WebView (rendered markdown)
+
+private struct MarkdownWebView: UIViewRepresentable {
+    let markdown: String
+
+    func makeUIView(context: Context) -> WKWebView {
+        let config = WKWebViewConfiguration()
+        let webView = WKWebView(frame: .zero, configuration: config)
+        webView.isOpaque = false
+        webView.scrollView.indicatorStyle = .default
+        return webView
+    }
+
+    func updateUIView(_ webView: WKWebView, context: Context) {
+        let escaped = markdown
+            .replacingOccurrences(of: "\\", with: "\\\\")
+            .replacingOccurrences(of: "`", with: "\\`")
+            .replacingOccurrences(of: "$", with: "\\$")
+        let html = """
+        <!DOCTYPE html>
+        <html>
+        <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=4">
+        <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+        <style>
+          @media (prefers-color-scheme: dark) {
+            html, body { background: #0d1117; color: #e6edf3; }
+            a { color: #58a6ff; }
+            code { background: #161b22; }
+            pre { background: #161b22; }
+            blockquote { border-color: #3b434b; color: #8b949e; }
+            table th, table td { border-color: #30363d; }
+          }
+          @media (prefers-color-scheme: light) {
+            html, body { background: #fff; color: #1f2328; }
+            code { background: #f6f8fa; }
+            pre { background: #f6f8fa; }
+            blockquote { border-color: #d0d7de; color: #656d76; }
+            table th, table td { border-color: #d0d7de; }
+          }
+          html, body { margin: 0; padding: 16px; font-family: -apple-system, system-ui, sans-serif;
+                        font-size: 15px; line-height: 1.6; }
+          pre { padding: 12px; border-radius: 8px; overflow-x: auto; }
+          code { padding: 2px 6px; border-radius: 4px; font-size: 13px;
+                 font-family: 'SF Mono', 'Menlo', monospace; }
+          pre code { padding: 0; background: none; }
+          blockquote { margin-left: 0; padding-left: 12px; border-left: 3px solid; }
+          img { max-width: 100%; border-radius: 8px; }
+          table { border-collapse: collapse; width: 100%; }
+          table th, table td { border: 1px solid; padding: 6px 12px; text-align: left; }
+          h1, h2 { border-bottom: 1px solid; padding-bottom: 4px; }
+          @media (prefers-color-scheme: dark) { h1, h2 { border-color: #30363d; } }
+          @media (prefers-color-scheme: light) { h1, h2 { border-color: #d0d7de; } }
+        </style>
+        </head>
+        <body>
+        <div id="content"></div>
+        <script>
+        document.getElementById('content').innerHTML = marked.parse(`\(escaped)`);
+        </script>
+        </body>
+        </html>
+        """
+        webView.loadHTMLString(html, baseURL: nil)
     }
 }
 
