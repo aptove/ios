@@ -80,19 +80,19 @@ struct ThreadSidebarView: View {
             .listStyle(.plain)
                 Divider()
                 VStack(spacing: 0) {
-                    sidebarActionButton(icon: "brain", label: "attachment_memory") {
+                    sidebarActionButton(icon: "brain", label: "attachment_memory", forAction: .memory) {
                         sidebarAction = .memory
                     }
                     sidebarDivider
-                    sidebarActionButton(icon: "clock", label: "attachment_task") {
+                    sidebarActionButton(icon: "clock", label: "attachment_task", forAction: .task) {
                         sidebarAction = .task
                     }
                     sidebarDivider
-                    sidebarActionButton(icon: "arrow.counterclockwise", label: "attachment_clear_session") {
+                    sidebarActionButton(icon: "arrow.counterclockwise", label: "attachment_clear_session", forAction: .clearSession) {
                         sidebarAction = .clearSession
                     }
                     sidebarDivider
-                    sidebarActionButton(icon: "desktopcomputer", label: "attachment_computer") {
+                    sidebarActionButton(icon: "desktopcomputer", label: "attachment_computer", forAction: .computer) {
                         sidebarAction = .computer
                     }
                 }
@@ -213,7 +213,7 @@ struct ThreadSidebarView: View {
         Divider().padding(.leading, 48)
     }
 
-    private func sidebarActionButton(icon: String, label: String, action: @escaping () -> Void) -> some View {
+    private func sidebarActionButton(icon: String, label: String, forAction: SidebarAction, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 8) {
                 Image(systemName: icon)
@@ -224,6 +224,12 @@ struct ThreadSidebarView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
+            .contentShape(Rectangle())
+            .background(
+                sidebarAction == forAction ? Color(.systemGray4) : Color.clear,
+                in: RoundedRectangle(cornerRadius: 8)
+            )
+            .padding(.horizontal, 8)
         }
         .buttonStyle(.plain)
     }
