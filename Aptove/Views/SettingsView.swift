@@ -7,7 +7,7 @@ struct SettingsView: View {
     @AppStorage("isDarkMode") private var isDarkMode: Bool = true
     @AppStorage("appLanguage") private var appLanguage: String = ""
     @AppStorage("voiceLanguage") private var voiceLanguage: String = "en-US"
-    @AppStorage("isVerboseMode") private var isVerboseMode: Bool = true
+    @AppStorage("isVerboseMode") private var isVerboseMode: Bool = false
     @AppStorage("isBiometricLockEnabled") private var isBiometricLockEnabled = false
     @AppStorage("chatTextSize") private var chatTextSize: String = "medium"
     @AppStorage("isTTSEnabled") private var isTTSEnabled: Bool = false

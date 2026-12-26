@@ -11,7 +11,7 @@ struct ChatView: View {
     @StateObject private var viewModel: ChatViewModel
     @StateObject private var voiceViewModel = VoiceInputViewModel()
     @AppStorage("voiceLanguage") private var voiceLanguage: String = "en-US"
-    @AppStorage("isVerboseMode") private var isVerboseMode: Bool = true
+    @AppStorage("isVerboseMode") private var isVerboseMode: Bool = false
     @AppStorage("chatTextSize") private var chatTextSize: String = "medium"
 
     let agentId: String
