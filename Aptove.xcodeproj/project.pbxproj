@@ -93,6 +93,7 @@
 		'C800000000000C10' = {isa = PBXBuildFile; fileRef = C800000000000C11; };
 		'C800000000000D00' = {isa = PBXBuildFile; fileRef = C800000000000D01; };
 		'C800000000000E00' = {isa = PBXBuildFile; fileRef = C800000000000E01; };
+		'C800000000000F00' = {isa = PBXBuildFile; fileRef = C800000000000F01; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -190,6 +191,7 @@
 		'C800000000000C11' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ThreadSidebarViewTests.swift; path = AptoveTests/ThreadSidebarViewTests.swift; sourceTree = SOURCE_ROOT; };
 		'C800000000000D01' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AgentManagerThreadTests.swift; path = AptoveTests/AgentManagerThreadTests.swift; sourceTree = SOURCE_ROOT; };
 		'C800000000000E01' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MessageOrderingTests.swift; path = AptoveTests/MessageOrderingTests.swift; sourceTree = SOURCE_ROOT; };
+		'C800000000000F01' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CatalystPerformanceTests.swift; path = AptoveTests/CatalystPerformanceTests.swift; sourceTree = SOURCE_ROOT; };
 		E27B6F572F4BE96D00311836 /* AptoveTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AptoveTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -395,6 +397,7 @@
 				C800000000000C11,
 				C800000000000D01,
 				C800000000000E01,
+				C800000000000F01,
 				C800000000000219,
 			);
 			name = AptoveTests;
@@ -617,6 +620,7 @@
 				C800000000000B04,
 				C800000000000B06,
 				C800000000000E00,
+				C800000000000F00,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

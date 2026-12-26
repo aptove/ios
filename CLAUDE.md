@@ -540,3 +540,47 @@ in-memory in `AgentManager.conversations` and cleared on app restart.
   isolated per test.
 - **Thread safety**: always perform writes on `coreDataStack.backgroundContext` via `context.perform {}`;
   read on `coreDataStack.viewContext` on the main thread only.
+
+---
+
+## Mac Catalyst Performance Profiling
+
+### How to diagnose CPU issues from the CLI
+
+When the app feels slow or the macOS spinning beach ball appears:
+
+1. **Check CPU usage:**
+   ```bash
+   ps aux | grep -i "[A]ptove.app" | awk '{printf "PID: %-8s CPU: %-6s MEM: %-6s\n", $2, $3, $4}'
+   ```
+
+2. **Check if CPU time is actively growing** (confirms active spinning vs stale average):
+   ```bash
+   for i in 1 2 3; do ps -p <PID> -o pid,time=; sleep 2; done
+   ```
+
+3. **Sample the process** to find the hot function:
+   ```bash
+   sample <PID> 3 -f /tmp/aptove_sample.txt
+   # Find hottest app functions:
+   grep "Aptove.debug.dylib" /tmp/aptove_sample.txt | grep -v "__debug_main\|AptoveApp" | sort | uniq -c | sort -rn | head -20
+   ```
+
+4. **Kill stale instances** before rebuilding (CodeSign fails if the binary is locked):
+   ```bash
+   ps aux | grep -i "[A]ptove.app" | awk '{print $2}' | xargs kill
+   ```
+
+### Known Mac Catalyst performance pitfalls
+
+| Pitfall | Symptom | Fix |
+|---------|---------|-----|
+| `UITextView.sizeThatFits()` in `UIViewRepresentable.sizeThatFits` | 100% CPU layout loop | Use `NSAttributedString.boundingRect` instead, cache the height |
+| `UITextView.layoutManager` access | TextKit 1 fallback, slow rendering | Never access `.layoutManager` on TextKit 2 views |
+| `sizeThatFits` returning different width than proposed | SwiftUI re-proposes endlessly | Always echo back `proposal.width`, only compute height |
+| Uncached `sizeThatFits` height | Loop even with correct width | Cache height in coordinator, clear only when text changes |
+| `NSString.boundingRect` in computed `body` property | Re-measured on every SwiftUI re-render | Cache with `@State`, compute once per message |
+| `updateUIView` rebuilding attributed string unconditionally | Each rebuild invalidates layout → triggers sizeThatFits loop | Guard with a key check, skip if inputs unchanged |
+| All agents auto-connecting in parallel | Floods main thread with concurrent CoreData + network | Connect sequentially in a single Task |
+| Synchronous Keychain calls on @MainActor | 50-500ms main thread blocks | Use `*Async` variants |
+| CoreData fetches without `fetchBatchSize` | Loads entire result set into memory | Set `fetchBatchSize = 20` on list queries |

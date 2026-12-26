@@ -113,19 +113,28 @@ class AgentManager: ObservableObject {
                     a.agentCwd = prev.agentCwd
                     return a
                 }
-                // Load threads and conversations for any new agents
-                for agent in updatedAgents where self.threadsByAgent[agent.id] == nil {
-                    let threads = self.threadRepository.fetchThreads(agentId: agent.id)
-                    self.threadsByAgent[agent.id] = threads
-                    for thread in threads {
-                        if self.conversations[thread.id] == nil {
-                            let persisted = self.messageRepository.fetchMessages(agentId: agent.id, threadId: thread.id)
-                            let storedUnread = UserDefaults.standard.integer(forKey: "unreadCount_\(thread.id)")
-                            self.conversations[thread.id] = Conversation(agentId: agent.id, threadId: thread.id, messages: persisted, unreadCount: storedUnread)
+                // Load threads and conversations for new agents asynchronously
+                // to avoid blocking the main thread with CoreData fetches on first load.
+                let newAgentIds = updatedAgents.filter { self.threadsByAgent[$0.id] == nil }.map(\.id)
+                if !newAgentIds.isEmpty {
+                    Task { @MainActor [weak self] in
+                        guard let self else { return }
+                        for agentId in newAgentIds {
+                            guard self.threadsByAgent[agentId] == nil else { continue }
+                            let threads = self.threadRepository.fetchThreads(agentId: agentId)
+                            self.threadsByAgent[agentId] = threads
+                            for thread in threads {
+                                if self.conversations[thread.id] == nil {
+                                    let persisted = self.messageRepository.fetchMessages(agentId: agentId, threadId: thread.id)
+                                    let storedUnread = UserDefaults.standard.integer(forKey: "unreadCount_\(thread.id)")
+                                    self.conversations[thread.id] = Conversation(agentId: agentId, threadId: thread.id, messages: persisted, unreadCount: storedUnread)
+                                }
+                            }
+                            if self.activeThreadIds[agentId] == nil, let first = threads.first {
+                                self.activeThreadIds[agentId] = first.id
+                            }
+                            await Task.yield()
                         }
-                    }
-                    if self.activeThreadIds[agent.id] == nil, let first = threads.first {
-                        self.activeThreadIds[agent.id] = first.id
                     }
                 }
                 if wasEmpty && !updatedAgents.isEmpty {
@@ -152,11 +161,13 @@ class AgentManager: ObservableObject {
     }
 
     /// Auto-connect to all saved agents on first load.
+    /// Connects sequentially to avoid flooding the main thread with concurrent
+    /// CoreData fetches and network callbacks.
     func autoConnectAllAgents() {
-        Logger.connection.debug("AgentManager: Auto-connecting \(self.agents.count) agents...")
-        for agent in agents {
-            let agentId = agent.id
-            Task {
+        let agentIds = agents.map(\.id)
+        Logger.connection.debug("AgentManager: Auto-connecting \(agentIds.count) agents...")
+        Task {
+            for agentId in agentIds {
                 _ = await self.connectAgent(agentId: agentId)
             }
         }
@@ -1151,8 +1162,8 @@ class AgentManager: ObservableObject {
     }
 
     /// Remove a transport endpoint from an agent.
-    func deleteTransportEndpoint(agentId: String, endpointId: String) {
-        TransportCredentialManager.delete(for: endpointId)
+    func deleteTransportEndpoint(agentId: String, endpointId: String) async {
+        await TransportCredentialManager.deleteAsync(for: endpointId)
         repository.deleteTransportEndpoint(endpointId: endpointId)
     }
 

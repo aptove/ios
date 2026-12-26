@@ -100,8 +100,10 @@ class AgentConfigurationViewModel: ObservableObject {
     }
 
     func deleteEndpoint(id: String) {
-        agentManager?.deleteTransportEndpoint(agentId: agentId, endpointId: id)
-        loadAgentDetails()
+        Task {
+            await agentManager?.deleteTransportEndpoint(agentId: agentId, endpointId: id)
+            loadAgentDetails()
+        }
     }
 
     func clearSession() {

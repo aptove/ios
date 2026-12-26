@@ -39,6 +39,10 @@ enum TransportCredentialManager {
         try retrieve(for: endpointId)
     }
 
+    nonisolated static func deleteAsync(for endpointId: String) async {
+        delete(for: endpointId)
+    }
+
     // MARK: - Synchronous variants
 
     static func save(_ credentials: TransportCredentials, for endpointId: String) throws {

@@ -35,6 +35,7 @@ class MessageRepository {
         let request = MessageEntity.fetchRequest()
         request.predicate = NSPredicate(format: "agentId == %@", agentId)
         request.sortDescriptors = [NSSortDescriptor(keyPath: \MessageEntity.timestamp, ascending: true)]
+        request.fetchBatchSize = 20
 
         do {
             let entities = try stack.viewContext.fetch(request)
@@ -52,6 +53,7 @@ class MessageRepository {
         let request = MessageEntity.fetchRequest()
         request.predicate = NSPredicate(format: "agentId == %@ AND threadId == %@", agentId, threadId)
         request.sortDescriptors = [NSSortDescriptor(keyPath: \MessageEntity.timestamp, ascending: true)]
+        request.fetchBatchSize = 20
 
         do {
             let entities = try stack.viewContext.fetch(request)
@@ -138,6 +140,7 @@ class MessageRepository {
         let request = MessageEntity.fetchRequest()
         request.predicate = NSPredicate(format: "isStarred == YES")
         request.sortDescriptors = [NSSortDescriptor(keyPath: \MessageEntity.timestamp, ascending: false)]
+        request.fetchBatchSize = 20
 
         do {
             let entities = try stack.viewContext.fetch(request)

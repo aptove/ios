@@ -1260,7 +1260,17 @@ struct MessageBubble: View {
 
     /// Measures the text to determine how wide the bubble needs to be.
     /// Short messages get a compact bubble; long messages fill maxBubbleWidth.
+    /// Cached as @State because NSString.boundingRect is expensive and message
+    /// text never changes — without caching, every keystroke in the input field
+    /// triggers SwiftUI to re-evaluate all bubble bodies and re-measure text.
+    @State private var _cachedBubbleWidth: CGFloat?
     private var bubbleContentWidth: CGFloat {
+        if let cached = _cachedBubbleWidth { return cached }
+        let width = computeBubbleContentWidth()
+        DispatchQueue.main.async { _cachedBubbleWidth = width }
+        return width
+    }
+    private func computeBubbleContentWidth() -> CGFloat {
         // Messages with attachments always use full width
         if message.images?.isEmpty == false || message.files?.isEmpty == false {
             return maxBubbleWidth
@@ -1275,7 +1285,6 @@ struct MessageBubble: View {
             attributes: [.font: font],
             context: nil
         )
-        // Add padding back + safety margin for markdown bold/links
         return min(ceil(boundingRect.size.width) + bubblePadding + 16, maxBubbleWidth)
     }
 
@@ -1941,6 +1950,16 @@ private struct SelectableMessageText: UIViewRepresentable {
 
     func updateUIView(_ tv: UITextView, context: Context) {
         context.coordinator.parent = self
+        // Skip expensive attributed string rebuild if inputs haven't changed.
+        // Setting attributedText invalidates layout, which triggers sizeThatFits,
+        // which triggers another updateUIView — causing 100% CPU on Mac Catalyst.
+        let key = "\(text)\(textColor)\(textStyle)\(fontSize ?? 0)\(isItalic)\(isUserBubble)"
+        if tv.tag != 0 && context.coordinator.lastKey == key {
+            return
+        }
+        context.coordinator.lastKey = key
+        context.coordinator.cachedHeight = nil
+        tv.tag = 1
         let base: UIFont = if let fontSize {
             UIFont.systemFont(ofSize: fontSize)
         } else {
@@ -2076,17 +2095,31 @@ private struct SelectableMessageText: UIViewRepresentable {
 
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextView, context: Context) -> CGSize? {
         let width = proposal.width ?? UIScreen.main.bounds.width
-        // Lay out at the proposed width so text wraps correctly
-        uiView.textContainer.size = CGSize(width: width, height: CGFloat.greatestFiniteMagnitude)
-        uiView.layoutManager.ensureLayout(for: uiView.textContainer)
-        // Return the actual used rect so the bubble shrinks to fit short text
-        let usedRect = uiView.layoutManager.usedRect(for: uiView.textContainer)
-        return CGSize(width: ceil(usedRect.width), height: ceil(usedRect.height))
+        // Return cached height immediately. SwiftUI proposes different widths
+        // on each layout pass; if we recompute each time, the varying heights
+        // cause an infinite oscillation loop at 100% CPU on Mac Catalyst.
+        // Cache clears only when text changes (in updateUIView).
+        if let h = context.coordinator.cachedHeight {
+            return CGSize(width: width, height: h)
+        }
+        guard let attributedText = uiView.attributedText, attributedText.length > 0 else {
+            return nil
+        }
+        let boundingRect = attributedText.boundingRect(
+            with: CGSize(width: width, height: .greatestFiniteMagnitude),
+            options: [.usesLineFragmentOrigin, .usesFontLeading],
+            context: nil
+        )
+        let h = ceil(boundingRect.height)
+        context.coordinator.cachedHeight = h
+        return CGSize(width: width, height: h)
     }
 
     final class Coordinator: NSObject, UIContextMenuInteractionDelegate {
         var parent: SelectableMessageText
         weak var textView: UITextView?
+        var lastKey: String?
+        var cachedHeight: CGFloat?
 
         init(parent: SelectableMessageText) {
             self.parent = parent
