@@ -34,6 +34,9 @@ class AgentManager: ObservableObject {
     /// ID of the agent whose ChatView is currently visible. Used to suppress unread
     /// count increments for the conversation the user is actively reading.
     @Published var activeChatAgentId: String? = nil
+    /// Thread ID currently visible in ChatView. Used to allow unread increments on
+    /// other threads of the same agent while the user is reading a specific thread.
+    @Published var activeChatThreadId: String? = nil
     /// Per-agent bridge mismatch warning messages. Populated when a wrong-bridge
     /// identity error is detected; cleared when the agent reconnects successfully.
     @Published var bridgeMismatchWarnings: [String: String] = [:]
@@ -1233,10 +1236,10 @@ class AgentManager: ObservableObject {
     }
 
     /// Increment the unread badge count for the active thread of an agent.
-    /// No-op if the user is currently viewing that agent's chat.
+    /// No-op if the user is currently viewing that thread.
     func incrementUnreadCount(agentId: String, by count: Int = 1) {
-        guard activeChatAgentId != agentId else { return }
         guard let threadId = activeThreadIds[agentId] else { return }
+        guard activeChatThreadId != threadId else { return }
         let current = conversations[threadId]?.unreadCount ?? 0
         conversations[threadId]?.unreadCount = current + count
         UserDefaults.standard.set(current + count, forKey: "unreadCount_\(threadId)")
@@ -1246,6 +1249,11 @@ class AgentManager: ObservableObject {
     /// Clear the unread badge count for the active thread of an agent (called when ChatView opens).
     func clearUnreadCount(agentId: String) {
         guard let threadId = activeThreadIds[agentId] else { return }
+        clearUnreadCount(threadId: threadId)
+    }
+
+    /// Clear the unread badge count for a specific thread.
+    func clearUnreadCount(threadId: String) {
         conversations[threadId]?.unreadCount = 0
         UserDefaults.standard.removeObject(forKey: "unreadCount_\(threadId)")
         // Note: newMessageStartIds is intentionally NOT cleared here. clearUnreadCount

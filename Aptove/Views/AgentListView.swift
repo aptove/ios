@@ -241,11 +241,17 @@ struct AgentRow: View {
     var avatarImage: UIImage? = nil
 
     private var conversation: Conversation? {
-        agentManager.conversations[agent.id]
+        agentManager.activeConversation(for: agent.id)
     }
 
     private var lastMessage: Message? {
         conversation?.messages.last(where: { $0.type == .text })
+    }
+
+    /// Total unread count across all threads for this agent.
+    private var totalUnreadCount: Int {
+        let threadIds = agentManager.threadsByAgent[agent.id]?.map(\.id) ?? []
+        return threadIds.reduce(0) { $0 + (agentManager.conversations[$1]?.unreadCount ?? 0) }
     }
 
     private var activeTransport: String? {
@@ -296,8 +302,8 @@ struct AgentRow: View {
             Spacer()
 
             HStack(spacing: 6) {
-                if let unreadCount = conversation?.unreadCount, unreadCount > 0 {
-                    Text("\(unreadCount)")
+                if totalUnreadCount > 0 {
+                    Text("\(totalUnreadCount)")
                         .font(.footnote)
                         .fontWeight(.semibold)
                         .foregroundColor(.white)

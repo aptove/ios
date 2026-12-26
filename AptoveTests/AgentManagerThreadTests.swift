@@ -635,4 +635,222 @@ final class AgentManagerThreadTests: XCTestCase {
         XCTAssertEqual(agentManager.conversations["thread-a"]?.messages.count, 1,
             "Messages in the original thread must not be lost on failed createNewThread")
     }
+
+    // MARK: - Per-Thread Unread Count
+
+    func testIncrementUnreadCountSetsCountOnActiveThread() {
+        let agentId = "agent-1"
+        seedThread(agentId: agentId, threadId: "thread-a")
+        agentManager.activeThreadIds[agentId] = "thread-a"
+
+        agentManager.incrementUnreadCount(agentId: agentId, by: 3)
+
+        XCTAssertEqual(agentManager.conversations["thread-a"]?.unreadCount, 3)
+    }
+
+    func testIncrementUnreadCountIsNoOpWhenViewingThatThread() {
+        let agentId = "agent-1"
+        seedThread(agentId: agentId, threadId: "thread-a")
+        agentManager.activeThreadIds[agentId] = "thread-a"
+        agentManager.activeChatThreadId = "thread-a"
+
+        agentManager.incrementUnreadCount(agentId: agentId, by: 2)
+
+        XCTAssertEqual(agentManager.conversations["thread-a"]?.unreadCount, 0,
+            "Unread must not increment for the thread the user is currently viewing")
+    }
+
+    func testIncrementUnreadCountAllowedWhenViewingDifferentThread() {
+        // User is in the chat viewing thread-b, but thread-a is the active session
+        // receiving messages. Thread-a's unread should still increment.
+        let agentId = "agent-1"
+        seedThread(agentId: agentId, threadId: "thread-a")
+        seedThread(agentId: agentId, threadId: "thread-b")
+        agentManager.activeThreadIds[agentId] = "thread-a"
+        agentManager.activeChatAgentId = agentId
+        agentManager.activeChatThreadId = "thread-b"
+
+        agentManager.incrementUnreadCount(agentId: agentId, by: 4)
+
+        XCTAssertEqual(agentManager.conversations["thread-a"]?.unreadCount, 4,
+            "Unread must increment on thread-a even though the user is in the chat, " +
+            "because the user is viewing thread-b, not thread-a")
+    }
+
+    func testIncrementUnreadCountDoesNotAffectOtherThreads() {
+        let agentId = "agent-1"
+        seedThread(agentId: agentId, threadId: "thread-a")
+        seedThread(agentId: agentId, threadId: "thread-b")
+        agentManager.activeThreadIds[agentId] = "thread-a"
+
+        agentManager.incrementUnreadCount(agentId: agentId, by: 5)
+
+        XCTAssertEqual(agentManager.conversations["thread-a"]?.unreadCount, 5)
+        XCTAssertEqual(agentManager.conversations["thread-b"]?.unreadCount, 0,
+            "Only the active thread should be incremented")
+    }
+
+    func testIncrementUnreadCountAccumulates() {
+        let agentId = "agent-1"
+        seedThread(agentId: agentId, threadId: "thread-a")
+        agentManager.activeThreadIds[agentId] = "thread-a"
+
+        agentManager.incrementUnreadCount(agentId: agentId, by: 2)
+        agentManager.incrementUnreadCount(agentId: agentId, by: 3)
+
+        XCTAssertEqual(agentManager.conversations["thread-a"]?.unreadCount, 5)
+    }
+
+    func testIncrementUnreadCountPersistsToUserDefaults() {
+        let agentId = "agent-1"
+        let threadId = "thread-persist-test"
+        seedThread(agentId: agentId, threadId: threadId)
+        agentManager.activeThreadIds[agentId] = threadId
+
+        agentManager.incrementUnreadCount(agentId: agentId, by: 7)
+
+        XCTAssertEqual(UserDefaults.standard.integer(forKey: "unreadCount_\(threadId)"), 7)
+        // Cleanup
+        UserDefaults.standard.removeObject(forKey: "unreadCount_\(threadId)")
+    }
+
+    // MARK: - clearUnreadCount(threadId:)
+
+    func testClearUnreadCountByThreadIdClearsSpecificThread() {
+        let agentId = "agent-1"
+        seedThread(agentId: agentId, threadId: "thread-a")
+        agentManager.conversations["thread-a"]?.unreadCount = 5
+
+        agentManager.clearUnreadCount(threadId: "thread-a")
+
+        XCTAssertEqual(agentManager.conversations["thread-a"]?.unreadCount, 0)
+    }
+
+    func testClearUnreadCountByThreadIdDoesNotAffectOtherThreads() {
+        let agentId = "agent-1"
+        seedThread(agentId: agentId, threadId: "thread-a")
+        seedThread(agentId: agentId, threadId: "thread-b")
+        agentManager.conversations["thread-a"]?.unreadCount = 3
+        agentManager.conversations["thread-b"]?.unreadCount = 7
+
+        agentManager.clearUnreadCount(threadId: "thread-a")
+
+        XCTAssertEqual(agentManager.conversations["thread-a"]?.unreadCount, 0)
+        XCTAssertEqual(agentManager.conversations["thread-b"]?.unreadCount, 7,
+            "Clearing thread-a must not affect thread-b's unread count")
+    }
+
+    func testClearUnreadCountByThreadIdRemovesUserDefaultsEntry() {
+        let threadId = "thread-ud-clear-test"
+        seedThread(agentId: "agent-1", threadId: threadId)
+        agentManager.conversations[threadId]?.unreadCount = 4
+        UserDefaults.standard.set(4, forKey: "unreadCount_\(threadId)")
+
+        agentManager.clearUnreadCount(threadId: threadId)
+
+        XCTAssertEqual(UserDefaults.standard.integer(forKey: "unreadCount_\(threadId)"), 0,
+            "UserDefaults entry must be removed when clearing unread count")
+    }
+
+    func testClearUnreadCountByAgentIdDelegatesToActiveThread() {
+        let agentId = "agent-1"
+        seedThread(agentId: agentId, threadId: "thread-a")
+        seedThread(agentId: agentId, threadId: "thread-b")
+        agentManager.activeThreadIds[agentId] = "thread-b"
+        agentManager.conversations["thread-a"]?.unreadCount = 3
+        agentManager.conversations["thread-b"]?.unreadCount = 5
+
+        agentManager.clearUnreadCount(agentId: agentId)
+
+        XCTAssertEqual(agentManager.conversations["thread-b"]?.unreadCount, 0,
+            "clearUnreadCount(agentId:) must clear the active thread")
+        XCTAssertEqual(agentManager.conversations["thread-a"]?.unreadCount, 3,
+            "clearUnreadCount(agentId:) must NOT clear non-active threads")
+    }
+
+    // MARK: - Thread Sidebar Unread Badge Flow
+
+    func testUnreadBadgeSurvivesChatEntry() {
+        // Simulates: messages arrive → user enters chat → badge should persist in sidebar
+        let agentId = "agent-1"
+        seedThread(agentId: agentId, threadId: "thread-a")
+        agentManager.activeThreadIds[agentId] = "thread-a"
+
+        // Messages arrive while user is away
+        agentManager.incrementUnreadCount(agentId: agentId, by: 3)
+        XCTAssertEqual(agentManager.conversations["thread-a"]?.unreadCount, 3)
+
+        // User enters chat — only sets activeChatAgentId/ThreadId, no clearUnreadCount
+        agentManager.activeChatAgentId = agentId
+        agentManager.activeChatThreadId = "thread-a"
+
+        // Badge must still be visible in the sidebar
+        XCTAssertEqual(agentManager.conversations["thread-a"]?.unreadCount, 3,
+            "Unread count must persist when entering the chat so the sidebar badge is visible")
+    }
+
+    func testUnreadBadgeClearsOnThreadTap() {
+        // Simulates: user taps a thread in sidebar → badge clears for that thread
+        let agentId = "agent-1"
+        seedThread(agentId: agentId, threadId: "thread-a")
+        seedThread(agentId: agentId, threadId: "thread-b")
+        agentManager.conversations["thread-a"]?.unreadCount = 5
+        agentManager.conversations["thread-b"]?.unreadCount = 2
+
+        // User taps thread-a in sidebar
+        agentManager.clearUnreadCount(threadId: "thread-a")
+
+        XCTAssertEqual(agentManager.conversations["thread-a"]?.unreadCount, 0,
+            "Badge must clear when the user taps the thread")
+        XCTAssertEqual(agentManager.conversations["thread-b"]?.unreadCount, 2,
+            "Other threads' badges must remain")
+    }
+
+    func testUnreadBadgeClearsOnChatDismiss() {
+        // Simulates: user leaves chat → viewed thread's badge clears
+        let agentId = "agent-1"
+        seedThread(agentId: agentId, threadId: "thread-a")
+        seedThread(agentId: agentId, threadId: "thread-b")
+        agentManager.activeThreadIds[agentId] = "thread-a"
+        agentManager.conversations["thread-a"]?.unreadCount = 4
+        agentManager.conversations["thread-b"]?.unreadCount = 2
+
+        // User is viewing thread-a
+        agentManager.activeChatAgentId = agentId
+        agentManager.activeChatThreadId = "thread-a"
+
+        // User navigates back — ContentView clears the viewed thread
+        agentManager.clearUnreadCount(threadId: agentManager.activeChatThreadId!)
+        agentManager.activeChatAgentId = nil
+        agentManager.activeChatThreadId = nil
+
+        XCTAssertEqual(agentManager.conversations["thread-a"]?.unreadCount, 0,
+            "Viewed thread's badge must clear when leaving the chat")
+        XCTAssertEqual(agentManager.conversations["thread-b"]?.unreadCount, 2,
+            "Non-viewed thread's badge must persist after leaving the chat")
+    }
+
+    func testActiveChatThreadIdDefaultsToNil() {
+        XCTAssertNil(agentManager.activeChatThreadId)
+    }
+
+    func testActiveChatThreadIdBlocksIncrementOnlyForMatchingThread() {
+        let agentId1 = "agent-1"
+        let agentId2 = "agent-2"
+        seedThread(agentId: agentId1, threadId: "thread-1a")
+        seedThread(agentId: agentId2, threadId: "thread-2a")
+        agentManager.activeThreadIds[agentId1] = "thread-1a"
+        agentManager.activeThreadIds[agentId2] = "thread-2a"
+
+        // User is viewing thread-1a
+        agentManager.activeChatThreadId = "thread-1a"
+
+        agentManager.incrementUnreadCount(agentId: agentId1, by: 1)
+        agentManager.incrementUnreadCount(agentId: agentId2, by: 1)
+
+        XCTAssertEqual(agentManager.conversations["thread-1a"]?.unreadCount, 0,
+            "Viewed thread must not increment")
+        XCTAssertEqual(agentManager.conversations["thread-2a"]?.unreadCount, 1,
+            "Other agent's thread must still increment normally")
+    }
 }

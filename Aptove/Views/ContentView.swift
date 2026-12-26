@@ -282,7 +282,12 @@ struct ContentView: View {
         }
         .onChange(of: activeChatDestination) { _, dest in
             if dest == nil {
+                // Clear unread for the thread the user was viewing
+                if let threadId = agentManager.activeChatThreadId {
+                    agentManager.clearUnreadCount(threadId: threadId)
+                }
                 agentManager.activeChatAgentId = nil
+                agentManager.activeChatThreadId = nil
                 activeThreadId = nil
             } else {
                 splitColumnVisibility = .all

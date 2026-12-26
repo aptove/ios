@@ -67,6 +67,7 @@ struct ThreadSidebarView: View {
                         .onTapGesture {
                             Task {
                                 await agentManager.switchThread(to: thread.id, for: agentId)
+                                agentManager.clearUnreadCount(threadId: thread.id)
                                 activeThreadId = thread.id
                             }
                         }

@@ -301,7 +301,7 @@ struct ChatView: View {
             .onAppear {
                 isInChat = true
                 agentManager.activeChatAgentId = agentId
-                agentManager.clearUnreadCount(agentId: agentId)
+                agentManager.activeChatThreadId = threadId
                 viewModel.setAgentManager(agentManager)
                 // Skip reload if a live tool-approval card is showing — loadMessages()
                 // strips all unanswered approval cards, which would destroy a live prompt.
