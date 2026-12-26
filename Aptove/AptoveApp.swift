@@ -61,11 +61,8 @@ struct AptoveApp: App {
     @AppStorage("isDarkMode") private var isDarkMode: Bool = true
     @AppStorage("appLanguage") private var appLanguage: String = ""
     @AppStorage("isBiometricLockEnabled") private var isBiometricLockEnabled = false
-    @Environment(\.scenePhase) private var scenePhase
     @State private var showSplash = true
     @State private var isLocked = false
-    // Persisted so the grace period survives iOS killing the process in background.
-    @AppStorage("backgroundedAtInterval") private var backgroundedAtInterval: Double = 0
 
     // Plain let — not @StateObject — so publishes from agentManager don't re-evaluate App.body.
     private let agentManager: AgentManager
@@ -115,8 +112,7 @@ struct AptoveApp: App {
                             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
                                 // Set lock BEFORE the fade starts so the lock screen is
                                 // already in place when the splash disappears.
-                                let bgDate = backgroundedAtInterval > 0 ? Date(timeIntervalSince1970: backgroundedAtInterval) : nil
-                                if BiometricLockPolicy.shouldLockOnColdStart(biometricEnabled: isBiometricLockEnabled, backgroundedAt: bgDate) { isLocked = true }
+                                if BiometricLockPolicy.shouldLockOnColdStart(biometricEnabled: isBiometricLockEnabled) { isLocked = true }
                                 withAnimation(.easeOut(duration: 0.4)) {
                                     showSplash = false
                                 }
@@ -126,16 +122,6 @@ struct AptoveApp: App {
                                 }
                             }
                         }
-                }
-            }
-            .onChange(of: scenePhase) { _, phase in
-                switch phase {
-                case .background:
-                    if isBiometricLockEnabled { backgroundedAtInterval = Date().timeIntervalSince1970 }
-                case .active:
-                    backgroundedAtInterval = 0
-                default:
-                    break
                 }
             }
         }
