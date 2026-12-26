@@ -114,7 +114,6 @@ struct CodeBlockView: View {
                         .font(.system(.caption, design: .monospaced))
                         .fontWeight(.semibold)
                         .foregroundColor(SwiftUI.Color(theme.plainTextColor))
-                    Spacer()
                     Button {
                         UIPasteboard.general.string = config.content
                     } label: {
@@ -122,6 +121,7 @@ struct CodeBlockView: View {
                             .font(.caption)
                             .foregroundColor(SwiftUI.Color(theme.plainTextColor).opacity(0.7))
                     }
+                    Spacer()
                 }
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
@@ -241,7 +241,6 @@ struct CatalystCodeBlockView: View {
                     .font(.system(.caption, design: .monospaced))
                     .fontWeight(.semibold)
                     .foregroundColor(SwiftUI.Color(theme.plainTextColor))
-                Spacer()
                 Button {
                     UIPasteboard.general.string = code
                 } label: {
@@ -249,6 +248,7 @@ struct CatalystCodeBlockView: View {
                         .font(.caption)
                         .foregroundColor(SwiftUI.Color(theme.plainTextColor).opacity(0.7))
                 }
+                Spacer()
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
