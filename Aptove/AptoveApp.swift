@@ -130,16 +130,9 @@ struct AptoveApp: App {
             }
             .onChange(of: scenePhase) { _, phase in
                 switch phase {
-                case .background, .inactive:
+                case .background:
                     if isBiometricLockEnabled { backgroundedAtInterval = Date().timeIntervalSince1970 }
                 case .active:
-                    let bgDate = backgroundedAtInterval > 0 ? Date(timeIntervalSince1970: backgroundedAtInterval) : nil
-                    if BiometricLockPolicy.shouldLockOnForeground(
-                        biometricEnabled: isBiometricLockEnabled,
-                        backgroundedAt: bgDate
-                    ) {
-                        isLocked = true
-                    }
                     backgroundedAtInterval = 0
                 default:
                     break
