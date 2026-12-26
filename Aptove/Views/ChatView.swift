@@ -75,8 +75,10 @@ struct ChatView: View {
     }
 
     private var displayedMessages: [Message] {
-        guard !isVerboseMode else { return viewModel.messages }
-        return viewModel.messages.filter { $0.type != .thought && $0.type != .toolStatus }
+        guard !isVerboseMode else {
+            return viewModel.messages.filter { !($0.sender == .agent && $0.type == .text && $0.text.isEmpty) }
+        }
+        return viewModel.messages.filter { $0.type != .thought && $0.type != .toolStatus && !($0.sender == .agent && $0.type == .text && $0.text.isEmpty) }
     }
 
     private var newMessageStartId: String? {
