@@ -535,7 +535,6 @@ class ChatViewModel: ObservableObject {
                 onThought: { thought in
                     // Display thought message
                     Task { @MainActor in
-                        self.isAgentThinking = false
                         if let thinkingId = currentThoughtId,
                            let index = self.messages.firstIndex(where: { $0.id == thinkingId }) {
                             // Accumulate thought chunks so the full inner thought is visible
@@ -565,7 +564,7 @@ class ChatViewModel: ObservableObject {
                 onToolCall: { toolTitle in
                     // Display tool status message
                     Task { @MainActor in
-                        self.isAgentThinking = false
+                        self.isAgentThinking = true
                         if let toolId = currentToolId,
                            let index = self.messages.firstIndex(where: { $0.id == toolId }) {
                             // Update existing tool message
@@ -696,9 +695,6 @@ class ChatViewModel: ObservableObject {
             isAgentThinking = false
             isSending = false
         }
-
-        isAgentThinking = false
-        isSending = false
     }
     
     func sendVoiceCorrectionRequest(_ rawTranscript: String) async {
