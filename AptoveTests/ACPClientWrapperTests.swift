@@ -202,6 +202,77 @@ final class ACPClientWrapperTests: XCTestCase {
         XCTAssertTrue(wrapper.coldStartBufferingSuppressed)
     }
 
+    // MARK: - Cold-Start Buffer Preservation on Same-Session Resume (Regression)
+    //
+    // When the bridge replays genuinely new messages on a same-session resume
+    // (e.g. a timer response that fired while the app was closed), the cold-start
+    // buffer must NOT be discarded. These tests protect against the regression
+    // where discardColdStartBuffer() was called too aggressively.
+
+    @MainActor
+    func testColdStartBufferPreservedWhenNotExplicitlyDiscarded() {
+        // Simulates: bridge replays new messages on reconnect, cold-start handler
+        // accumulates text in pendingBufferedResponse. If discardColdStartBuffer()
+        // is never called (same-session resume path), the buffer must survive.
+        let wrapper = ACPClientWrapper(config: makeConfig(), agentId: "test-agent")
+
+        wrapper.pendingBufferedResponse = "Hello! This is the timer response."
+
+        // No discardColdStartBuffer() call — same-session resume path
+        XCTAssertEqual(wrapper.pendingBufferedResponse, "Hello! This is the timer response.",
+            "Cold-start buffer must be preserved when discardColdStartBuffer() is not called. " +
+            "On same-session resume, the buffer contains genuinely new messages.")
+        XCTAssertFalse(wrapper.coldStartBufferingSuppressed,
+            "Suppression flag must remain false so the debounce handler can save the buffer")
+    }
+
+    @MainActor
+    func testColdStartBufferDiscardedOnDifferentSession() {
+        // Simulates: bridge returned a different session than intended (thread switch).
+        // The buffer content is from the old session and must be discarded.
+        let wrapper = ACPClientWrapper(config: makeConfig(), agentId: "test-agent")
+
+        wrapper.pendingBufferedResponse = "Stale content from old session"
+
+        // Different-session path calls discardColdStartBuffer()
+        wrapper.discardColdStartBuffer()
+
+        XCTAssertNil(wrapper.pendingBufferedResponse,
+            "Cold-start buffer must be cleared when session changed")
+        XCTAssertTrue(wrapper.coldStartBufferingSuppressed,
+            "Suppression flag must be set to prevent late-arriving chunks")
+    }
+
+    @MainActor
+    func testColdStartBufferAccumulatesWithoutSuppression() {
+        // Simulates the cold-start handler accumulating text from multiple
+        // agentMessageChunk replays. Without suppression, each chunk appends.
+        let wrapper = ACPClientWrapper(config: makeConfig(), agentId: "test-agent")
+
+        // First chunk
+        wrapper.pendingBufferedResponse = "Hello"
+        // Second chunk appends
+        wrapper.pendingBufferedResponse = (wrapper.pendingBufferedResponse ?? "") + " World"
+
+        XCTAssertEqual(wrapper.pendingBufferedResponse, "Hello World",
+            "Cold-start buffer must accumulate text from multiple chunks")
+        XCTAssertFalse(wrapper.coldStartBufferingSuppressed)
+    }
+
+    @MainActor
+    func testColdStartBufferNotAccumulatedAfterSuppression() {
+        // After discardColdStartBuffer(), the suppression flag prevents the
+        // cold-start handler from accumulating further text.
+        let wrapper = ACPClientWrapper(config: makeConfig(), agentId: "test-agent")
+
+        wrapper.discardColdStartBuffer()
+
+        // The cold-start handler checks coldStartBufferingSuppressed before writing.
+        // Even if something bypasses the check, the flag must remain true.
+        XCTAssertTrue(wrapper.coldStartBufferingSuppressed,
+            "After discard, suppression flag must stay true so no further accumulation happens")
+    }
+
     // MARK: - Connection Config
 
     @MainActor

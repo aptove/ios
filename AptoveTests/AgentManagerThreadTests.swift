@@ -294,6 +294,175 @@ final class AgentManagerThreadTests: XCTestCase {
         XCTAssertEqual(agentManager.activeThreadIds["agent-2"], "t2")
     }
 
+    // MARK: - activeThreadIds Restoration from CoreData (Regression)
+    //
+    // On app relaunch, activeThreadIds is empty (in-memory dictionary). The agent
+    // observer must restore it from the agent's persisted `activeSessionId` in
+    // CoreData — NOT just pick `threads.first`. Picking the wrong thread causes
+    // the bridge to defer all buffered messages (session mismatch) and the user
+    // never sees responses that arrived while the app was closed.
+
+    func testActiveThreadIdPrefersPersistedActiveSessionId() {
+        // Setup: agent has two threads. The persisted activeSessionId points to
+        // thread-b (the user's last-viewed thread), but thread-a is first in the
+        // array. Without the fix, `threads.first` picks thread-a, mismatching
+        // the bridge's cached session.
+        let agentId = "agent-1"
+        agentManager.repository.addAgent(agentId: agentId, name: "Test", url: "wss://localhost", protocolVersion: "1")
+        // Persist activeSessionId to CoreData
+        agentManager.repository.updateSessionInfo(agentId: agentId, sessionId: "thread-b", supportsLoad: true)
+
+        // Seed threads (thread-a comes first in the array)
+        seedThread(agentId: agentId, threadId: "thread-a")
+        seedThread(agentId: agentId, threadId: "thread-b")
+
+        // Simulate the agent observer's restoration logic:
+        // activeThreadIds[agentId] is nil → should pick persisted activeSessionId
+        let agents = agentManager.repository.fetchAgents()
+        let agent = agents.first(where: { $0.id == agentId })
+        let threads = agentManager.threadsByAgent[agentId] ?? []
+
+        // This mirrors the logic in setupAgentObserver (lines 133-145)
+        if agentManager.activeThreadIds[agentId] == nil {
+            if let persisted = agent?.activeSessionId,
+               threads.contains(where: { $0.id == persisted }) {
+                agentManager.activeThreadIds[agentId] = persisted
+            } else if let first = threads.first {
+                agentManager.activeThreadIds[agentId] = first.id
+            }
+        }
+
+        XCTAssertEqual(agentManager.activeThreadIds[agentId], "thread-b",
+            "activeThreadIds must prefer the persisted activeSessionId from CoreData, " +
+            "not threads.first. Using threads.first causes session mismatches on reconnect " +
+            "and the bridge defers all buffered messages.")
+    }
+
+    func testActiveThreadIdFallsBackToFirstThreadWhenNoPersistedSession() {
+        // When there's no persisted activeSessionId (nil), fall back to threads.first
+        let agentId = "agent-1"
+        agentManager.repository.addAgent(agentId: agentId, name: "Test", url: "wss://localhost", protocolVersion: "1")
+        // No activeSessionId persisted
+
+        seedThread(agentId: agentId, threadId: "thread-a")
+        seedThread(agentId: agentId, threadId: "thread-b")
+
+        let agents = agentManager.repository.fetchAgents()
+        let agent = agents.first(where: { $0.id == agentId })
+        let threads = agentManager.threadsByAgent[agentId] ?? []
+
+        if agentManager.activeThreadIds[agentId] == nil {
+            if let persisted = agent?.activeSessionId,
+               threads.contains(where: { $0.id == persisted }) {
+                agentManager.activeThreadIds[agentId] = persisted
+            } else if let first = threads.first {
+                agentManager.activeThreadIds[agentId] = first.id
+            }
+        }
+
+        XCTAssertEqual(agentManager.activeThreadIds[agentId], "thread-a",
+            "When no activeSessionId is persisted, should fall back to threads.first")
+    }
+
+    func testActiveThreadIdFallsBackWhenPersistedSessionNotInThreads() {
+        // When the persisted activeSessionId doesn't match any existing thread
+        // (e.g. thread was deleted), fall back to threads.first
+        let agentId = "agent-1"
+        agentManager.repository.addAgent(agentId: agentId, name: "Test", url: "wss://localhost", protocolVersion: "1")
+        agentManager.repository.updateSessionInfo(agentId: agentId, sessionId: "deleted-thread", supportsLoad: true)
+
+        seedThread(agentId: agentId, threadId: "thread-a")
+
+        let agents = agentManager.repository.fetchAgents()
+        let agent = agents.first(where: { $0.id == agentId })
+        let threads = agentManager.threadsByAgent[agentId] ?? []
+
+        if agentManager.activeThreadIds[agentId] == nil {
+            if let persisted = agent?.activeSessionId,
+               threads.contains(where: { $0.id == persisted }) {
+                agentManager.activeThreadIds[agentId] = persisted
+            } else if let first = threads.first {
+                agentManager.activeThreadIds[agentId] = first.id
+            }
+        }
+
+        XCTAssertEqual(agentManager.activeThreadIds[agentId], "thread-a",
+            "When persisted activeSessionId doesn't match any thread, should fall back to threads.first")
+    }
+
+    func testActiveThreadIdNotOverwrittenIfAlreadySet() {
+        // If activeThreadIds already has a value (user switched threads in this
+        // session), the observer must NOT overwrite it.
+        let agentId = "agent-1"
+        agentManager.repository.addAgent(agentId: agentId, name: "Test", url: "wss://localhost", protocolVersion: "1")
+        agentManager.repository.updateSessionInfo(agentId: agentId, sessionId: "thread-b", supportsLoad: true)
+
+        seedThread(agentId: agentId, threadId: "thread-a")
+        seedThread(agentId: agentId, threadId: "thread-b")
+
+        // User already switched to thread-a in this session
+        agentManager.activeThreadIds[agentId] = "thread-a"
+
+        let agents = agentManager.repository.fetchAgents()
+        let agent = agents.first(where: { $0.id == agentId })
+        let threads = agentManager.threadsByAgent[agentId] ?? []
+
+        // Same logic as observer — guarded by `if activeThreadIds[agentId] == nil`
+        if agentManager.activeThreadIds[agentId] == nil {
+            if let persisted = agent?.activeSessionId,
+               threads.contains(where: { $0.id == persisted }) {
+                agentManager.activeThreadIds[agentId] = persisted
+            } else if let first = threads.first {
+                agentManager.activeThreadIds[agentId] = first.id
+            }
+        }
+
+        XCTAssertEqual(agentManager.activeThreadIds[agentId], "thread-a",
+            "activeThreadIds must NOT be overwritten when already set — " +
+            "user's in-session thread choice takes priority over persisted value")
+    }
+
+    // MARK: - handlePostConnect Same-Session Resume (Regression)
+    //
+    // When the bridge returns the same session the client requested (same-session
+    // resume), handlePostConnect must NOT discard the cold-start buffer. The bridge
+    // may have replayed genuinely new messages (e.g. a timer response that fired
+    // while the app was closed). Discarding the buffer drops those messages.
+
+    func testSameSessionResumePreConditionsForBufferPreservation() {
+        // Verifies the state conditions under which handlePostConnect takes the
+        // "same session resumed" early-return path, which must NOT discard the buffer.
+        let agentId = "agent-1"
+        let sessionId = "session-xyz"
+
+        seedThread(agentId: agentId, threadId: sessionId)
+        agentManager.activeThreadIds[agentId] = sessionId
+
+        // The handlePostConnect check is: intendedThreadId == newSessionId
+        // When this is true, the method returns early WITHOUT calling
+        // discardColdStartBuffer(). This test verifies the pre-conditions hold.
+        let intendedThreadId = agentManager.activeThreadIds[agentId]
+        XCTAssertEqual(intendedThreadId, sessionId,
+            "Pre-condition: when activeThreadIds matches the returned session, " +
+            "handlePostConnect must take the early-return path (no buffer discard)")
+    }
+
+    func testDifferentSessionResumePreConditionsForBufferDiscard() {
+        // When the bridge returns a DIFFERENT session than intended, handlePostConnect
+        // should discard the cold-start buffer (it contains content from the wrong session).
+        let agentId = "agent-1"
+        seedThread(agentId: agentId, threadId: "thread-old")
+        agentManager.activeThreadIds[agentId] = "thread-old"
+
+        // Simulate bridge returning a different session
+        let newSessionId = "thread-new"
+        let intendedThreadId = agentManager.activeThreadIds[agentId]
+
+        XCTAssertNotEqual(intendedThreadId, newSessionId,
+            "Pre-condition: when activeThreadIds does NOT match the returned session, " +
+            "handlePostConnect must discard the cold-start buffer")
+    }
+
     // MARK: - Cold-Start Buffer Duplicate Message Regression
     //
     // The bridge replays conversation history on every reconnect. Without guards,

@@ -130,8 +130,18 @@ class AgentManager: ObservableObject {
                                     self.conversations[thread.id] = Conversation(agentId: agentId, threadId: thread.id, messages: persisted, unreadCount: storedUnread)
                                 }
                             }
-                            if self.activeThreadIds[agentId] == nil, let first = threads.first {
-                                self.activeThreadIds[agentId] = first.id
+                            if self.activeThreadIds[agentId] == nil {
+                                // Prefer the agent's persisted activeSessionId — this is the
+                                // thread the user was on before the app was killed. Falling
+                                // back to threads.first (most recently created) would pick an
+                                // arbitrary thread and cause buffer replay mismatches.
+                                let agent = updatedAgents.first(where: { $0.id == agentId })
+                                if let persisted = agent?.activeSessionId,
+                                   threads.contains(where: { $0.id == persisted }) {
+                                    self.activeThreadIds[agentId] = persisted
+                                } else if let first = threads.first {
+                                    self.activeThreadIds[agentId] = first.id
+                                }
                             }
                             await Task.yield()
                         }
@@ -523,12 +533,10 @@ class AgentManager: ObservableObject {
 
         if intendedThreadId == newSessionId {
             // Session was resumed — thread already exists.
-            // If the conversation already has messages, this is a reconnect and the
-            // bridge is replaying history we already have. Discard the buffer to
-            // prevent duplicate messages from appearing in the chat.
-            if let conv = conversations[newSessionId], !conv.messages.isEmpty {
-                client.discardColdStartBuffer()
-            }
+            // Do NOT discard the cold-start buffer here. The bridge may have replayed
+            // genuinely new messages (e.g. a timer response that fired while the app was
+            // closed). The cold-start debounce will fire only if agentMessageChunk text
+            // was actually accumulated; if no chunks arrived, nothing happens.
             return
         }
 
@@ -797,8 +805,22 @@ class AgentManager: ObservableObject {
             }
             Logger.connection.debug("AgentManager.connectAgent: Trying endpoint \(endpoint.transport ?? "?") @ \(url)")
 
-            // Build ConnectionConfig from Keychain credentials for this endpoint (off main thread)
-            let credentials = try? await TransportCredentialManager.retrieveAsync(for: endpointId)
+            // Build ConnectionConfig from Keychain credentials for this endpoint (off main thread).
+            // Retry once on transient Keychain failure (device locked, Keychain busy) to avoid
+            // connecting without a token and triggering a 401 that marks the endpoint invalid.
+            var credentials: TransportCredentials?
+            do {
+                credentials = try await TransportCredentialManager.retrieveAsync(for: endpointId)
+            } catch {
+                Logger.connection.warning("AgentManager.connectAgent: Keychain read failed for \(endpoint.transport ?? "?"), retrying once: \(error)")
+                try? await Task.sleep(nanoseconds: 200_000_000) // 200ms
+                do {
+                    credentials = try await TransportCredentialManager.retrieveAsync(for: endpointId)
+                } catch {
+                    Logger.connection.error("AgentManager.connectAgent: Keychain read failed twice for \(endpoint.transport ?? "?"), skipping endpoint: \(error)")
+                    continue
+                }
+            }
             let config = ConnectionConfig(
                 url: url,
                 clientId: credentials?.clientId,
@@ -1103,7 +1125,12 @@ class AgentManager: ObservableObject {
               let urlString = endpoint.url,
               let url = URL(string: urlString) else { return }
 
-        let credentials = try? await TransportCredentialManager.retrieveAsync(for: endpointId)
+        var credentials: TransportCredentials?
+        do {
+            credentials = try await TransportCredentialManager.retrieveAsync(for: endpointId)
+        } catch {
+            Logger.connection.warning("runBridgeHealthMonitor: Keychain read failed for \(endpointId): \(error)")
+        }
 
         // Build URLSession with the same auth headers as ACPClientWrapper
         let configuration = URLSessionConfiguration.default
