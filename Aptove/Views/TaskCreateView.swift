@@ -14,6 +14,7 @@ struct TaskCreateView: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage("appLanguage") private var appLanguage: String = ""
     @AppStorage("voiceLanguage") private var voiceLanguage: String = "en-US"
+    @AppStorage("isVoiceCorrectionEnabled") private var isVoiceCorrectionEnabled: Bool = true
 
     @State private var name: String
     @State private var prompt: String
@@ -339,18 +340,27 @@ struct TaskCreateView: View {
         voiceTarget = target
         voiceViewModel.onTranscriptReady = { transcript in
             voiceViewModel.recordingState = .idle
-            isCorrectingTranscript = true
-            Task {
-                let corrected = await agentManager.correctVoiceTranscript(
-                    transcript, for: agentId, language: voiceLanguage)
-                await MainActor.run {
-                    switch target {
-                    case .name:
-                        name = corrected
-                    case .prompt:
-                        prompt += (prompt.isEmpty ? "" : " ") + corrected
+            if isVoiceCorrectionEnabled {
+                isCorrectingTranscript = true
+                Task {
+                    let corrected = await agentManager.correctVoiceTranscript(
+                        transcript, for: agentId, language: voiceLanguage)
+                    await MainActor.run {
+                        switch target {
+                        case .name:
+                            name = corrected
+                        case .prompt:
+                            prompt += (prompt.isEmpty ? "" : " ") + corrected
+                        }
+                        isCorrectingTranscript = false
                     }
-                    isCorrectingTranscript = false
+                }
+            } else {
+                switch target {
+                case .name:
+                    name = transcript
+                case .prompt:
+                    prompt += (prompt.isEmpty ? "" : " ") + transcript
                 }
             }
         }

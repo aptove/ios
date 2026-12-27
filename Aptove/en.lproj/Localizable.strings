@@ -255,5 +255,11 @@
 "tts_voice_default" = "Default";
 "tts_voice_picker_title" = "Voice";
 
+/* Speech to Text */
+"stt_section_header" = "Speech to Text";
+"stt_ai_correction" = "AI Correction";
+"stt_correction_enabled_subtitle" = "AI improves speech transcription accuracy";
+"stt_correction_disabled_subtitle" = "Raw transcript used without AI correction";
+
 /* Chat - Thinking indicator */
 "thinking_indicator" = "Thinking…";

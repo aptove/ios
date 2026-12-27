@@ -12,6 +12,7 @@ struct SettingsView: View {
     @AppStorage("chatTextSize") private var chatTextSize: String = "medium"
     @AppStorage("isTTSEnabled") private var isTTSEnabled: Bool = false
     @AppStorage("ttsVoiceIdentifier") private var ttsVoiceIdentifier: String = ""
+    @AppStorage("isVoiceCorrectionEnabled") private var isVoiceCorrectionEnabled: Bool = true
     @Environment(\.tabBarHeight) private var tabBarHeight
 
     private var themeSubtitle: LocalizedStringKey {
@@ -237,6 +238,51 @@ struct SettingsView: View {
                     }
                 }
 
+                Section(header: Text("stt_section_header")) {
+                    HStack(spacing: 14) {
+                        Image(systemName: "waveform.badge.mic")
+                            .font(.system(size: 18))
+                            .foregroundColor(.white)
+                            .frame(width: 32, height: 32)
+                            .background(Color.orange)
+                            .clipShape(RoundedRectangle(cornerRadius: 8))
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("stt_ai_correction")
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.85)
+                            Text(isVoiceCorrectionEnabled ? "stt_correction_enabled_subtitle" : "stt_correction_disabled_subtitle")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                        }
+
+                        Spacer()
+
+                        Toggle("", isOn: $isVoiceCorrectionEnabled)
+                            .labelsHidden()
+                    }
+                    .padding(.vertical, 4)
+
+                    NavigationLink(destination: VoiceLanguagePickerView(voiceLanguage: $voiceLanguage)) {
+                        HStack(spacing: 14) {
+                            Image(systemName: "mic.fill")
+                                .font(.system(size: 18))
+                                .foregroundColor(.white)
+                                .frame(width: 32, height: 32)
+                                .background(Color.orange)
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
+
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Voice Language")
+                                Text(currentVoiceLanguageName)
+                                    .font(.caption)
+                                    .foregroundColor(.secondary)
+                            }
+                        }
+                        .padding(.vertical, 4)
+                    }
+                }
+
                 Section(header: Text("Language")) {
                     NavigationLink(destination: LanguagePickerView(appLanguage: $appLanguage)) {
                         HStack(spacing: 14) {
@@ -250,25 +296,6 @@ struct SettingsView: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("Language")
                                 Text(currentLanguageName)
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
-                            }
-                        }
-                        .padding(.vertical, 4)
-                    }
-
-                    NavigationLink(destination: VoiceLanguagePickerView(voiceLanguage: $voiceLanguage)) {
-                        HStack(spacing: 14) {
-                            Image(systemName: "mic.fill")
-                                .font(.system(size: 18))
-                                .foregroundColor(.white)
-                                .frame(width: 32, height: 32)
-                                .background(Color.blue)
-                                .clipShape(RoundedRectangle(cornerRadius: 8))
-
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Voice Language")
-                                Text(currentVoiceLanguageName)
                                     .font(.caption)
                                     .foregroundColor(.secondary)
                             }

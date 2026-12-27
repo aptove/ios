@@ -255,5 +255,11 @@
 "tts_voice_default" = "Varsayılan";
 "tts_voice_picker_title" = "Ses";
 
+/* Speech to Text */
+"stt_section_header" = "Konuşmadan Metne";
+"stt_ai_correction" = "Yapay Zeka Düzeltme";
+"stt_correction_enabled_subtitle" = "Yapay zeka konuşma transkripsiyonunu iyileştirir";
+"stt_correction_disabled_subtitle" = "Ham transkript yapay zeka düzeltmesi olmadan kullanılır";
+
 /* Chat - Thinking indicator */
 "thinking_indicator" = "Düşünüyor…";

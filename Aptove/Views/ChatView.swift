@@ -12,6 +12,7 @@ struct ChatView: View {
     @StateObject private var voiceViewModel = VoiceInputViewModel()
     @AppStorage("voiceLanguage") private var voiceLanguage: String = "en-US"
     @AppStorage("isVerboseMode") private var isVerboseMode: Bool = false
+    @AppStorage("isVoiceCorrectionEnabled") private var isVoiceCorrectionEnabled: Bool = true
     @AppStorage("chatTextSize") private var chatTextSize: String = "medium"
 
     let agentId: String
@@ -924,13 +925,22 @@ struct ChatView: View {
                     .foregroundColor(showAttachmentPanel ? .accentColor : .blue)
             }
             MessageTextField(text: $messageText, isFocused: $isInputFocused, onSend: sendMessage, fontSize: inputFontSize) { transcript in
-                voiceViewModel.recordingState = .processing
-                Task { await viewModel.sendVoiceCorrectionRequest(transcript) }
+                if isVoiceCorrectionEnabled {
+                    voiceViewModel.recordingState = .processing
+                    Task { await viewModel.sendVoiceCorrectionRequest(transcript) }
+                } else {
+                    messageText = transcript
+                    isInputFocused = true
+                }
             }
             if messageText.isEmpty {
                 Button {
                     voiceViewModel.onTranscriptReady = { transcript in
-                        Task { await viewModel.sendVoiceCorrectionRequest(transcript) }
+                        if isVoiceCorrectionEnabled {
+                            Task { await viewModel.sendVoiceCorrectionRequest(transcript) }
+                        } else {
+                            viewModel.voiceCorrectedText = transcript
+                        }
                     }
                     voiceViewModel.startRecording()
                 } label: {

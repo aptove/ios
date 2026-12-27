@@ -9,6 +9,7 @@ struct MemoryEntryView: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage("appLanguage") private var appLanguage: String = ""
     @AppStorage("voiceLanguage") private var voiceLanguage: String = "en-US"
+    @AppStorage("isVoiceCorrectionEnabled") private var isVoiceCorrectionEnabled: Bool = true
 
     @State private var text = ""
     @State private var isSending = false
@@ -110,12 +111,16 @@ struct MemoryEntryView: View {
             } else {
                 voiceViewModel.onTranscriptReady = { transcript in
                     voiceViewModel.recordingState = .idle
-                    isCorrectingTranscript = true
-                    Task {
-                        let corrected = await agentManager.correctVoiceTranscript(
-                            transcript, for: agentId, language: voiceLanguage)
-                        text += (text.isEmpty ? "" : " ") + corrected
-                        isCorrectingTranscript = false
+                    if isVoiceCorrectionEnabled {
+                        isCorrectingTranscript = true
+                        Task {
+                            let corrected = await agentManager.correctVoiceTranscript(
+                                transcript, for: agentId, language: voiceLanguage)
+                            text += (text.isEmpty ? "" : " ") + corrected
+                            isCorrectingTranscript = false
+                        }
+                    } else {
+                        text += (text.isEmpty ? "" : " ") + transcript
                     }
                 }
                 voiceViewModel.startRecording()
