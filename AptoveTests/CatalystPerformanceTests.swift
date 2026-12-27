@@ -39,6 +39,7 @@ final class SelectableMessageTextHeightCacheTests: XCTestCase {
         let bubble = MessageBubble(
             message: message,
             viewModel: vm,
+            chatAreaWidth: width,
             isForwardMode: false,
             isSelected: false,
             onToggleStar: {},
@@ -116,6 +117,7 @@ final class SelectableMessageTextUpdateSkipTests: XCTestCase {
         let bubble = MessageBubble(
             message: message,
             viewModel: vm,
+            chatAreaWidth: 400,
             isForwardMode: false,
             isSelected: false,
             onToggleStar: {},
@@ -285,6 +287,7 @@ final class BubbleContentWidthConsistencyTests: XCTestCase {
         let bubble1 = MessageBubble(
             message: message,
             viewModel: vm,
+            chatAreaWidth: 400,
             isForwardMode: false,
             isSelected: false,
             onToggleStar: {},
@@ -310,6 +313,7 @@ final class BubbleContentWidthConsistencyTests: XCTestCase {
         let bubble2 = MessageBubble(
             message: message2,
             viewModel: vm,
+            chatAreaWidth: 400,
             isForwardMode: false,
             isSelected: false,
             onToggleStar: {},
@@ -347,6 +351,7 @@ final class BubbleContentWidthConsistencyTests: XCTestCase {
         let bubble = MessageBubble(
             message: message,
             viewModel: vm,
+            chatAreaWidth: 400,
             isForwardMode: false,
             isSelected: false,
             onToggleStar: {},

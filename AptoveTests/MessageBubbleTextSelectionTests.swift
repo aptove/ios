@@ -35,6 +35,7 @@ final class MessageBubbleTextSelectionTests: XCTestCase {
         let bubble = MessageBubble(
             message: message,
             viewModel: vm,
+            chatAreaWidth: 400,
             isForwardMode: false,
             isSelected: false,
             onToggleStar: {},
@@ -157,6 +158,7 @@ final class MessageBubbleMarkdownRenderingTests: XCTestCase {
         let bubble = MessageBubble(
             message: message,
             viewModel: vm,
+            chatAreaWidth: 400,
             isForwardMode: false,
             isSelected: false,
             onToggleStar: {},

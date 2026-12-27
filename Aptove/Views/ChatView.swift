@@ -48,6 +48,7 @@ struct ChatView: View {
     @State private var isForwardMode = false
     @State private var selectedForwardIds = Set<String>()
     @State private var showForwardAgentPicker = false
+    @State private var chatAreaWidth: CGFloat = UIScreen.main.bounds.width
 
     @Environment(\.dismiss) private var dismiss
 
@@ -189,6 +190,10 @@ struct ChatView: View {
                 }
             }
             .background(ChatPatternBackground())
+            .background(GeometryReader { geo in
+                Color.clear.preference(key: ChatAreaWidthKey.self, value: geo.size.width)
+            })
+            .onPreferenceChange(ChatAreaWidthKey.self) { if $0 > 0 { chatAreaWidth = $0 } }
             .scrollDismissesKeyboard(.interactively)
             .simultaneousGesture(TapGesture().onEnded { isInputFocused = false; showAttachmentPanel = false; commandQuery = nil })
         }
@@ -470,6 +475,7 @@ struct ChatView: View {
             MessageBubble(
                 message: message,
                 viewModel: viewModel,
+                chatAreaWidth: chatAreaWidth,
                 isForwardMode: isForwardMode,
                 isSelected: selected,
                 onToggleStar: { viewModel.toggleStar(messageId: message.id) },
@@ -1245,6 +1251,7 @@ struct WaveformView: View {
 struct MessageBubble: View {
     let message: Message
     let viewModel: ChatViewModel
+    let chatAreaWidth: CGFloat
     let isForwardMode: Bool
     let isSelected: Bool
     let onToggleStar: () -> Void
@@ -1255,10 +1262,11 @@ struct MessageBubble: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     private var maxBubbleWidth: CGFloat {
-        // On iPad/Mac, cap at 65% since the window is wider.
-        // On iPhone, cap at 85% like WhatsApp.
-        let screenWidth = UIScreen.main.bounds.width
-        return screenWidth * (horizontalSizeClass == .regular ? 0.80 : 0.90)
+        // Use actual chat area width (passed from GeometryReader) instead of
+        // screen width — on Mac Catalyst / iPad with sidebar, the screen width
+        // is much larger than the chat pane.
+        let baseWidth = chatAreaWidth
+        return baseWidth * (horizontalSizeClass == .regular ? 0.80 : 0.85)
     }
 
     /// Measures the text to determine how wide the bubble needs to be.
@@ -1270,14 +1278,21 @@ struct MessageBubble: View {
     /// (where message.text grows with each chunk).
     @State private var _cachedBubbleWidth: CGFloat?
     @State private var _cachedBubbleTextCount: Int = -1
+    @State private var _cachedChatAreaWidth: CGFloat = -1
     private var bubbleContentWidth: CGFloat {
-        if let cached = _cachedBubbleWidth, message.text.count == _cachedBubbleTextCount { return cached }
+        if let cached = _cachedBubbleWidth,
+           message.text.count == _cachedBubbleTextCount,
+           chatAreaWidth == _cachedChatAreaWidth { return cached }
         let width = computeBubbleContentWidth()
         let count = message.text.count
-        DispatchQueue.main.async { _cachedBubbleWidth = width; _cachedBubbleTextCount = count }
+        let areaW = chatAreaWidth
+        DispatchQueue.main.async { _cachedBubbleWidth = width; _cachedBubbleTextCount = count; _cachedChatAreaWidth = areaW }
         return width
     }
     private func computeBubbleContentWidth() -> CGFloat {
+        // Agent messages always use full width — avoids jarring width
+        // growth during streaming as text arrives chunk by chunk.
+        if message.sender == .agent { return maxBubbleWidth }
         // Messages with attachments always use full width
         if message.images?.isEmpty == false || message.files?.isEmpty == false {
             return maxBubbleWidth
@@ -2190,6 +2205,11 @@ private struct ChatMessageList<Content: View>: View {
             VStack(spacing: spacing) { content }
         }
     }
+}
+
+private struct ChatAreaWidthKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
 }
 
 #Preview {
