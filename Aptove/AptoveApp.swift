@@ -5,7 +5,36 @@ import os
 
 /// AppDelegate for handling push notification registration
 class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
+    #if targetEnvironment(macCatalyst)
+    /// File descriptor kept open to hold the advisory lock for process lifetime.
+    private static var instanceLockFd: Int32 = -1
+
+    /// Attempts to acquire an exclusive file lock. Returns false if another
+    /// instance already holds it — the lock is released automatically when
+    /// the owning process exits (even on crash), so there are no stale locks.
+    private static func acquireInstanceLock() -> Bool {
+        let lockPath = (NSTemporaryDirectory() as NSString)
+            .appendingPathComponent("com.aptove.instance.lock")
+        let fd = open(lockPath, O_CREAT | O_RDWR, 0o600)
+        guard fd >= 0 else { return true }
+        if flock(fd, LOCK_EX | LOCK_NB) != 0 {
+            close(fd)
+            return false
+        }
+        instanceLockFd = fd
+        return true
+    }
+    #endif
+
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        #if targetEnvironment(macCatalyst)
+        if !Self.acquireInstanceLock() {
+            // Another instance is already running — exit to prevent reconnect
+            // storms where two processes with the same device ID continuously
+            // evict each other's bridge connection.
+            exit(0)
+        }
+        #endif
         UNUserNotificationCenter.current().delegate = self
         return true
     }

@@ -1262,14 +1262,18 @@ struct MessageBubble: View {
 
     /// Measures the text to determine how wide the bubble needs to be.
     /// Short messages get a compact bubble; long messages fill maxBubbleWidth.
-    /// Cached as @State because NSString.boundingRect is expensive and message
-    /// text never changes — without caching, every keystroke in the input field
-    /// triggers SwiftUI to re-evaluate all bubble bodies and re-measure text.
+    /// Cached as @State because NSString.boundingRect is expensive — without
+    /// caching, every keystroke in the input field triggers SwiftUI to
+    /// re-evaluate all bubble bodies and re-measure text.
+    /// The cache is keyed by text count so it invalidates during streaming
+    /// (where message.text grows with each chunk).
     @State private var _cachedBubbleWidth: CGFloat?
+    @State private var _cachedBubbleTextCount: Int = -1
     private var bubbleContentWidth: CGFloat {
-        if let cached = _cachedBubbleWidth { return cached }
+        if let cached = _cachedBubbleWidth, message.text.count == _cachedBubbleTextCount { return cached }
         let width = computeBubbleContentWidth()
-        DispatchQueue.main.async { _cachedBubbleWidth = width }
+        let count = message.text.count
+        DispatchQueue.main.async { _cachedBubbleWidth = width; _cachedBubbleTextCount = count }
         return width
     }
     private func computeBubbleContentWidth() -> CGFloat {
