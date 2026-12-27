@@ -13,6 +13,9 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
     /// instance already holds it — the lock is released automatically when
     /// the owning process exits (even on crash), so there are no stale locks.
     private static func acquireInstanceLock() -> Bool {
+        // Skip when running under XCTest — the test runner launches the app
+        // and would be killed by the lock if the main app is already running.
+        if NSClassFromString("XCTestCase") != nil { return true }
         let lockPath = (NSTemporaryDirectory() as NSString)
             .appendingPathComponent("com.aptove.instance.lock")
         let fd = open(lockPath, O_CREAT | O_RDWR, 0o600)

@@ -920,6 +920,17 @@ class AgentManager: ObservableObject {
                         return
                     }
 
+                    // Skip if the conversation already has this text as the last agent
+                    // message — this is a reconnect replaying already-read content, not
+                    // a genuinely new response. Without this guard, every auto-reconnect
+                    // re-increments the unread badge for messages the user already saw.
+                    if let threadId = self.activeThreadIds[agentId],
+                       let lastAgent = self.conversations[threadId]?.messages.last(where: { $0.sender == .agent }),
+                       lastAgent.text == text {
+                        client?.pendingBufferedResponse = nil
+                        return
+                    }
+
                     let preview = Message(text: text, sender: .agent, status: .sent, type: .text)
                     // Persist to CoreData so preview survives app restart
                     if let threadId = self.activeThreadIds[agentId],
