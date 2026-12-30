@@ -32,9 +32,6 @@ class HandsFreeCoordinator: ObservableObject {
     private var originalOnRecognitionError: ((Error) -> Void)?
     private var recordingStateCancellable: AnyCancellable?
 
-    // Barge-in echo suppression: timestamp when TTS started speaking
-    private var ttsStartTime: Date?
-
     // Streaming TTS: speak sentences as they arrive instead of waiting for full response
     private var streamBuffer = ""
     private var sentenceQueue: [String] = []
@@ -173,7 +170,6 @@ class HandsFreeCoordinator: ObservableObject {
         }
 
         state = .idle
-        ttsStartTime = nil
         agentId = nil
         chatViewModel = nil
         voiceInputViewModel = nil
@@ -355,7 +351,7 @@ class HandsFreeCoordinator: ObservableObject {
         }
     }
 
-    /// Speaks the next sentence from the queue. On first call, sets up state and barge-in.
+    /// Speaks the next sentence from the queue. On first call, sets up state.
     /// Audio session is already pre-activated in startSession() — no async delay here.
     private func speakNextSentence(isFirst: Bool) {
         guard !sentenceQueue.isEmpty else { return }
@@ -365,16 +361,11 @@ class HandsFreeCoordinator: ObservableObject {
         if isFirst {
             state = .speaking
             updateNowPlayingInfo()
-            ttsStartTime = Date()
         }
 
         SpeechSynthesisManager.shared.speak(sentence)
         isTTSPlaying = true
         hasSpokenInCurrentStream = true
-
-        if isFirst && Self.isHeadphonesConnected() {
-            startBargeInListening()
-        }
     }
 
     /// Called when TTS finishes speaking one sentence. Plays the next queued sentence
@@ -392,21 +383,6 @@ class HandsFreeCoordinator: ObservableObject {
         // else: queue empty but still streaming — wait for more chunks
     }
 
-    /// Returns true when audio output is routed through headphones or an external device,
-    /// meaning the device microphone won't pick up TTS speaker output.
-    nonisolated private static func isHeadphonesConnected() -> Bool {
-        let outputs = AVAudioSession.sharedInstance().currentRoute.outputs
-        return outputs.contains { output in
-            switch output.portType {
-            case .headphones, .bluetoothA2DP, .bluetoothHFP, .bluetoothLE,
-                 .airPlay, .carAudio:
-                return true
-            default:
-                return false
-            }
-        }
-    }
-
     /// Activates a .playAndRecord audio session for simultaneous TTS and mic input.
     nonisolated private static func activatePlayAndRecordSession() async {
         let session = AVAudioSession.sharedInstance()
@@ -419,74 +395,11 @@ class HandsFreeCoordinator: ObservableObject {
         }
     }
 
-    /// Start speech recognition during TTS so the user can interrupt by speaking.
-    private func startBargeInListening() {
-        guard let vm = voiceInputViewModel else { return }
-
-        // Observe .processing state for banner update after barge-in
-        recordingStateCancellable = vm.$recordingState
-            .sink { [weak self] recordingState in
-                guard let self, self.state == .listening,
-                      case .processing = recordingState else { return }
-                self.state = .processing
-                self.updateNowPlayingInfo()
-            }
-
-        // Skip audio session activation — we already set .playAndRecord above
-        vm.skipAudioSessionActivation = true
-
-        vm.onPartialTranscript = { [weak self] partialText in
-            guard let self, self.state == .speaking else { return }
-
-            // Grace period: ignore partial transcripts in the first 1.5s after TTS starts.
-            // AEC needs time to calibrate; early recognitions are likely echo artifacts.
-            if let start = self.ttsStartTime, Date().timeIntervalSince(start) < 1.5 {
-                Logger.handsFree.debug("Barge-in suppressed (grace period): \"\(partialText)\"")
-                return
-            }
-
-            // Minimum length: require 3+ words to trigger barge-in.
-            // Echo artifacts from AEC leakage tend to be short, fragmented text.
-            let words = partialText.split(separator: " ")
-            guard words.count >= 3 else {
-                Logger.handsFree.debug("Barge-in suppressed (too short, \(words.count) words): \"\(partialText)\"")
-                return
-            }
-
-            Logger.handsFree.debug("Barge-in detected: \"\(partialText)\" — stopping TTS")
-            SpeechSynthesisManager.shared.stop()
-            vm.onPartialTranscript = nil
-            // Discard any queued sentences — the user is taking over
-            self.sentenceQueue.removeAll()
-            self.streamBuffer = ""
-            self.isStreamingSpeech = false
-            self.isTTSPlaying = false
-            self.hasSpokenInCurrentStream = false
-            self.state = .listening
-            self.updateNowPlayingInfo()
-            // Recognition continues — silence timer and onTranscriptReady handle the rest
-        }
-
-        vm.onTranscriptReady = { [weak self] transcript in
-            Logger.handsFree.debug("onTranscriptReady fired: \"\(transcript)\"")
-            Task { @MainActor in self?.handleTranscript(transcript) }
-        }
-        vm.startRecording()
-    }
-
     private func handleTTSComplete() {
         guard isActive else { return }
         turnCount += 1
         Logger.handsFree.debug("Turn \(self.turnCount) complete — listening again")
-
-        // If barge-in already started recognition, just update state
-        if let vm = voiceInputViewModel, vm.recordingState.isActiveRecording {
-            vm.onPartialTranscript = nil
-            state = .listening
-            updateNowPlayingInfo()
-        } else {
-            beginListening()
-        }
+        beginListening()
     }
 
     // MARK: - Error handling
