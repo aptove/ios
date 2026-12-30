@@ -521,7 +521,7 @@ struct ChatView: View {
         HStack(spacing: 4) {
             Button { if let onDismiss { onDismiss() } else { dismiss() } } label: {
                 Image(systemName: "chevron.left")
-                    .font(.system(size: 21, weight: .semibold))
+                    .font(.system(size: 27, weight: .semibold))
                     .foregroundColor(.accentColor)
                     .frame(width: 44, height: 44)
             }
@@ -561,7 +561,7 @@ struct ChatView: View {
     private var handsFreeButton: some View {
         Button { toggleHandsFree() } label: {
             Image(systemName: handsFreeCoordinator.isActive ? "headphones.circle.fill" : "headphones.circle")
-                .font(.system(size: 22))
+                .font(.system(size: 27))
                 .foregroundColor(handsFreeCoordinator.isActive ? .green : .accentColor)
                 .frame(width: 44, height: 44)
         }
@@ -589,7 +589,7 @@ struct ChatView: View {
                 showThreadSwitcher = true
             } label: {
                 Image(systemName: "square.stack")
-                    .font(.system(size: 20))
+                    .font(.system(size: 27))
                     .foregroundColor(.accentColor)
                     .frame(width: 44, height: 44)
             }
@@ -959,7 +959,7 @@ struct ChatView: View {
                 }
             } label: {
                 Image(systemName: "plus")
-                    .font(.system(size: 25))
+                    .font(.system(size: 27))
                     .foregroundColor(showAttachmentPanel ? .accentColor : .blue)
             }
             MessageTextField(text: $messageText, isFocused: $isInputFocused, onSend: sendMessage, fontSize: inputFontSize) { transcript in
@@ -982,12 +982,12 @@ struct ChatView: View {
                     }
                     voiceViewModel.startRecording()
                 } label: {
-                    Image(systemName: "mic").font(.system(size: 25)).foregroundColor(.blue)
+                    Image(systemName: "mic").font(.system(size: 27)).foregroundColor(.blue)
                 }
                 .disabled(viewModel.isVoiceCorrectionPending)
             } else {
                 Button { sendMessage() } label: {
-                    Image(systemName: "arrow.up.circle.fill").font(.system(size: 25)).foregroundColor(.blue)
+                    Image(systemName: "arrow.up.circle.fill").font(.system(size: 27)).foregroundColor(.blue)
                 }
                 .disabled(viewModel.isSending)
             }
@@ -1848,7 +1848,7 @@ struct MessageBubble: View {
                         }
                     } label: {
                         Image(systemName: "chevron.down")
-                            .font(.system(size: 20, weight: .bold))
+                            .font(.system(size: 27, weight: .bold))
                             .foregroundStyle(.primary)
                             .padding(8)
                             .background(.ultraThinMaterial)
