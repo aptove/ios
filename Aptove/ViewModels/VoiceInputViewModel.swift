@@ -1,6 +1,7 @@
 import Foundation
 import AVFoundation
 import Speech
+import os
 
 enum RecordingState {
     case idle
@@ -26,11 +27,26 @@ class VoiceInputViewModel: ObservableObject {
     @Published var onDeviceUnavailable: Bool = false
 
     var onTranscriptReady: ((String) -> Void)?
+    /// Fires on each non-empty partial recognition result. Used by hands-free for barge-in detection.
+    var onPartialTranscript: ((String) -> Void)?
+
+    /// When true, skip audio session deactivation on stop (hands-free keeps session alive between turns).
+    var skipAudioSessionDeactivation: Bool = false
+    /// When true, skip audio session activation on start (coordinator manages the session category).
+    var skipAudioSessionActivation: Bool = false
+    /// Allows coordinator to intercept recognition errors (e.g. timeout code 209).
+    var onRecognitionError: ((Error) -> Void)?
+    /// When set (seconds), auto-calls stopRecording() after this much silence following speech.
+    /// Used by hands-free mode so the user doesn't need to tap a button.
+    var autoStopSilenceInterval: TimeInterval? = nil
 
     private var audioEngine: AVAudioEngine?
     private var recognitionRequest: SFSpeechAudioBufferRecognitionRequest?
     private var recognitionTask: SFSpeechRecognitionTask?
     private var speechRecognizer: SFSpeechRecognizer? = SFSpeechRecognizer(locale: Locale.current)
+    private var silenceTimer: Timer?
+    private var hasReceivedSpeech = false
+    private var lastPartialTranscript: String = ""
 
     func updateLocale(_ identifier: String) {
         speechRecognizer = SFSpeechRecognizer(locale: Locale(identifier: identifier))
@@ -80,7 +96,9 @@ class VoiceInputViewModel: ObservableObject {
             DispatchQueue.main.async { self?.elapsedSeconds += 1 }
         }
         do {
-            try await Self.activateAudioSession()
+            if !skipAudioSessionActivation {
+                try await Self.activateAudioSession()
+            }
 
             let audioSession = AVAudioSession.sharedInstance()
             NotificationCenter.default.addObserver(
@@ -104,8 +122,11 @@ class VoiceInputViewModel: ObservableObject {
             recognitionRequest = request
 
             let inputNode = engine.inputNode
-            let recordingFormat = inputNode.outputFormat(forBus: 0)
-            inputNode.installTap(onBus: 0, bufferSize: 1024, format: recordingFormat) { [weak self] buffer, _ in
+            // Use nil format to let AVAudioEngine pick the native hardware format.
+            // Explicitly querying outputFormat(forBus:0) can return an invalid format
+            // (0 sample rate) when the audio session category was changed externally
+            // (e.g. hands-free .playAndRecord mode).
+            inputNode.installTap(onBus: 0, bufferSize: 1024, format: nil) { [weak self] buffer, _ in
                 request.append(buffer)
                 guard let channelData = buffer.floatChannelData?[0] else { return }
                 let frameLen = Int(buffer.frameLength)
@@ -130,9 +151,16 @@ class VoiceInputViewModel: ObservableObject {
                     guard let self = self else { return }
 
                     if let error = error {
+                        Logger.handsFree.error("Recognition error: \(error.localizedDescription) (domain=\((error as NSError).domain) code=\((error as NSError).code))")
                         // Ignore cancellation errors (happen when stopRecording is called)
                         let nsError = error as NSError
                         if nsError.domain == "kAFAssistantErrorDomain" && nsError.code == 216 {
+                            return
+                        }
+                        // Let coordinator handle errors (e.g. timeout restart)
+                        if let handler = self.onRecognitionError {
+                            self.stopEngine()
+                            handler(error)
                             return
                         }
                         self.stopEngine()
@@ -140,11 +168,32 @@ class VoiceInputViewModel: ObservableObject {
                         return
                     }
 
-                    if let result = result, result.isFinal {
-                        let transcript = result.bestTranscription.formattedString
-                        self.stopEngine()
-                        // Stay in .processing — caller resets to .idle when AI response is ready
-                        self.onTranscriptReady?(transcript)
+                    if let result = result {
+                        let text = result.bestTranscription.formattedString
+                        Logger.handsFree.debug("Recognition result (isFinal=\(result.isFinal)): \"\(text)\"")
+
+                        if !result.isFinal {
+                            // Track last non-empty partial for fallback
+                            if !text.isEmpty {
+                                self.lastPartialTranscript = text
+                                self.onPartialTranscript?(text)
+                            }
+                            // Reset silence timer for auto-stop
+                            if let interval = self.autoStopSilenceInterval {
+                                self.hasReceivedSpeech = !text.isEmpty
+                                self.silenceTimer?.invalidate()
+                                if self.hasReceivedSpeech {
+                                    self.silenceTimer = Timer.scheduledTimer(withTimeInterval: interval, repeats: false) { [weak self] _ in
+                                        DispatchQueue.main.async { self?.stopRecording() }
+                                    }
+                                }
+                            }
+                        } else {
+                            // isFinal — use last partial as fallback if final is empty
+                            let transcript = text.isEmpty ? self.lastPartialTranscript : text
+                            self.stopEngine()
+                            self.onTranscriptReady?(transcript)
+                        }
                     }
                 }
             }
@@ -198,6 +247,10 @@ class VoiceInputViewModel: ObservableObject {
         onDeviceUnavailable = false
         recordingTimer?.invalidate()
         recordingTimer = nil
+        silenceTimer?.invalidate()
+        silenceTimer = nil
+        hasReceivedSpeech = false
+        lastPartialTranscript = ""
         audioEngine?.inputNode.removeTap(onBus: 0)
         audioEngine?.stop()
         audioEngine = nil
@@ -206,8 +259,10 @@ class VoiceInputViewModel: ObservableObject {
         recognitionTask?.cancel()
         recognitionTask = nil
         NotificationCenter.default.removeObserver(self, name: AVAudioSession.interruptionNotification, object: nil)
-        Task.detached {
-            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        if !skipAudioSessionDeactivation {
+            Task.detached {
+                try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+            }
         }
     }
 

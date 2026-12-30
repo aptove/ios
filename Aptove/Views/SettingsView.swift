@@ -1,7 +1,7 @@
 import SwiftUI
 import Speech
 import LocalAuthentication
-import AVFoundation
+
 
 struct SettingsView: View {
     @AppStorage("isDarkMode") private var isDarkMode: Bool = true
@@ -65,11 +65,15 @@ struct SettingsView: View {
     }
 
     private var currentTTSVoiceName: String {
-        guard !ttsVoiceIdentifier.isEmpty,
-              let voice = AVSpeechSynthesisVoice(identifier: ttsVoiceIdentifier) else {
+        guard !ttsVoiceIdentifier.isEmpty else {
             return NSLocalizedString("tts_voice_default", comment: "")
         }
-        return voice.name
+        let language = UserDefaults.standard.string(forKey: "voiceLanguage") ?? "en-US"
+        let voices = SpeechSynthesisManager.shared.availableVoices(forLanguage: language)
+        if let match = voices.first(where: { $0.identifier == ttsVoiceIdentifier }) {
+            return match.name
+        }
+        return NSLocalizedString("tts_voice_default", comment: "")
     }
 
     private var currentVoiceLanguageName: String {

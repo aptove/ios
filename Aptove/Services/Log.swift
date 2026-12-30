@@ -24,4 +24,7 @@ extension Logger {
 
     /// App lifecycle
     static let app = Logger(subsystem: subsystem, category: "app")
+
+    /// Hands-free voice conversation mode
+    static let handsFree = Logger(subsystem: subsystem, category: "handsFree")
 }

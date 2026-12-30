@@ -1,5 +1,4 @@
 import SwiftUI
-import AVFoundation
 
 struct TTSVoicePickerView: View {
     @Binding var selectedVoiceId: String
@@ -8,26 +7,18 @@ struct TTSVoicePickerView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.tabBarHeight) private var tabBarHeight
 
-    private var voices: [AVSpeechSynthesisVoice] {
-        let langPrefix = String(voiceLanguage.prefix(2))
-        let filtered = AVSpeechSynthesisVoice.speechVoices()
-            .filter { $0.language.hasPrefix(langPrefix) }
-            .sorted { lhs, rhs in
-                if lhs.quality.rawValue != rhs.quality.rawValue {
-                    return lhs.quality.rawValue > rhs.quality.rawValue
-                }
-                return lhs.name < rhs.name
-            }
-        if filtered.isEmpty {
-            return AVSpeechSynthesisVoice.speechVoices().sorted { $0.name < $1.name }
+    private var voices: [VoiceInfo] {
+        let result = SpeechSynthesisManager.shared.availableVoices(forLanguage: voiceLanguage)
+        if result.isEmpty {
+            return SpeechSynthesisManager.shared.availableVoices(forLanguage: "en")
         }
-        return filtered
+        return result
     }
 
-    private func qualityBadge(_ quality: AVSpeechSynthesisVoiceQuality) -> String? {
+    private func qualityBadge(_ quality: String) -> String? {
         switch quality {
-        case .premium: return "Premium"
-        case .enhanced: return "Enhanced"
+        case "premium": return "Premium"
+        case "enhanced": return "Enhanced"
         default: return nil
         }
     }

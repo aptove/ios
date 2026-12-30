@@ -31,7 +31,7 @@ extension Bundle {
 }
 
 enum SidebarAction: Equatable {
-    case memory, task, clearSession, computer
+    case memory, task, clearSession, computer, handsFree
 }
 
 struct ChatDestination: Hashable {
@@ -317,25 +317,33 @@ struct ContentView: View {
                     Logger.push.debug("App became ACTIVE (initial launch — skipping reconnect)")
                     break
                 }
-                Logger.push.debug("App became ACTIVE — reconnecting agents (0.5s delay for in-flight disconnect)")
-                Task {
-                    try? await Task.sleep(nanoseconds: 500_000_000)
-                    agentManager.autoConnectAllAgents()
-                    agentManager.recheckAuthStatusForAllAgents()
+                if agentManager.isHandsFreeActive {
+                    Logger.push.debug("App became ACTIVE — hands-free active, connections intact")
+                } else {
+                    Logger.push.debug("App became ACTIVE — reconnecting agents (0.5s delay for in-flight disconnect)")
+                    Task {
+                        try? await Task.sleep(nanoseconds: 500_000_000)
+                        agentManager.autoConnectAllAgents()
+                        agentManager.recheckAuthStatusForAllAgents()
+                    }
                 }
             case .inactive:
                 Logger.push.debug("App became INACTIVE (transitioning)")
             case .background:
                 hasGoneToBackground = true
-                Logger.push.debug("App entered BACKGROUND — closing WebSocket so bridge detects disconnect and pushes")
-                final class BGTaskBox: @unchecked Sendable { var id = UIBackgroundTaskIdentifier.invalid }
-                let bgTask = BGTaskBox()
-                bgTask.id = UIApplication.shared.beginBackgroundTask(withName: "ws-background-disconnect") {
-                    UIApplication.shared.endBackgroundTask(bgTask.id)
-                }
-                Task {
-                    await agentManager.disconnectAll()
-                    UIApplication.shared.endBackgroundTask(bgTask.id)
+                if agentManager.isHandsFreeActive {
+                    Logger.push.debug("App entered BACKGROUND — hands-free active, keeping connection alive")
+                } else {
+                    Logger.push.debug("App entered BACKGROUND — closing WebSocket so bridge detects disconnect and pushes")
+                    final class BGTaskBox: @unchecked Sendable { var id = UIBackgroundTaskIdentifier.invalid }
+                    let bgTask = BGTaskBox()
+                    bgTask.id = UIApplication.shared.beginBackgroundTask(withName: "ws-background-disconnect") {
+                        UIApplication.shared.endBackgroundTask(bgTask.id)
+                    }
+                    Task {
+                        await agentManager.disconnectAll()
+                        UIApplication.shared.endBackgroundTask(bgTask.id)
+                    }
                 }
             @unknown default:
                 break

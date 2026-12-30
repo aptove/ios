@@ -10,6 +10,7 @@ struct ChatView: View {
     @EnvironmentObject var agentManager: AgentManager
     @StateObject private var viewModel: ChatViewModel
     @StateObject private var voiceViewModel = VoiceInputViewModel()
+    @StateObject private var handsFreeCoordinator = HandsFreeCoordinator()
     @AppStorage("voiceLanguage") private var voiceLanguage: String = "en-US"
     @AppStorage("isVerboseMode") private var isVerboseMode: Bool = false
     @AppStorage("isVoiceCorrectionEnabled") private var isVoiceCorrectionEnabled: Bool = true
@@ -213,6 +214,15 @@ struct ChatView: View {
             }
             bridgeMismatchBanner
             authWarningBanner
+            if handsFreeCoordinator.isActive {
+                HandsFreeStatusBanner(
+                    state: handsFreeCoordinator.state,
+                    turnCount: handsFreeCoordinator.turnCount,
+                    stateLabel: handsFreeCoordinator.stateLabel,
+                    onStop: { handsFreeCoordinator.stopSession() }
+                )
+                .padding(.vertical, 4)
+            }
             messageScrollView
             Divider()
             inputPanelView
@@ -357,6 +367,7 @@ struct ChatView: View {
             }
             .onDisappear {
                 isInChat = false
+                if handsFreeCoordinator.isActive { handsFreeCoordinator.stopSession() }
                 viewModel.cleanup()
                 // Do NOT clear activeChatAgentId here — onDisappear fires when the app
                 // backgrounds (not just on navigation). Keeping it set lets
@@ -374,6 +385,7 @@ struct ChatView: View {
                 case .task: showTaskCreate = true
                 case .clearSession: showClearSessionAlert = true
                 case .computer: openComputerFileBrowser()
+                case .handsFree: toggleHandsFree()
                 }
             }
     }
@@ -534,6 +546,7 @@ struct ChatView: View {
             }
             .buttonStyle(.plain)
 
+            handsFreeButton
             // Thread switcher — only shown on compact (iPhone) width; iPad uses sidebar
             threadSwitcherButton
         }
@@ -543,6 +556,28 @@ struct ChatView: View {
         .contentShape(Rectangle())
         .background(Color(.systemBackground))
         .simultaneousGesture(TapGesture().onEnded { isInputFocused = false })
+    }
+
+    private var handsFreeButton: some View {
+        Button { toggleHandsFree() } label: {
+            Image(systemName: handsFreeCoordinator.isActive ? "headphones.circle.fill" : "headphones.circle")
+                .font(.system(size: 22))
+                .foregroundColor(handsFreeCoordinator.isActive ? .green : .accentColor)
+                .frame(width: 44, height: 44)
+        }
+    }
+
+    private func toggleHandsFree() {
+        if handsFreeCoordinator.isActive {
+            handsFreeCoordinator.stopSession()
+        } else {
+            handsFreeCoordinator.startSession(
+                agentId: agentId,
+                chatViewModel: viewModel,
+                voiceInputViewModel: voiceViewModel,
+                agentManager: agentManager
+            )
+        }
     }
 
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -703,7 +738,10 @@ struct ChatView: View {
     @ViewBuilder
     private var inputAreaView: some View {
         VStack(spacing: 0) {
-            if isForwardMode {
+            if handsFreeCoordinator.isActive {
+                // Input is managed by HandsFreeCoordinator — hide the normal input bar
+                EmptyView()
+            } else if isForwardMode {
                 forwardModeToolbar
             } else if voiceViewModel.recordingState.isActiveRecording {
                 voiceRecordingView

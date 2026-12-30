@@ -52,6 +52,10 @@ class AgentManager: ObservableObject {
     /// ContentView observes this and pushes the ChatDestination; reset to nil immediately.
     @Published var forwardNavigationRequest: String? = nil
 
+    /// Set by HandsFreeCoordinator — prevents background disconnect while voice loop is active.
+    @Published var isHandsFreeActive: Bool = false
+    var handsFreeAgentId: String?
+
     private let clientCache = ClientCache()
     let repository: AgentRepository
     let messageRepository = MessageRepository()

@@ -255,6 +255,15 @@
 "tts_voice_default" = "Default";
 "tts_voice_picker_title" = "Voice";
 
+/* Hands-Free */
+"hands_free_listening" = "Listening...";
+"hands_free_processing" = "Converting speech to text...";
+"hands_free_correcting" = "Processing speech...";
+"hands_free_sending" = "Waiting for response...";
+"hands_free_speaking" = "Speaking...";
+"hands_free_paused" = "Paused";
+"hands_free_error" = "Error — retrying...";
+
 /* Speech to Text */
 "stt_section_header" = "Speech to Text";
 "stt_ai_correction" = "AI Correction";

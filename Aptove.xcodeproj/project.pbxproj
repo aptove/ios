@@ -7,416 +7,490 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		2107F8AEB322F6221C4BDC72 /* AppKitSpeech.bundle in Embed Plugins */ = {isa = PBXBuildFile; fileRef = FE6B910B897A768F6E400229 /* AppKitSpeech.bundle */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		40009955795094B1AEDD6A54 /* HandsFreeCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 509ED4CD173474E00EE2E38F /* HandsFreeCoordinator.swift */; };
 		77A746FDBE3394CB8B6A2412 /* TTSVoicePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11F04BD6AC2012047987E1C7 /* TTSVoicePickerView.swift */; };
 		795C4B7EADE02FBAA73FFEBB /* SpeechSynthesisManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5558426D811E9FD7FA76EF6B /* SpeechSynthesisManager.swift */; };
+		98DA0470767AC59AFF723235 /* SpeechBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9ECF243A0AED89CD34DF368 /* SpeechBridge.swift */; };
 		B1727C9AB09042D381FC9FE6 /* BiometricLockPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D7EF324F41E42B9B9868F2B /* BiometricLockPolicy.swift */; };
 		BCCCBB7F366B411684AD4FAE /* BiometricLockTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C8FD8CC2CEC475B8B74F949 /* BiometricLockTests.swift */; };
-		'C800000000000030' = {isa = PBXBuildFile; productRef = C800000000000031; };
-		'C800000000000032' = {isa = PBXBuildFile; productRef = C800000000000033; };
-		'C800000000000034' = {isa = PBXBuildFile; productRef = C800000000000035; };
-		'C800000000000061' = {isa = PBXBuildFile; fileRef = C800000000000060; };
-		'C800000000000083' = {isa = PBXBuildFile; fileRef = C800000000000082; };
-		'C800000000000091' = {isa = PBXBuildFile; fileRef = C800000000000090; };
-		'C8000000000000A1' = {isa = PBXBuildFile; fileRef = C800000000000002; };
-		'C8000000000000A3' = {isa = PBXBuildFile; fileRef = C800000000000004; };
-		'C8000000000000A5' = {isa = PBXBuildFile; fileRef = C800000000000006; };
-		'C8000000000000A7' = {isa = PBXBuildFile; fileRef = C800000000000008; };
-		'C8000000000000AA' = {isa = PBXBuildFile; fileRef = C80000000000000B; };
-		'C8000000000000AC' = {isa = PBXBuildFile; fileRef = C80000000000000D; };
-		'C8000000000000AE' = {isa = PBXBuildFile; fileRef = C80000000000000F; };
-		'C8000000000000B0' = {isa = PBXBuildFile; fileRef = C800000000000011; };
-		'C8000000000000B2' = {isa = PBXBuildFile; fileRef = C800000000000013; };
-		'C8000000000000B4' = {isa = PBXBuildFile; fileRef = C800000000000015; };
-		'C8000000000000B6' = {isa = PBXBuildFile; fileRef = C800000000000017; };
-		'C8000000000000B8' = {isa = PBXBuildFile; fileRef = C800000000000019; };
-		'C8000000000000BC' = {isa = PBXBuildFile; fileRef = C80000000000001D; };
-		'C8000000000000BE' = {isa = PBXBuildFile; fileRef = C80000000000001F; };
-		'C8000000000000C0' = {isa = PBXBuildFile; fileRef = C800000000000021; };
-		'C8000000000000C2' = {isa = PBXBuildFile; fileRef = C800000000000023; };
-		'C8000000000000C4' = {isa = PBXBuildFile; fileRef = C800000000000050; };
-		'C8000000000000C6' = {isa = PBXBuildFile; fileRef = C800000000000051; };
-		'C8000000000000C8' = {isa = PBXBuildFile; fileRef = C800000000000052; };
-		'C8000000000000CA' = {isa = PBXBuildFile; fileRef = C800000000000053; };
-		'C8000000000000CC' = {isa = PBXBuildFile; fileRef = C800000000000054; };
-		'C800000000000100' = {isa = PBXBuildFile; fileRef = C800000000000101; };
-		'C800000000000200' = {isa = PBXBuildFile; fileRef = C800000000000201; };
-		'C800000000000202' = {isa = PBXBuildFile; fileRef = C800000000000203; };
-		'C800000000000204' = {isa = PBXBuildFile; fileRef = C800000000000205; };
-		'C800000000000206' = {isa = PBXBuildFile; fileRef = C800000000000207; };
-		'C800000000000208' = {isa = PBXBuildFile; fileRef = C800000000000209; };
-		'C80000000000020A' = {isa = PBXBuildFile; fileRef = C80000000000020B; };
-		'C80000000000020C' = {isa = PBXBuildFile; fileRef = C80000000000020D; };
-		'C80000000000020E' = {isa = PBXBuildFile; fileRef = C80000000000020F; };
-		'C800000000000210' = {isa = PBXBuildFile; fileRef = C800000000000211; };
-		'C800000000000212' = {isa = PBXBuildFile; fileRef = C800000000000213; };
-		'C800000000000220' = {isa = PBXBuildFile; fileRef = C800000000000221; };
-		'C800000000000222' = {isa = PBXBuildFile; fileRef = C800000000000223; };
-		'C800000000000226' = {isa = PBXBuildFile; fileRef = C800000000000227; };
-		'C800000000000228' = {isa = PBXBuildFile; fileRef = C800000000000229; };
-		'C800000000000230' = {isa = PBXBuildFile; fileRef = C800000000000231; };
-		'C800000000000300' = {isa = PBXBuildFile; productRef = C800000000000301; };
-		'C800000000000303' = {isa = PBXBuildFile; fileRef = C800000000000304; };
-		'C800000000000306' = {isa = PBXBuildFile; fileRef = C800000000000305; };
-		'C800000000000308' = {isa = PBXBuildFile; fileRef = C800000000000307; };
-		'C80000000000030A' = {isa = PBXBuildFile; fileRef = C800000000000309; };
-		'C80000000000030C' = {isa = PBXBuildFile; fileRef = C80000000000030B; };
-		'C80000000000030E' = {isa = PBXBuildFile; fileRef = C80000000000030D; };
-		'C800000000000310' = {isa = PBXBuildFile; fileRef = C80000000000030F; };
-		'C800000000000312' = {isa = PBXBuildFile; fileRef = C800000000000311; };
-		'C800000000000314' = {isa = PBXBuildFile; fileRef = C800000000000313; };
-		'C800000000000400' = {isa = PBXBuildFile; productRef = C800000000000404; };
-		'C800000000000401' = {isa = PBXBuildFile; fileRef = C800000000000402; };
-		'C800000000000501' = {isa = PBXBuildFile; fileRef = C800000000000500; };
-		'C800000000000503' = {isa = PBXBuildFile; fileRef = C800000000000502; };
-		'C800000000000505' = {isa = PBXBuildFile; fileRef = C800000000000504; };
-		'C800000000000600' = {isa = PBXBuildFile; fileRef = C800000000000601; };
-		'C800000000000700' = {isa = PBXBuildFile; fileRef = C800000000000701; };
-		'C800000000000801' = {isa = PBXBuildFile; fileRef = C800000000000800; };
-		'C800000000000803' = {isa = PBXBuildFile; fileRef = C800000000000802; };
-		'C800000000000805' = {isa = PBXBuildFile; fileRef = C800000000000804; };
-		'C800000000000807' = {isa = PBXBuildFile; fileRef = C800000000000806; };
-		'C800000000000901' = {isa = PBXBuildFile; fileRef = C800000000000900; };
-		'C800000000000A02' = {isa = PBXBuildFile; fileRef = C800000000000A01; };
-		'C800000000000A04' = {isa = PBXBuildFile; fileRef = C800000000000A03; };
-		'C800000000000B00' = {isa = PBXBuildFile; fileRef = C800000000000B01; };
-		'C800000000000B02' = {isa = PBXBuildFile; fileRef = C800000000000B03; };
-		'C800000000000B04' = {isa = PBXBuildFile; fileRef = C800000000000B05; };
-		'C800000000000B06' = {isa = PBXBuildFile; fileRef = C800000000000B07; };
-		'C800000000000C01' = {isa = PBXBuildFile; fileRef = C800000000000C00; };
-		'C800000000000C03' = {isa = PBXBuildFile; fileRef = C800000000000C02; };
-		'C800000000000C05' = {isa = PBXBuildFile; fileRef = C800000000000C04; };
-		'C800000000000C07' = {isa = PBXBuildFile; fileRef = C800000000000C06; };
-		'C800000000000C09' = {isa = PBXBuildFile; fileRef = C800000000000C08; };
-		'C800000000000C0B' = {isa = PBXBuildFile; fileRef = C800000000000C0A; };
-		'C800000000000C0D' = {isa = PBXBuildFile; fileRef = C800000000000C0C; };
-		'C800000000000C0E' = {isa = PBXBuildFile; fileRef = C800000000000C0F; };
-		'C800000000000C10' = {isa = PBXBuildFile; fileRef = C800000000000C11; };
-		'C800000000000D00' = {isa = PBXBuildFile; fileRef = C800000000000D01; };
-		'C800000000000E00' = {isa = PBXBuildFile; fileRef = C800000000000E01; };
-		'C800000000000F00' = {isa = PBXBuildFile; fileRef = C800000000000F01; };
+		C1949F0A2329C74B49B802D7 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 495091C32E095427C0386239 /* Cocoa.framework */; };
+		C800000000000030 /* ACP in Frameworks */ = {isa = PBXBuildFile; productRef = C800000000000031 /* ACP */; };
+		C800000000000032 /* ACPHTTP in Frameworks */ = {isa = PBXBuildFile; productRef = C800000000000033 /* ACPHTTP */; };
+		C800000000000034 /* ACPModel in Frameworks */ = {isa = PBXBuildFile; productRef = C800000000000035 /* ACPModel */; };
+		C800000000000061 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000060 /* SettingsView.swift */; };
+		C800000000000083 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = C800000000000082 /* Localizable.strings */; };
+		C800000000000091 /* VoiceInputViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000090 /* VoiceInputViewModel.swift */; };
+		C8000000000000A1 /* AptoveApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000002 /* AptoveApp.swift */; };
+		C8000000000000A3 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000004 /* ContentView.swift */; };
+		C8000000000000A5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C800000000000006 /* Assets.xcassets */; };
+		C8000000000000A7 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C800000000000008 /* Preview Assets.xcassets */; };
+		C8000000000000AA /* Agent.swift in Sources */ = {isa = PBXBuildFile; fileRef = C80000000000000B /* Agent.swift */; };
+		C8000000000000AC /* Message.swift in Sources */ = {isa = PBXBuildFile; fileRef = C80000000000000D /* Message.swift */; };
+		C8000000000000AE /* Conversation.swift in Sources */ = {isa = PBXBuildFile; fileRef = C80000000000000F /* Conversation.swift */; };
+		C8000000000000B0 /* ConnectionConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000011 /* ConnectionConfig.swift */; };
+		C8000000000000B2 /* KeychainManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000013 /* KeychainManager.swift */; };
+		C8000000000000B4 /* AgentManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000015 /* AgentManager.swift */; };
+		C8000000000000B6 /* ACPClientWrapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000017 /* ACPClientWrapper.swift */; };
+		C8000000000000B8 /* QRScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000019 /* QRScannerView.swift */; };
+		C8000000000000BC /* AgentListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C80000000000001D /* AgentListView.swift */; };
+		C8000000000000BE /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C80000000000001F /* ChatView.swift */; };
+		C8000000000000C0 /* QRScannerViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000021 /* QRScannerViewModel.swift */; };
+		C8000000000000C2 /* ChatViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000023 /* ChatViewModel.swift */; };
+		C8000000000000C4 /* PairingService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000050 /* PairingService.swift */; };
+		C8000000000000C6 /* ManualPairingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000051 /* ManualPairingView.swift */; };
+		C8000000000000C8 /* AgentConfigurationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000052 /* AgentConfigurationView.swift */; };
+		C8000000000000CA /* AgentConfigurationViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000053 /* AgentConfigurationViewModel.swift */; };
+		C8000000000000CC /* PushNotificationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000054 /* PushNotificationManager.swift */; };
+		C800000000000100 /* ACPClientWrapperTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000101 /* ACPClientWrapperTests.swift */; };
+		C800000000000200 /* CoreDataStack.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000201 /* CoreDataStack.swift */; };
+		C800000000000202 /* Agent+CoreDataClass.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000203 /* Agent+CoreDataClass.swift */; };
+		C800000000000204 /* Agent+CoreDataProperties.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000205 /* Agent+CoreDataProperties.swift */; };
+		C800000000000206 /* AgentEntityMapping.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000207 /* AgentEntityMapping.swift */; };
+		C800000000000208 /* Message+CoreDataClass.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000209 /* Message+CoreDataClass.swift */; };
+		C80000000000020A /* Message+CoreDataProperties.swift in Sources */ = {isa = PBXBuildFile; fileRef = C80000000000020B /* Message+CoreDataProperties.swift */; };
+		C80000000000020C /* ConnectionStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = C80000000000020D /* ConnectionStatus.swift */; };
+		C80000000000020E /* AgentRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = C80000000000020F /* AgentRepository.swift */; };
+		C800000000000210 /* UserDefaultsMigrator.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000211 /* UserDefaultsMigrator.swift */; };
+		C800000000000212 /* Aptove.xcdatamodeld in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000213 /* Aptove.xcdatamodeld */; };
+		C800000000000220 /* AgentRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000221 /* AgentRepositoryTests.swift */; };
+		C800000000000222 /* UserDefaultsMigratorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000223 /* UserDefaultsMigratorTests.swift */; };
+		C800000000000226 /* TransportEndpoint+CoreDataClass.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000227 /* TransportEndpoint+CoreDataClass.swift */; };
+		C800000000000228 /* TransportEndpoint+CoreDataProperties.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000229 /* TransportEndpoint+CoreDataProperties.swift */; };
+		C800000000000230 /* TransportCredentials.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000231 /* TransportCredentials.swift */; };
+		C800000000000300 /* MarkdownUI in Frameworks */ = {isa = PBXBuildFile; productRef = C800000000000301 /* MarkdownUI */; };
+		C800000000000303 /* MessageRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000304 /* MessageRepository.swift */; };
+		C800000000000306 /* SplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000305 /* SplashView.swift */; };
+		C800000000000308 /* MemoryEntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000307 /* MemoryEntryView.swift */; };
+		C80000000000030A /* CameraCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000309 /* CameraCapture.swift */; };
+		C80000000000030C /* ChatPatternBackground.swift in Sources */ = {isa = PBXBuildFile; fileRef = C80000000000030B /* ChatPatternBackground.swift */; };
+		C80000000000030E /* ComputerFileService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C80000000000030D /* ComputerFileService.swift */; };
+		C800000000000310 /* ComputerFileBrowserView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C80000000000030F /* ComputerFileBrowserView.swift */; };
+		C800000000000312 /* FileViewerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000311 /* FileViewerView.swift */; };
+		C800000000000314 /* StarredMessagesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000313 /* StarredMessagesView.swift */; };
+		C800000000000400 /* Splash in Frameworks */ = {isa = PBXBuildFile; productRef = C800000000000404 /* Splash */; };
+		C800000000000401 /* SplashHighlighter.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000402 /* SplashHighlighter.swift */; };
+		C800000000000501 /* FeatureRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000500 /* FeatureRegistry.swift */; };
+		C800000000000503 /* TransportProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000502 /* TransportProvider.swift */; };
+		C800000000000505 /* AvatarStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000504 /* AvatarStore.swift */; };
+		C800000000000600 /* PairingURLParseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000601 /* PairingURLParseTests.swift */; };
+		C800000000000700 /* NativeQRScannerRepresentable.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000701 /* NativeQRScannerRepresentable.swift */; };
+		C800000000000801 /* ScheduledTask.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000800 /* ScheduledTask.swift */; };
+		C800000000000803 /* TasksListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000802 /* TasksListView.swift */; };
+		C800000000000805 /* TaskCreateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000804 /* TaskCreateView.swift */; };
+		C800000000000807 /* Log.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000806 /* Log.swift */; };
+		C800000000000901 /* AgentIdenticon.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000900 /* AgentIdenticon.swift */; };
+		C800000000000A02 /* HljsResources.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000A01 /* HljsResources.swift */; };
+		C800000000000A04 /* BiometricLockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000A03 /* BiometricLockView.swift */; };
+		C800000000000B00 /* VoiceCorrectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000B01 /* VoiceCorrectionTests.swift */; };
+		C800000000000B02 /* AgentDedupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000B03 /* AgentDedupTests.swift */; };
+		C800000000000B04 /* ToolApprovalFlowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000B05 /* ToolApprovalFlowTests.swift */; };
+		C800000000000B06 /* MessageBubbleTextSelectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000B07 /* MessageBubbleTextSelectionTests.swift */; };
+		C800000000000C01 /* Thread+CoreDataClass.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000C00 /* Thread+CoreDataClass.swift */; };
+		C800000000000C03 /* Thread+CoreDataProperties.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000C02 /* Thread+CoreDataProperties.swift */; };
+		C800000000000C05 /* ThreadRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000C04 /* ThreadRepository.swift */; };
+		C800000000000C07 /* ThreadMigrator.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000C06 /* ThreadMigrator.swift */; };
+		C800000000000C09 /* ConversationThread.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000C08 /* ConversationThread.swift */; };
+		C800000000000C0B /* ThreadSidebarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000C0A /* ThreadSidebarView.swift */; };
+		C800000000000C0D /* ThreadSwitcherView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000C0C /* ThreadSwitcherView.swift */; };
+		C800000000000C0E /* ThreadRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000C0F /* ThreadRepositoryTests.swift */; };
+		C800000000000C10 /* ThreadSidebarViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000C11 /* ThreadSidebarViewTests.swift */; };
+		C800000000000D00 /* AgentManagerThreadTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000D01 /* AgentManagerThreadTests.swift */; };
+		C800000000000E00 /* MessageOrderingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000E01 /* MessageOrderingTests.swift */; };
+		C800000000000F00 /* CatalystPerformanceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C800000000000F01 /* CatalystPerformanceTests.swift */; };
+		E66B2FD591D234F1BB12446E /* AppKitSpeechProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC5AFE0B66BD424580683F7E /* AppKitSpeechProvider.swift */; };
+		F284853AA6C9340FD6FD7BD3 /* HandsFreeStatusBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C0C67B52A0935EE4341754C /* HandsFreeStatusBanner.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		'C800000000000107' = {
+		03E40A5004F1DB0230DD5041 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
-			containerPortal = C800000000000039;
+			containerPortal = C800000000000039 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = DF2C08A7714EEB0206B0B09C;
+			remoteInfo = AppKitSpeech;
+		};
+		C800000000000107 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C800000000000039 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = C80000000000002D;
 			remoteInfo = Aptove;
 		};
 /* End PBXContainerItemProxy section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		3CB7878825C8761E52DB5A8F /* Embed Plugins */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				2107F8AEB322F6221C4BDC72 /* AppKitSpeech.bundle in Embed Plugins */,
+			);
+			name = "Embed Plugins";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		004749FA2A8F2EA7CC5465B0 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		11F04BD6AC2012047987E1C7 /* TTSVoicePickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = TTSVoicePickerView.swift; path = Aptove/Views/TTSVoicePickerView.swift; sourceTree = SOURCE_ROOT; };
 		3D7EF324F41E42B9B9868F2B /* BiometricLockPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BiometricLockPolicy.swift; sourceTree = "<group>"; };
+		495091C32E095427C0386239 /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk/System/Library/Frameworks/Cocoa.framework; sourceTree = DEVELOPER_DIR; };
+		509ED4CD173474E00EE2E38F /* HandsFreeCoordinator.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HandsFreeCoordinator.swift; sourceTree = "<group>"; };
 		5558426D811E9FD7FA76EF6B /* SpeechSynthesisManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SpeechSynthesisManager.swift; path = Aptove/Services/SpeechSynthesisManager.swift; sourceTree = SOURCE_ROOT; };
+		5C0C67B52A0935EE4341754C /* HandsFreeStatusBanner.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HandsFreeStatusBanner.swift; sourceTree = "<group>"; };
 		6C8FD8CC2CEC475B8B74F949 /* BiometricLockTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = BiometricLockTests.swift; path = AptoveTests/BiometricLockTests.swift; sourceTree = SOURCE_ROOT; };
-		'C800000000000001' = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Aptove.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		'C800000000000002' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AptoveApp.swift; sourceTree = "<group>"; };
-		'C800000000000004' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
-		'C800000000000006' = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		'C800000000000008' = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
-		'C80000000000000B' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Agent.swift; sourceTree = "<group>"; };
-		'C80000000000000D' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Message.swift; sourceTree = "<group>"; };
-		'C80000000000000F' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Conversation.swift; sourceTree = "<group>"; };
-		'C800000000000011' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionConfig.swift; sourceTree = "<group>"; };
-		'C800000000000013' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainManager.swift; sourceTree = "<group>"; };
-		'C800000000000015' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentManager.swift; sourceTree = "<group>"; };
-		'C800000000000017' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ACPClientWrapper.swift; sourceTree = "<group>"; };
-		'C800000000000019' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRScannerView.swift; sourceTree = "<group>"; };
-		'C80000000000001D' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentListView.swift; sourceTree = "<group>"; };
-		'C80000000000001F' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatView.swift; sourceTree = "<group>"; };
-		'C800000000000021' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRScannerViewModel.swift; sourceTree = "<group>"; };
-		'C800000000000023' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatViewModel.swift; sourceTree = "<group>"; };
-		'C800000000000050' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PairingService.swift; sourceTree = "<group>"; };
-		'C800000000000051' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManualPairingView.swift; sourceTree = "<group>"; };
-		'C800000000000052' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentConfigurationView.swift; sourceTree = "<group>"; };
-		'C800000000000053' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentConfigurationViewModel.swift; sourceTree = "<group>"; };
-		'C800000000000054' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushNotificationManager.swift; sourceTree = "<group>"; };
-		'C800000000000055' = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Aptove.entitlements; sourceTree = "<group>"; };
-		'C800000000000060' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
-		'C800000000000080' = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
-		'C800000000000081' = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/Localizable.strings; sourceTree = "<group>"; };
-		'C800000000000090' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceInputViewModel.swift; sourceTree = "<group>"; };
-		'C800000000000101' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ACPClientWrapperTests.swift; path = AptoveTests/ACPClientWrapperTests.swift; sourceTree = SOURCE_ROOT; };
-		'C800000000000201' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreDataStack.swift; sourceTree = "<group>"; };
-		'C800000000000203' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Agent+CoreDataClass.swift"; sourceTree = "<group>"; };
-		'C800000000000205' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Agent+CoreDataProperties.swift"; sourceTree = "<group>"; };
-		'C800000000000207' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentEntityMapping.swift; sourceTree = "<group>"; };
-		'C800000000000209' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Message+CoreDataClass.swift"; sourceTree = "<group>"; };
-		'C80000000000020B' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Message+CoreDataProperties.swift"; sourceTree = "<group>"; };
-		'C80000000000020D' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionStatus.swift; sourceTree = "<group>"; };
-		'C80000000000020F' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentRepository.swift; sourceTree = "<group>"; };
-		'C800000000000211' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDefaultsMigrator.swift; sourceTree = "<group>"; };
-		'C800000000000213' = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodeld; path = Aptove.xcdatamodeld; sourceTree = "<group>"; };
-		'C800000000000221' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AgentRepositoryTests.swift; path = AptoveTests/Data/AgentRepositoryTests.swift; sourceTree = SOURCE_ROOT; };
-		'C800000000000223' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = UserDefaultsMigratorTests.swift; path = AptoveTests/Data/UserDefaultsMigratorTests.swift; sourceTree = SOURCE_ROOT; };
-		'C800000000000227' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TransportEndpoint+CoreDataClass.swift"; sourceTree = "<group>"; };
-		'C800000000000229' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TransportEndpoint+CoreDataProperties.swift"; sourceTree = "<group>"; };
-		'C800000000000231' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransportCredentials.swift; sourceTree = "<group>"; };
-		'C800000000000304' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageRepository.swift; sourceTree = "<group>"; };
-		'C800000000000305' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashView.swift; sourceTree = "<group>"; };
-		'C800000000000307' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryEntryView.swift; sourceTree = "<group>"; };
-		'C800000000000309' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraCapture.swift; sourceTree = "<group>"; };
-		'C80000000000030B' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatPatternBackground.swift; sourceTree = "<group>"; };
-		'C80000000000030D' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComputerFileService.swift; sourceTree = "<group>"; };
-		'C80000000000030F' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComputerFileBrowserView.swift; sourceTree = "<group>"; };
-		'C800000000000311' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileViewerView.swift; sourceTree = "<group>"; };
-		'C800000000000313' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StarredMessagesView.swift; sourceTree = "<group>"; };
-		'C800000000000402' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashHighlighter.swift; sourceTree = "<group>"; };
-		'C800000000000500' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeatureRegistry.swift; sourceTree = "<group>"; };
-		'C800000000000502' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransportProvider.swift; sourceTree = "<group>"; };
-		'C800000000000504' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvatarStore.swift; sourceTree = "<group>"; };
-		'C800000000000601' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PairingURLParseTests.swift; path = AptoveTests/PairingURLParseTests.swift; sourceTree = SOURCE_ROOT; };
-		'C800000000000701' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeQRScannerRepresentable.swift; sourceTree = "<group>"; };
-		'C800000000000800' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduledTask.swift; sourceTree = "<group>"; };
-		'C800000000000802' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TasksListView.swift; sourceTree = "<group>"; };
-		'C800000000000804' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskCreateView.swift; sourceTree = "<group>"; };
-		'C800000000000806' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Log.swift; sourceTree = "<group>"; };
-		'C800000000000900' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentIdenticon.swift; sourceTree = "<group>"; };
-		'C800000000000A01' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HljsResources.swift; sourceTree = "<group>"; };
-		'C800000000000A03' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BiometricLockView.swift; sourceTree = "<group>"; };
-		'C800000000000B01' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = VoiceCorrectionTests.swift; path = AptoveTests/VoiceCorrectionTests.swift; sourceTree = SOURCE_ROOT; };
-		'C800000000000B03' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AgentDedupTests.swift; path = AptoveTests/AgentDedupTests.swift; sourceTree = SOURCE_ROOT; };
-		'C800000000000B05' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ToolApprovalFlowTests.swift; path = AptoveTests/ToolApprovalFlowTests.swift; sourceTree = SOURCE_ROOT; };
-		'C800000000000B07' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MessageBubbleTextSelectionTests.swift; path = AptoveTests/MessageBubbleTextSelectionTests.swift; sourceTree = SOURCE_ROOT; };
-		'C800000000000C00' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Thread+CoreDataClass.swift"; sourceTree = "<group>"; };
-		'C800000000000C02' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Thread+CoreDataProperties.swift"; sourceTree = "<group>"; };
-		'C800000000000C04' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThreadRepository.swift; sourceTree = "<group>"; };
-		'C800000000000C06' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThreadMigrator.swift; sourceTree = "<group>"; };
-		'C800000000000C08' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationThread.swift; sourceTree = "<group>"; };
-		'C800000000000C0A' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThreadSidebarView.swift; sourceTree = "<group>"; };
-		'C800000000000C0C' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThreadSwitcherView.swift; sourceTree = "<group>"; };
-		'C800000000000C0F' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ThreadRepositoryTests.swift; path = AptoveTests/Data/ThreadRepositoryTests.swift; sourceTree = SOURCE_ROOT; };
-		'C800000000000C11' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ThreadSidebarViewTests.swift; path = AptoveTests/ThreadSidebarViewTests.swift; sourceTree = SOURCE_ROOT; };
-		'C800000000000D01' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AgentManagerThreadTests.swift; path = AptoveTests/AgentManagerThreadTests.swift; sourceTree = SOURCE_ROOT; };
-		'C800000000000E01' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MessageOrderingTests.swift; path = AptoveTests/MessageOrderingTests.swift; sourceTree = SOURCE_ROOT; };
-		'C800000000000F01' = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CatalystPerformanceTests.swift; path = AptoveTests/CatalystPerformanceTests.swift; sourceTree = SOURCE_ROOT; };
+		C800000000000001 /* Aptove.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Aptove.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C800000000000002 /* AptoveApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AptoveApp.swift; sourceTree = "<group>"; };
+		C800000000000004 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		C800000000000006 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		C800000000000008 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
+		C80000000000000B /* Agent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Agent.swift; sourceTree = "<group>"; };
+		C80000000000000D /* Message.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Message.swift; sourceTree = "<group>"; };
+		C80000000000000F /* Conversation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Conversation.swift; sourceTree = "<group>"; };
+		C800000000000011 /* ConnectionConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionConfig.swift; sourceTree = "<group>"; };
+		C800000000000013 /* KeychainManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainManager.swift; sourceTree = "<group>"; };
+		C800000000000015 /* AgentManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentManager.swift; sourceTree = "<group>"; };
+		C800000000000017 /* ACPClientWrapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ACPClientWrapper.swift; sourceTree = "<group>"; };
+		C800000000000019 /* QRScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRScannerView.swift; sourceTree = "<group>"; };
+		C80000000000001D /* AgentListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentListView.swift; sourceTree = "<group>"; };
+		C80000000000001F /* ChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatView.swift; sourceTree = "<group>"; };
+		C800000000000021 /* QRScannerViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRScannerViewModel.swift; sourceTree = "<group>"; };
+		C800000000000023 /* ChatViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatViewModel.swift; sourceTree = "<group>"; };
+		C800000000000050 /* PairingService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PairingService.swift; sourceTree = "<group>"; };
+		C800000000000051 /* ManualPairingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManualPairingView.swift; sourceTree = "<group>"; };
+		C800000000000052 /* AgentConfigurationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentConfigurationView.swift; sourceTree = "<group>"; };
+		C800000000000053 /* AgentConfigurationViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentConfigurationViewModel.swift; sourceTree = "<group>"; };
+		C800000000000054 /* PushNotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushNotificationManager.swift; sourceTree = "<group>"; };
+		C800000000000055 /* Aptove.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Aptove.entitlements; sourceTree = "<group>"; };
+		C800000000000060 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		C800000000000080 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		C800000000000081 /* tr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/Localizable.strings; sourceTree = "<group>"; };
+		C800000000000090 /* VoiceInputViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceInputViewModel.swift; sourceTree = "<group>"; };
+		C800000000000101 /* ACPClientWrapperTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ACPClientWrapperTests.swift; path = AptoveTests/ACPClientWrapperTests.swift; sourceTree = SOURCE_ROOT; };
+		C800000000000201 /* CoreDataStack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreDataStack.swift; sourceTree = "<group>"; };
+		C800000000000203 /* Agent+CoreDataClass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Agent+CoreDataClass.swift"; sourceTree = "<group>"; };
+		C800000000000205 /* Agent+CoreDataProperties.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Agent+CoreDataProperties.swift"; sourceTree = "<group>"; };
+		C800000000000207 /* AgentEntityMapping.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentEntityMapping.swift; sourceTree = "<group>"; };
+		C800000000000209 /* Message+CoreDataClass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Message+CoreDataClass.swift"; sourceTree = "<group>"; };
+		C80000000000020B /* Message+CoreDataProperties.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Message+CoreDataProperties.swift"; sourceTree = "<group>"; };
+		C80000000000020D /* ConnectionStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionStatus.swift; sourceTree = "<group>"; };
+		C80000000000020F /* AgentRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentRepository.swift; sourceTree = "<group>"; };
+		C800000000000211 /* UserDefaultsMigrator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDefaultsMigrator.swift; sourceTree = "<group>"; };
+		C800000000000213 /* Aptove.xcdatamodeld */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodeld; path = Aptove.xcdatamodeld; sourceTree = "<group>"; };
+		C800000000000221 /* AgentRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AgentRepositoryTests.swift; path = AptoveTests/Data/AgentRepositoryTests.swift; sourceTree = SOURCE_ROOT; };
+		C800000000000223 /* UserDefaultsMigratorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = UserDefaultsMigratorTests.swift; path = AptoveTests/Data/UserDefaultsMigratorTests.swift; sourceTree = SOURCE_ROOT; };
+		C800000000000227 /* TransportEndpoint+CoreDataClass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TransportEndpoint+CoreDataClass.swift"; sourceTree = "<group>"; };
+		C800000000000229 /* TransportEndpoint+CoreDataProperties.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TransportEndpoint+CoreDataProperties.swift"; sourceTree = "<group>"; };
+		C800000000000231 /* TransportCredentials.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransportCredentials.swift; sourceTree = "<group>"; };
+		C800000000000304 /* MessageRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MessageRepository.swift; sourceTree = "<group>"; };
+		C800000000000305 /* SplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashView.swift; sourceTree = "<group>"; };
+		C800000000000307 /* MemoryEntryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryEntryView.swift; sourceTree = "<group>"; };
+		C800000000000309 /* CameraCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraCapture.swift; sourceTree = "<group>"; };
+		C80000000000030B /* ChatPatternBackground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatPatternBackground.swift; sourceTree = "<group>"; };
+		C80000000000030D /* ComputerFileService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComputerFileService.swift; sourceTree = "<group>"; };
+		C80000000000030F /* ComputerFileBrowserView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComputerFileBrowserView.swift; sourceTree = "<group>"; };
+		C800000000000311 /* FileViewerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileViewerView.swift; sourceTree = "<group>"; };
+		C800000000000313 /* StarredMessagesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StarredMessagesView.swift; sourceTree = "<group>"; };
+		C800000000000402 /* SplashHighlighter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashHighlighter.swift; sourceTree = "<group>"; };
+		C800000000000500 /* FeatureRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeatureRegistry.swift; sourceTree = "<group>"; };
+		C800000000000502 /* TransportProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransportProvider.swift; sourceTree = "<group>"; };
+		C800000000000504 /* AvatarStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvatarStore.swift; sourceTree = "<group>"; };
+		C800000000000601 /* PairingURLParseTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PairingURLParseTests.swift; path = AptoveTests/PairingURLParseTests.swift; sourceTree = SOURCE_ROOT; };
+		C800000000000701 /* NativeQRScannerRepresentable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeQRScannerRepresentable.swift; sourceTree = "<group>"; };
+		C800000000000800 /* ScheduledTask.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduledTask.swift; sourceTree = "<group>"; };
+		C800000000000802 /* TasksListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TasksListView.swift; sourceTree = "<group>"; };
+		C800000000000804 /* TaskCreateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskCreateView.swift; sourceTree = "<group>"; };
+		C800000000000806 /* Log.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Log.swift; sourceTree = "<group>"; };
+		C800000000000900 /* AgentIdenticon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentIdenticon.swift; sourceTree = "<group>"; };
+		C800000000000A01 /* HljsResources.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HljsResources.swift; sourceTree = "<group>"; };
+		C800000000000A03 /* BiometricLockView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BiometricLockView.swift; sourceTree = "<group>"; };
+		C800000000000B01 /* VoiceCorrectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = VoiceCorrectionTests.swift; path = AptoveTests/VoiceCorrectionTests.swift; sourceTree = SOURCE_ROOT; };
+		C800000000000B03 /* AgentDedupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AgentDedupTests.swift; path = AptoveTests/AgentDedupTests.swift; sourceTree = SOURCE_ROOT; };
+		C800000000000B05 /* ToolApprovalFlowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ToolApprovalFlowTests.swift; path = AptoveTests/ToolApprovalFlowTests.swift; sourceTree = SOURCE_ROOT; };
+		C800000000000B07 /* MessageBubbleTextSelectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MessageBubbleTextSelectionTests.swift; path = AptoveTests/MessageBubbleTextSelectionTests.swift; sourceTree = SOURCE_ROOT; };
+		C800000000000C00 /* Thread+CoreDataClass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Thread+CoreDataClass.swift"; sourceTree = "<group>"; };
+		C800000000000C02 /* Thread+CoreDataProperties.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Thread+CoreDataProperties.swift"; sourceTree = "<group>"; };
+		C800000000000C04 /* ThreadRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThreadRepository.swift; sourceTree = "<group>"; };
+		C800000000000C06 /* ThreadMigrator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThreadMigrator.swift; sourceTree = "<group>"; };
+		C800000000000C08 /* ConversationThread.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationThread.swift; sourceTree = "<group>"; };
+		C800000000000C0A /* ThreadSidebarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThreadSidebarView.swift; sourceTree = "<group>"; };
+		C800000000000C0C /* ThreadSwitcherView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThreadSwitcherView.swift; sourceTree = "<group>"; };
+		C800000000000C0F /* ThreadRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ThreadRepositoryTests.swift; path = AptoveTests/Data/ThreadRepositoryTests.swift; sourceTree = SOURCE_ROOT; };
+		C800000000000C11 /* ThreadSidebarViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ThreadSidebarViewTests.swift; path = AptoveTests/ThreadSidebarViewTests.swift; sourceTree = SOURCE_ROOT; };
+		C800000000000D01 /* AgentManagerThreadTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AgentManagerThreadTests.swift; path = AptoveTests/AgentManagerThreadTests.swift; sourceTree = SOURCE_ROOT; };
+		C800000000000E01 /* MessageOrderingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MessageOrderingTests.swift; path = AptoveTests/MessageOrderingTests.swift; sourceTree = SOURCE_ROOT; };
+		C800000000000F01 /* CatalystPerformanceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CatalystPerformanceTests.swift; path = AptoveTests/CatalystPerformanceTests.swift; sourceTree = SOURCE_ROOT; };
+		C9ECF243A0AED89CD34DF368 /* SpeechBridge.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SpeechBridge.swift; sourceTree = "<group>"; };
+		DC5AFE0B66BD424580683F7E /* AppKitSpeechProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppKitSpeechProvider.swift; sourceTree = "<group>"; };
 		E27B6F572F4BE96D00311836 /* AptoveTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AptoveTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		FE6B910B897A768F6E400229 /* AppKitSpeech.bundle */ = {isa = PBXFileReference; explicitFileType = "wrapper.plug-in"; includeInIndex = 0; path = AppKitSpeech.bundle; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		'C800000000000024' = {
+		C800000000000024 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				C800000000000030,
-				C800000000000032,
-				C800000000000034,
-				C800000000000300,
-				C800000000000400,
+				C800000000000030 /* ACP in Frameworks */,
+				C800000000000032 /* ACPHTTP in Frameworks */,
+				C800000000000034 /* ACPModel in Frameworks */,
+				C800000000000300 /* MarkdownUI in Frameworks */,
+				C800000000000400 /* Splash in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		'C800000000000110' = {
+		C800000000000110 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E96F9C669E68646AB88C2446 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C1949F0A2329C74B49B802D7 /* Cocoa.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		'C800000000000025' = {
+		20B5AC0FB2D633B589BB4D62 /* AppKitSpeech */ = {
 			isa = PBXGroup;
 			children = (
-				C800000000000026,
-				C800000000000218,
-				C800000000000027,
+				DC5AFE0B66BD424580683F7E /* AppKitSpeechProvider.swift */,
+				004749FA2A8F2EA7CC5465B0 /* Info.plist */,
+			);
+			name = AppKitSpeech;
+			path = AppKitSpeech;
+			sourceTree = "<group>";
+		};
+		A66B58F4816188B28381CB38 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				C516975874CB693771F814C1 /* OS X */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		C516975874CB693771F814C1 /* OS X */ = {
+			isa = PBXGroup;
+			children = (
+				495091C32E095427C0386239 /* Cocoa.framework */,
+			);
+			name = "OS X";
+			sourceTree = "<group>";
+		};
+		C800000000000025 = {
+			isa = PBXGroup;
+			children = (
+				C800000000000026 /* Aptove */,
+				C800000000000218 /* AptoveTests */,
+				C800000000000027 /* Products */,
 				5558426D811E9FD7FA76EF6B /* SpeechSynthesisManager.swift */,
 				11F04BD6AC2012047987E1C7 /* TTSVoicePickerView.swift */,
+				A66B58F4816188B28381CB38 /* Frameworks */,
+				20B5AC0FB2D633B589BB4D62 /* AppKitSpeech */,
 			);
 			sourceTree = "<group>";
 		};
-		'C800000000000026' = {
+		C800000000000026 /* Aptove */ = {
 			isa = PBXGroup;
 			children = (
-				C800000000000002,
-				C800000000000082,
-				C800000000000055,
-				C800000000000214,
-				C800000000000028,
-				C800000000000029,
-				C80000000000002A,
-				C80000000000002B,
-				C800000000000A00,
-				C800000000000006,
-				C80000000000002C,
+				C800000000000002 /* AptoveApp.swift */,
+				C800000000000082 /* Localizable.strings */,
+				C800000000000055 /* Aptove.entitlements */,
+				C800000000000214 /* Data */,
+				C800000000000028 /* Views */,
+				C800000000000029 /* ViewModels */,
+				C80000000000002A /* Models */,
+				C80000000000002B /* Services */,
+				C800000000000A00 /* Resources */,
+				C800000000000006 /* Assets.xcassets */,
+				C80000000000002C /* Preview Content */,
 			);
 			path = Aptove;
 			sourceTree = "<group>";
 		};
-		'C800000000000027' = {
+		C800000000000027 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				C800000000000001,
+				C800000000000001 /* Aptove.app */,
 				E27B6F572F4BE96D00311836 /* AptoveTests.xctest */,
+				FE6B910B897A768F6E400229 /* AppKitSpeech.bundle */,
 			);
 			name = Products;
 			sourceTree = "<group>";
 		};
-		'C800000000000028' = {
+		C800000000000028 /* Views */ = {
 			isa = PBXGroup;
 			children = (
-				C800000000000004,
-				C800000000000019,
-				C800000000000701,
-				C800000000000051,
-				C80000000000001D,
-				C800000000000C0A,
-				C800000000000C0C,
-				C800000000000900,
-				C80000000000001F,
-				C800000000000052,
-				C800000000000060,
-				C800000000000305,
-				C800000000000307,
-				C800000000000309,
-				C80000000000030B,
-				C800000000000402,
-				C80000000000030F,
-				C800000000000311,
-				C800000000000313,
-				C800000000000802,
-				C800000000000804,
-				C800000000000A03,
+				C800000000000004 /* ContentView.swift */,
+				C800000000000019 /* QRScannerView.swift */,
+				C800000000000701 /* NativeQRScannerRepresentable.swift */,
+				C800000000000051 /* ManualPairingView.swift */,
+				C80000000000001D /* AgentListView.swift */,
+				C800000000000C0A /* ThreadSidebarView.swift */,
+				C800000000000C0C /* ThreadSwitcherView.swift */,
+				C800000000000900 /* AgentIdenticon.swift */,
+				C80000000000001F /* ChatView.swift */,
+				C800000000000052 /* AgentConfigurationView.swift */,
+				C800000000000060 /* SettingsView.swift */,
+				C800000000000305 /* SplashView.swift */,
+				C800000000000307 /* MemoryEntryView.swift */,
+				C800000000000309 /* CameraCapture.swift */,
+				C80000000000030B /* ChatPatternBackground.swift */,
+				C800000000000402 /* SplashHighlighter.swift */,
+				C80000000000030F /* ComputerFileBrowserView.swift */,
+				C800000000000311 /* FileViewerView.swift */,
+				C800000000000313 /* StarredMessagesView.swift */,
+				C800000000000802 /* TasksListView.swift */,
+				C800000000000804 /* TaskCreateView.swift */,
+				C800000000000A03 /* BiometricLockView.swift */,
+				5C0C67B52A0935EE4341754C /* HandsFreeStatusBanner.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
 		};
-		'C800000000000029' = {
+		C800000000000029 /* ViewModels */ = {
 			isa = PBXGroup;
 			children = (
-				C800000000000021,
-				C800000000000023,
-				C800000000000090,
-				C800000000000053,
+				C800000000000021 /* QRScannerViewModel.swift */,
+				C800000000000023 /* ChatViewModel.swift */,
+				C800000000000090 /* VoiceInputViewModel.swift */,
+				C800000000000053 /* AgentConfigurationViewModel.swift */,
 			);
 			path = ViewModels;
 			sourceTree = "<group>";
 		};
-		'C80000000000002A' = {
+		C80000000000002A /* Models */ = {
 			isa = PBXGroup;
 			children = (
-				C80000000000000B,
-				C80000000000000D,
-				C80000000000000F,
-				C800000000000C08,
-				C800000000000011,
-				C800000000000231,
-				C800000000000800,
+				C80000000000000B /* Agent.swift */,
+				C80000000000000D /* Message.swift */,
+				C80000000000000F /* Conversation.swift */,
+				C800000000000C08 /* ConversationThread.swift */,
+				C800000000000011 /* ConnectionConfig.swift */,
+				C800000000000231 /* TransportCredentials.swift */,
+				C800000000000800 /* ScheduledTask.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
 		};
-		'C80000000000002B' = {
+		C80000000000002B /* Services */ = {
 			isa = PBXGroup;
 			children = (
-				C800000000000013,
+				C800000000000013 /* KeychainManager.swift */,
 				3D7EF324F41E42B9B9868F2B /* BiometricLockPolicy.swift */,
-				C800000000000015,
-				C800000000000017,
-				C800000000000050,
-				C800000000000054,
-				C800000000000500,
-				C800000000000502,
-				C800000000000504,
-				C800000000000806,
-				C80000000000030D,
+				C800000000000015 /* AgentManager.swift */,
+				C800000000000017 /* ACPClientWrapper.swift */,
+				C800000000000050 /* PairingService.swift */,
+				C800000000000054 /* PushNotificationManager.swift */,
+				C800000000000500 /* FeatureRegistry.swift */,
+				C800000000000502 /* TransportProvider.swift */,
+				C800000000000504 /* AvatarStore.swift */,
+				C800000000000806 /* Log.swift */,
+				C80000000000030D /* ComputerFileService.swift */,
+				C9ECF243A0AED89CD34DF368 /* SpeechBridge.swift */,
+				509ED4CD173474E00EE2E38F /* HandsFreeCoordinator.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
 		};
-		'C80000000000002C' = {
+		C80000000000002C /* Preview Content */ = {
 			isa = PBXGroup;
 			children = (
-				C800000000000008,
+				C800000000000008 /* Preview Assets.xcassets */,
 			);
 			path = "Preview Content";
 			sourceTree = "<group>";
 		};
-		'C800000000000214' = {
+		C800000000000214 /* Data */ = {
 			isa = PBXGroup;
 			children = (
-				C800000000000201,
-				C800000000000213,
-				C800000000000215,
-				C800000000000216,
-				C800000000000217,
+				C800000000000201 /* CoreDataStack.swift */,
+				C800000000000213 /* Aptove.xcdatamodeld */,
+				C800000000000215 /* Models */,
+				C800000000000216 /* Repositories */,
+				C800000000000217 /* Migrations */,
 			);
 			path = Data;
 			sourceTree = "<group>";
 		};
-		'C800000000000215' = {
+		C800000000000215 /* Models */ = {
 			isa = PBXGroup;
 			children = (
-				C800000000000203,
-				C800000000000205,
-				C800000000000207,
-				C800000000000227,
-				C800000000000229,
-				C800000000000209,
-				C80000000000020B,
-				C800000000000C00,
-				C800000000000C02,
-				C80000000000020D,
+				C800000000000203 /* Agent+CoreDataClass.swift */,
+				C800000000000205 /* Agent+CoreDataProperties.swift */,
+				C800000000000207 /* AgentEntityMapping.swift */,
+				C800000000000227 /* TransportEndpoint+CoreDataClass.swift */,
+				C800000000000229 /* TransportEndpoint+CoreDataProperties.swift */,
+				C800000000000209 /* Message+CoreDataClass.swift */,
+				C80000000000020B /* Message+CoreDataProperties.swift */,
+				C800000000000C00 /* Thread+CoreDataClass.swift */,
+				C800000000000C02 /* Thread+CoreDataProperties.swift */,
+				C80000000000020D /* ConnectionStatus.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
 		};
-		'C800000000000216' = {
+		C800000000000216 /* Repositories */ = {
 			isa = PBXGroup;
 			children = (
-				C80000000000020F,
-				C800000000000304,
-				C800000000000C04,
+				C80000000000020F /* AgentRepository.swift */,
+				C800000000000304 /* MessageRepository.swift */,
+				C800000000000C04 /* ThreadRepository.swift */,
 			);
 			path = Repositories;
 			sourceTree = "<group>";
 		};
-		'C800000000000217' = {
+		C800000000000217 /* Migrations */ = {
 			isa = PBXGroup;
 			children = (
-				C800000000000211,
-				C800000000000C06,
+				C800000000000211 /* UserDefaultsMigrator.swift */,
+				C800000000000C06 /* ThreadMigrator.swift */,
 			);
 			path = Migrations;
 			sourceTree = "<group>";
 		};
-		'C800000000000218' = {
+		C800000000000218 /* AptoveTests */ = {
 			isa = PBXGroup;
 			children = (
-				C800000000000101,
+				C800000000000101 /* ACPClientWrapperTests.swift */,
 				6C8FD8CC2CEC475B8B74F949 /* BiometricLockTests.swift */,
-				C800000000000601,
-				C800000000000B01,
-				C800000000000B03,
-				C800000000000B05,
-				C800000000000B07,
-				C800000000000C11,
-				C800000000000D01,
-				C800000000000E01,
-				C800000000000F01,
-				C800000000000219,
+				C800000000000601 /* PairingURLParseTests.swift */,
+				C800000000000B01 /* VoiceCorrectionTests.swift */,
+				C800000000000B03 /* AgentDedupTests.swift */,
+				C800000000000B05 /* ToolApprovalFlowTests.swift */,
+				C800000000000B07 /* MessageBubbleTextSelectionTests.swift */,
+				C800000000000C11 /* ThreadSidebarViewTests.swift */,
+				C800000000000D01 /* AgentManagerThreadTests.swift */,
+				C800000000000E01 /* MessageOrderingTests.swift */,
+				C800000000000F01 /* CatalystPerformanceTests.swift */,
+				C800000000000219 /* Data */,
 			);
 			name = AptoveTests;
 			sourceTree = "<group>";
 		};
-		'C800000000000219' = {
+		C800000000000219 /* Data */ = {
 			isa = PBXGroup;
 			children = (
-				C800000000000221,
-				C800000000000223,
-				C800000000000C0F,
+				C800000000000221 /* AgentRepositoryTests.swift */,
+				C800000000000223 /* UserDefaultsMigratorTests.swift */,
+				C800000000000C0F /* ThreadRepositoryTests.swift */,
 			);
 			name = Data;
 			sourceTree = "<group>";
 		};
-		'C800000000000A00' = {
+		C800000000000A00 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
-				C800000000000A01,
+				C800000000000A01 /* HljsResources.swift */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -424,52 +498,71 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		'C80000000000002D' = {
+		C80000000000002D /* Aptove */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = C80000000000002E;
+			buildConfigurationList = C80000000000002E /* Build configuration list for PBXNativeTarget "Aptove" */;
 			buildPhases = (
-				C80000000000002F,
-				C800000000000024,
-				C800000000000038,
+				C80000000000002F /* Sources */,
+				C800000000000024 /* Frameworks */,
+				C800000000000038 /* Resources */,
+				3CB7878825C8761E52DB5A8F /* Embed Plugins */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				F77C847715CB4923D93BB94E /* PBXTargetDependency */,
 			);
 			name = Aptove;
 			packageProductDependencies = (
-				C800000000000031,
-				C800000000000033,
-				C800000000000035,
-				C800000000000301,
-				C800000000000404,
+				C800000000000031 /* ACP */,
+				C800000000000033 /* ACPHTTP */,
+				C800000000000035 /* ACPModel */,
+				C800000000000301 /* MarkdownUI */,
+				C800000000000404 /* Splash */,
 			);
 			productName = Aptove;
-			productReference = C800000000000001;
+			productReference = C800000000000001 /* Aptove.app */;
 			productType = "com.apple.product-type.application";
 		};
-		'C800000000000104' = {
+		C800000000000104 /* AptoveTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = C800000000000105;
+			buildConfigurationList = C800000000000105 /* Build configuration list for PBXNativeTarget "AptoveTests" */;
 			buildPhases = (
-				C800000000000111,
-				C800000000000110,
-				C800000000000112,
+				C800000000000111 /* Sources */,
+				C800000000000110 /* Frameworks */,
+				C800000000000112 /* Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				C800000000000106,
+				C800000000000106 /* PBXTargetDependency */,
 			);
 			name = AptoveTests;
 			productName = AptoveTests;
 			productReference = E27B6F572F4BE96D00311836 /* AptoveTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		DF2C08A7714EEB0206B0B09C /* AppKitSpeech */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BE250748B7FBF7D397F8E66B /* Build configuration list for PBXNativeTarget "AppKitSpeech" */;
+			buildPhases = (
+				60AACC4F87CB72033C0665FA /* Sources */,
+				E96F9C669E68646AB88C2446 /* Frameworks */,
+				9F9FCED64E464DDB47DC90C1 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = AppKitSpeech;
+			productName = AppKitSpeech;
+			productReference = FE6B910B897A768F6E400229 /* AppKitSpeech.bundle */;
+			productType = "com.apple.product-type.bundle";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
-		'C800000000000039' = {
+		C800000000000039 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
@@ -483,9 +576,12 @@
 						CreatedOnToolsVersion = 15.0;
 						TestTargetID = C80000000000002D;
 					};
+					DF2C08A7714EEB0206B0B09C = {
+						CreatedOnToolsVersion = 16.2;
+					};
 				};
 			};
-			buildConfigurationList = C80000000000003A;
+			buildConfigurationList = C80000000000003A /* Build configuration list for PBXProject "Aptove" */;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -496,32 +592,40 @@
 			);
 			mainGroup = C800000000000025;
 			packageReferences = (
-				C80000000000003B,
-				C800000000000302,
-				C800000000000403,
+				C80000000000003B /* XCRemoteSwiftPackageReference "swift-sdk" */,
+				C800000000000302 /* XCRemoteSwiftPackageReference "swift-markdown-ui" */,
+				C800000000000403 /* XCRemoteSwiftPackageReference "Splash" */,
 			);
-			productRefGroup = C800000000000027;
+			productRefGroup = C800000000000027 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				C80000000000002D,
-				C800000000000104,
+				C80000000000002D /* Aptove */,
+				C800000000000104 /* AptoveTests */,
+				DF2C08A7714EEB0206B0B09C /* AppKitSpeech */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		'C800000000000038' = {
+		9F9FCED64E464DDB47DC90C1 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				C8000000000000A7,
-				C8000000000000A5,
-				C800000000000083,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		'C800000000000112' = {
+		C800000000000038 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C8000000000000A7 /* Preview Assets.xcassets in Resources */,
+				C8000000000000A5 /* Assets.xcassets in Resources */,
+				C800000000000083 /* Localizable.strings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C800000000000112 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -531,115 +635,132 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		'C80000000000002F' = {
+		60AACC4F87CB72033C0665FA /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				C8000000000000A3,
-				C8000000000000A1,
-				C8000000000000AA,
-				C8000000000000AC,
-				C8000000000000AE,
-				C8000000000000B0,
-				C8000000000000B2,
-				B1727C9AB09042D381FC9FE6 /* BiometricLockPolicy.swift in Sources */,
-				C8000000000000B4,
-				C8000000000000B6,
-				C8000000000000C4,
-				C800000000000501,
-				C800000000000503,
-				C800000000000505,
-				C800000000000807,
-				C8000000000000B8,
-				C800000000000700,
-				C8000000000000C6,
-				C8000000000000BC,
-				C800000000000C05,
-				C800000000000C07,
-				C800000000000C09,
-				C800000000000C0B,
-				C800000000000C0D,
-				C800000000000901,
-				C8000000000000BE,
-				C8000000000000C0,
-				C8000000000000C2,
-				C800000000000091,
-				C8000000000000C8,
-				C800000000000061,
-				C800000000000306,
-				C800000000000308,
-				C80000000000030A,
-				C80000000000030C,
-				C80000000000030E,
-				C800000000000310,
-				C800000000000312,
-				C800000000000314,
-				C800000000000801,
-				C800000000000803,
-				C800000000000805,
-				C8000000000000CA,
-				C8000000000000CC,
-				C800000000000200,
-				C800000000000202,
-				C800000000000204,
-				C800000000000206,
-				C800000000000226,
-				C800000000000228,
-				C800000000000230,
-				C800000000000208,
-				C80000000000020A,
-				C800000000000C01,
-				C800000000000C03,
-				C80000000000020C,
-				C80000000000020E,
-				C800000000000303,
-				C800000000000401,
-				C800000000000210,
-				C800000000000212,
-				C800000000000A02,
-				C800000000000A04,
-				795C4B7EADE02FBAA73FFEBB /* SpeechSynthesisManager.swift in Sources */,
-				77A746FDBE3394CB8B6A2412 /* TTSVoicePickerView.swift in Sources */,
+				E66B2FD591D234F1BB12446E /* AppKitSpeechProvider.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		'C800000000000111' = {
+		C80000000000002F /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				C800000000000100,
+				C8000000000000A3 /* ContentView.swift in Sources */,
+				C8000000000000A1 /* AptoveApp.swift in Sources */,
+				C8000000000000AA /* Agent.swift in Sources */,
+				C8000000000000AC /* Message.swift in Sources */,
+				C8000000000000AE /* Conversation.swift in Sources */,
+				C8000000000000B0 /* ConnectionConfig.swift in Sources */,
+				C8000000000000B2 /* KeychainManager.swift in Sources */,
+				B1727C9AB09042D381FC9FE6 /* BiometricLockPolicy.swift in Sources */,
+				C8000000000000B4 /* AgentManager.swift in Sources */,
+				C8000000000000B6 /* ACPClientWrapper.swift in Sources */,
+				C8000000000000C4 /* PairingService.swift in Sources */,
+				C800000000000501 /* FeatureRegistry.swift in Sources */,
+				C800000000000503 /* TransportProvider.swift in Sources */,
+				C800000000000505 /* AvatarStore.swift in Sources */,
+				C800000000000807 /* Log.swift in Sources */,
+				C8000000000000B8 /* QRScannerView.swift in Sources */,
+				C800000000000700 /* NativeQRScannerRepresentable.swift in Sources */,
+				C8000000000000C6 /* ManualPairingView.swift in Sources */,
+				C8000000000000BC /* AgentListView.swift in Sources */,
+				C800000000000C05 /* ThreadRepository.swift in Sources */,
+				C800000000000C07 /* ThreadMigrator.swift in Sources */,
+				C800000000000C09 /* ConversationThread.swift in Sources */,
+				C800000000000C0B /* ThreadSidebarView.swift in Sources */,
+				C800000000000C0D /* ThreadSwitcherView.swift in Sources */,
+				C800000000000901 /* AgentIdenticon.swift in Sources */,
+				C8000000000000BE /* ChatView.swift in Sources */,
+				C8000000000000C0 /* QRScannerViewModel.swift in Sources */,
+				C8000000000000C2 /* ChatViewModel.swift in Sources */,
+				C800000000000091 /* VoiceInputViewModel.swift in Sources */,
+				C8000000000000C8 /* AgentConfigurationView.swift in Sources */,
+				C800000000000061 /* SettingsView.swift in Sources */,
+				C800000000000306 /* SplashView.swift in Sources */,
+				C800000000000308 /* MemoryEntryView.swift in Sources */,
+				C80000000000030A /* CameraCapture.swift in Sources */,
+				C80000000000030C /* ChatPatternBackground.swift in Sources */,
+				C80000000000030E /* ComputerFileService.swift in Sources */,
+				C800000000000310 /* ComputerFileBrowserView.swift in Sources */,
+				C800000000000312 /* FileViewerView.swift in Sources */,
+				C800000000000314 /* StarredMessagesView.swift in Sources */,
+				C800000000000801 /* ScheduledTask.swift in Sources */,
+				C800000000000803 /* TasksListView.swift in Sources */,
+				C800000000000805 /* TaskCreateView.swift in Sources */,
+				C8000000000000CA /* AgentConfigurationViewModel.swift in Sources */,
+				C8000000000000CC /* PushNotificationManager.swift in Sources */,
+				C800000000000200 /* CoreDataStack.swift in Sources */,
+				C800000000000202 /* Agent+CoreDataClass.swift in Sources */,
+				C800000000000204 /* Agent+CoreDataProperties.swift in Sources */,
+				C800000000000206 /* AgentEntityMapping.swift in Sources */,
+				C800000000000226 /* TransportEndpoint+CoreDataClass.swift in Sources */,
+				C800000000000228 /* TransportEndpoint+CoreDataProperties.swift in Sources */,
+				C800000000000230 /* TransportCredentials.swift in Sources */,
+				C800000000000208 /* Message+CoreDataClass.swift in Sources */,
+				C80000000000020A /* Message+CoreDataProperties.swift in Sources */,
+				C800000000000C01 /* Thread+CoreDataClass.swift in Sources */,
+				C800000000000C03 /* Thread+CoreDataProperties.swift in Sources */,
+				C80000000000020C /* ConnectionStatus.swift in Sources */,
+				C80000000000020E /* AgentRepository.swift in Sources */,
+				C800000000000303 /* MessageRepository.swift in Sources */,
+				C800000000000401 /* SplashHighlighter.swift in Sources */,
+				C800000000000210 /* UserDefaultsMigrator.swift in Sources */,
+				C800000000000212 /* Aptove.xcdatamodeld in Sources */,
+				C800000000000A02 /* HljsResources.swift in Sources */,
+				C800000000000A04 /* BiometricLockView.swift in Sources */,
+				795C4B7EADE02FBAA73FFEBB /* SpeechSynthesisManager.swift in Sources */,
+				77A746FDBE3394CB8B6A2412 /* TTSVoicePickerView.swift in Sources */,
+				98DA0470767AC59AFF723235 /* SpeechBridge.swift in Sources */,
+				40009955795094B1AEDD6A54 /* HandsFreeCoordinator.swift in Sources */,
+				F284853AA6C9340FD6FD7BD3 /* HandsFreeStatusBanner.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C800000000000111 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C800000000000100 /* ACPClientWrapperTests.swift in Sources */,
 				BCCCBB7F366B411684AD4FAE /* BiometricLockTests.swift in Sources */,
-				C800000000000600,
-				C800000000000220,
-				C800000000000222,
-				C800000000000C0E,
-				C800000000000C10,
-				C800000000000D00,
-				C800000000000B00,
-				C800000000000B02,
-				C800000000000B04,
-				C800000000000B06,
-				C800000000000E00,
-				C800000000000F00,
+				C800000000000600 /* PairingURLParseTests.swift in Sources */,
+				C800000000000220 /* AgentRepositoryTests.swift in Sources */,
+				C800000000000222 /* UserDefaultsMigratorTests.swift in Sources */,
+				C800000000000C0E /* ThreadRepositoryTests.swift in Sources */,
+				C800000000000C10 /* ThreadSidebarViewTests.swift in Sources */,
+				C800000000000D00 /* AgentManagerThreadTests.swift in Sources */,
+				C800000000000B00 /* VoiceCorrectionTests.swift in Sources */,
+				C800000000000B02 /* AgentDedupTests.swift in Sources */,
+				C800000000000B04 /* ToolApprovalFlowTests.swift in Sources */,
+				C800000000000B06 /* MessageBubbleTextSelectionTests.swift in Sources */,
+				C800000000000E00 /* MessageOrderingTests.swift in Sources */,
+				C800000000000F00 /* CatalystPerformanceTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		'C800000000000106' = {
+		C800000000000106 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = C80000000000002D;
-			targetProxy = C800000000000107;
+			target = C80000000000002D /* Aptove */;
+			targetProxy = C800000000000107 /* PBXContainerItemProxy */;
+		};
+		F77C847715CB4923D93BB94E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = AppKitSpeech;
+			target = DF2C08A7714EEB0206B0B09C /* AppKitSpeech */;
+			targetProxy = 03E40A5004F1DB0230DD5041 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
-		'C800000000000082' = {
+		C800000000000082 /* Localizable.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
-				C800000000000080,
-				C800000000000081,
+				C800000000000080 /* en */,
+				C800000000000081 /* tr */,
 			);
 			name = Localizable.strings;
 			sourceTree = "<group>";
@@ -647,7 +768,50 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
-		'C80000000000003D' = {
+		37070FE9F7E3073F75B57F26 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				DEVELOPMENT_TEAM = 36BES5W42Q;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = AppKitSpeech/Info.plist;
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Bundles";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.aptove.ios.appkit-speech";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = macosx;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				WRAPPER_EXTENSION = bundle;
+			};
+			name = Release;
+		};
+		628E633289E01FAAE6C7971B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				DEVELOPMENT_TEAM = 36BES5W42Q;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = AppKitSpeech/Info.plist;
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Bundles";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.aptove.ios.appkit-speech";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				WRAPPER_EXTENSION = bundle;
+			};
+			name = Debug;
+		};
+		C80000000000003D /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -713,7 +877,7 @@
 			};
 			name = Debug;
 		};
-		'C80000000000003E' = {
+		C80000000000003E /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -772,7 +936,7 @@
 			};
 			name = Release;
 		};
-		'C80000000000003F' = {
+		C80000000000003F /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -793,7 +957,7 @@
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Aptove uses speech recognition to convert your voice to text for messages";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UIBackgroundModes = "remote-notification";
+				INFOPLIST_KEY_UIBackgroundModes = "audio remote-notification";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
@@ -813,7 +977,7 @@
 			};
 			name = Debug;
 		};
-		'C800000000000040' = {
+		C800000000000040 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -834,7 +998,7 @@
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Aptove uses speech recognition to convert your voice to text for messages";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UIBackgroundModes = "remote-notification";
+				INFOPLIST_KEY_UIBackgroundModes = "audio remote-notification";
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
@@ -854,7 +1018,7 @@
 			};
 			name = Release;
 		};
-		'C800000000000108' = {
+		C800000000000108 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
@@ -873,7 +1037,7 @@
 			};
 			name = Debug;
 		};
-		'C800000000000109' = {
+		C800000000000109 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
@@ -895,29 +1059,38 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		'C80000000000002E' = {
+		BE250748B7FBF7D397F8E66B /* Build configuration list for PBXNativeTarget "AppKitSpeech" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				C80000000000003F,
-				C800000000000040,
+				37070FE9F7E3073F75B57F26 /* Release */,
+				628E633289E01FAAE6C7971B /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		'C80000000000003A' = {
+		C80000000000002E /* Build configuration list for PBXNativeTarget "Aptove" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				C80000000000003D,
-				C80000000000003E,
+				C80000000000003F /* Debug */,
+				C800000000000040 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		'C800000000000105' = {
+		C80000000000003A /* Build configuration list for PBXProject "Aptove" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				C800000000000108,
-				C800000000000109,
+				C80000000000003D /* Debug */,
+				C80000000000003E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C800000000000105 /* Build configuration list for PBXNativeTarget "AptoveTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C800000000000108 /* Debug */,
+				C800000000000109 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -925,7 +1098,7 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		'C80000000000003B' = {
+		C80000000000003B /* XCRemoteSwiftPackageReference "swift-sdk" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/aptove/swift-sdk";
 			requirement = {
@@ -933,7 +1106,7 @@
 				minimumVersion = 0.2.5;
 			};
 		};
-		'C800000000000302' = {
+		C800000000000302 /* XCRemoteSwiftPackageReference "swift-markdown-ui" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/gonzalezreal/swift-markdown-ui";
 			requirement = {
@@ -941,7 +1114,7 @@
 				minimumVersion = 2.0.0;
 			};
 		};
-		'C800000000000403' = {
+		C800000000000403 /* XCRemoteSwiftPackageReference "Splash" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/JohnSundell/Splash";
 			requirement = {
@@ -952,32 +1125,32 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		'C800000000000031' = {
+		C800000000000031 /* ACP */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = C80000000000003B;
+			package = C80000000000003B /* XCRemoteSwiftPackageReference "swift-sdk" */;
 			productName = ACP;
 		};
-		'C800000000000033' = {
+		C800000000000033 /* ACPHTTP */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = C80000000000003B;
+			package = C80000000000003B /* XCRemoteSwiftPackageReference "swift-sdk" */;
 			productName = ACPHTTP;
 		};
-		'C800000000000035' = {
+		C800000000000035 /* ACPModel */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = C80000000000003B;
+			package = C80000000000003B /* XCRemoteSwiftPackageReference "swift-sdk" */;
 			productName = ACPModel;
 		};
-		'C800000000000301' = {
+		C800000000000301 /* MarkdownUI */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = C800000000000302;
+			package = C800000000000302 /* XCRemoteSwiftPackageReference "swift-markdown-ui" */;
 			productName = MarkdownUI;
 		};
-		'C800000000000404' = {
+		C800000000000404 /* Splash */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = C800000000000403;
+			package = C800000000000403 /* XCRemoteSwiftPackageReference "Splash" */;
 			productName = Splash;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
-	rootObject = C800000000000039;
+	rootObject = C800000000000039 /* Project object */;
 }

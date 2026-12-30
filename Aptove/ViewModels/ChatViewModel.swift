@@ -18,6 +18,11 @@ class ChatViewModel: ObservableObject {
     let agentId: String
     let threadId: String
     var voiceLanguage: String = "en-US"
+    /// Set by HandsFreeCoordinator to route response text to the coordinator instead of speakIfEnabled.
+    var isHandsFreeMode: Bool = false
+    var onResponseComplete: ((String) -> Void)?
+    /// Called for each streamed chunk in hands-free mode so TTS can start before the full response arrives.
+    var onStreamChunk: ((String) -> Void)?
     private var agentManager: AgentManager?
     private var isToolApprovalHandlerSetup = false
     var cachedClient: ACPClientWrapper?
@@ -513,6 +518,9 @@ class ChatViewModel: ObservableObject {
                             self.updateConversation()
                         }
                         accumulatedText += chunk
+                        if self.isHandsFreeMode {
+                            self.onStreamChunk?(chunk)
+                        }
                         if agentMessageIndex < self.messages.count {
                             self.messages[agentMessageIndex] = Message(
                                 id: self.messages[agentMessageIndex].id,
@@ -656,7 +664,12 @@ class ChatViewModel: ObservableObject {
                             self.updateConversation()
 
                             if status == .sent {
-                                self.speakIfEnabled(finalText)
+                                if self.isHandsFreeMode, let callback = self.onResponseComplete {
+                                    Logger.handsFree.debug("Hands-free: calling onResponseComplete (\(finalText.count) chars)")
+                                    callback(finalText)
+                                } else {
+                                    self.speakIfEnabled(finalText)
+                                }
                             }
                         }
 

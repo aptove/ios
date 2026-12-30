@@ -255,6 +255,15 @@
 "tts_voice_default" = "Varsayılan";
 "tts_voice_picker_title" = "Ses";
 
+/* Hands-Free */
+"hands_free_listening" = "Dinleniyor...";
+"hands_free_processing" = "Konuşma metne dönüştürülüyor...";
+"hands_free_correcting" = "Konuşma işleniyor...";
+"hands_free_sending" = "Yanıt bekleniyor...";
+"hands_free_speaking" = "Konuşuyor...";
+"hands_free_paused" = "Duraklatıldı";
+"hands_free_error" = "Hata — tekrar deneniyor...";
+
 /* Speech to Text */
 "stt_section_header" = "Konuşmadan Metne";
 "stt_ai_correction" = "Yapay Zeka Düzeltme";

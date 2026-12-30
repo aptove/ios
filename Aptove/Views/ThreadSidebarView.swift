@@ -255,14 +255,19 @@ struct ThreadSidebarView: View {
                             .font(.headline)
                             .foregroundColor(.primary)
                             .lineLimit(1)
-
-                        Spacer(minLength: 0)
                     }
                 }
                 .buttonStyle(.plain)
             }
 
             Spacer(minLength: 0)
+
+            Button { sidebarAction = .handsFree } label: {
+                Image(systemName: agentManager.isHandsFreeActive ? "headphones.circle.fill" : "headphones.circle")
+                    .font(.system(size: 22))
+                    .foregroundColor(agentManager.isHandsFreeActive ? .green : .accentColor)
+                    .frame(width: 44, height: 44)
+            }
         }
         .padding(.horizontal, 4)
         .frame(height: 52)
